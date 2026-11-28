@@ -57,7 +57,7 @@ FRAME_REMOTO = 'iframe title="pedido médico" src='
 
 # Páginas ya migradas a CSP estricta (sin 'unsafe-inline' en script-src). Es un trinquete: se agregan
 # cuando pendientes_inline() da vacío y no se sacan sin una decisión explícita. Clave = ruta relativa.
-ESTRICTAS = {"medico.html"}
+ESTRICTAS = {"medico.html","caja.html","caja-firmar.html","index.html","jefe.html","medico-sla.html","atencion-admin.html","atencion-temprana.html","atencion-ventanilla.html","diagrama-mes.html","landing.html","preview-excel.html","salud/index.html"}
 
 def _texto(p):
     # newline="" conserva CRLF/LF tal cual: reescribir no debe tocar los saltos de línea
