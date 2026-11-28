@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
 <meta name="robots" content="noindex, nofollow">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; media-src 'self' blob: data:; connect-src 'self' https://erjdncsnomwymjiaslpx.supabase.co wss://erjdncsnomwymjiaslpx.supabase.co; worker-src 'self' blob:; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'"/><style id="lumen-antiframe">html{display:none!important}</style><script>try{if(top!==self){void top.location.href}document.getElementById("lumen-antiframe").remove()}catch(e){}</script>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-R3bnvgNK4K2Y66UpxlxA5Ey2eINemchTWFizEkY0ydM=' 'sha256-opKKHEr5MPs3COno4WcjxTkHlvnauEM2HwZp5W/kVPw='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; media-src 'self' blob: data:; connect-src 'self' https://erjdncsnomwymjiaslpx.supabase.co wss://erjdncsnomwymjiaslpx.supabase.co; worker-src 'self' blob:; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'"/><style id="lumen-antiframe">html{display:none!important}</style><script>try{if(top!==self){void top.location.href}document.getElementById("lumen-antiframe").remove()}catch(e){}</script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>Lumen by Pyralis - Preview</title>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Rajdhani:wght@600;700&display=swap" rel="stylesheet"/>
@@ -137,7 +137,7 @@
 <body>
 
 
-<button class="btn-back" id="btn-back" onclick="goBack()">
+<button class="btn-back" id="btn-back" data-lh="1">
   <span>&#8592;</span> <span id="back-label">Volver</span>
 </button>
 
@@ -160,7 +160,7 @@
   </div>
   <p class="tagline">Sistema de Control Interno &middot; Hospital Italiano</p>
   <div class="divider"></div>
-  <button class="btn-iniciar" onclick="goToSedes()"><span>INICIAR</span></button>
+  <button class="btn-iniciar" data-lh="2"><span>INICIAR</span></button>
   <span class="version-tag">v1.0 &middot; 2026</span>
 </div>
 
@@ -170,15 +170,15 @@
     <div class="screen-sub">Elegi la institucion o sede a controlar</div>
   </div>
   <div class="sedes-grid">
-    <button class="sede-btn" onclick="selectSede('Hospital Italiano')"><span class="sede-icon">&#127973;</span><div class="sede-info"><div class="sede-name">HOSPITAL ITALIANO</div><div class="sede-type">Hospital Central</div></div><span class="sede-arrow">&#8250;</span></button>
-    <button class="sede-btn" onclick="selectSede('Sede Central')"><span class="sede-icon">&#127970;</span><div class="sede-info"><div class="sede-name">SEDE CENTRAL</div><div class="sede-type">Sede</div></div><span class="sede-arrow">&#8250;</span></button>
-    <button class="sede-btn" onclick="selectSede('Sede Maipu')"><span class="sede-icon">&#128205;</span><div class="sede-info"><div class="sede-name">SEDE MAIPU</div><div class="sede-type">Sede</div></div><span class="sede-arrow">&#8250;</span></button>
-    <button class="sede-btn" onclick="selectSede('Sede San Rafael')"><span class="sede-icon">&#128205;</span><div class="sede-info"><div class="sede-name">SEDE SAN RAFAEL</div><div class="sede-type">Sede</div></div><span class="sede-arrow">&#8250;</span></button>
-    <button class="sede-btn" onclick="selectSede('Sede Tunuyan')"><span class="sede-icon">&#128205;</span><div class="sede-info"><div class="sede-name">SEDE TUNUYAN</div><div class="sede-type">Sede</div></div><span class="sede-arrow">&#8250;</span></button>
-    <button class="sede-btn" onclick="selectSede('Sede Rivadavia')"><span class="sede-icon">&#128205;</span><div class="sede-info"><div class="sede-name">SEDE RIVADAVIA</div><div class="sede-type">Sede</div></div><span class="sede-arrow">&#8250;</span></button>
-    <button class="sede-btn" onclick="selectSede('Hospital Central')"><span class="sede-icon">&#127973;</span><div class="sede-info"><div class="sede-name">HOSPITAL CENTRAL</div><div class="sede-type">Hospital</div></div><span class="sede-arrow">&#8250;</span></button>
-    <button class="sede-btn" onclick="selectSede('COIR I')"><span class="sede-icon">&#128300;</span><div class="sede-info"><div class="sede-name">COIR I</div><div class="sede-type">Centro especializado</div></div><span class="sede-arrow">&#8250;</span></button>
-    <button class="sede-btn" onclick="selectSede('COIR II')"><span class="sede-icon">&#128300;</span><div class="sede-info"><div class="sede-name">COIR II</div><div class="sede-type">Centro especializado</div></div><span class="sede-arrow">&#8250;</span></button>
+    <button class="sede-btn" data-lh="3"><span class="sede-icon">&#127973;</span><div class="sede-info"><div class="sede-name">HOSPITAL ITALIANO</div><div class="sede-type">Hospital Central</div></div><span class="sede-arrow">&#8250;</span></button>
+    <button class="sede-btn" data-lh="4"><span class="sede-icon">&#127970;</span><div class="sede-info"><div class="sede-name">SEDE CENTRAL</div><div class="sede-type">Sede</div></div><span class="sede-arrow">&#8250;</span></button>
+    <button class="sede-btn" data-lh="5"><span class="sede-icon">&#128205;</span><div class="sede-info"><div class="sede-name">SEDE MAIPU</div><div class="sede-type">Sede</div></div><span class="sede-arrow">&#8250;</span></button>
+    <button class="sede-btn" data-lh="6"><span class="sede-icon">&#128205;</span><div class="sede-info"><div class="sede-name">SEDE SAN RAFAEL</div><div class="sede-type">Sede</div></div><span class="sede-arrow">&#8250;</span></button>
+    <button class="sede-btn" data-lh="7"><span class="sede-icon">&#128205;</span><div class="sede-info"><div class="sede-name">SEDE TUNUYAN</div><div class="sede-type">Sede</div></div><span class="sede-arrow">&#8250;</span></button>
+    <button class="sede-btn" data-lh="8"><span class="sede-icon">&#128205;</span><div class="sede-info"><div class="sede-name">SEDE RIVADAVIA</div><div class="sede-type">Sede</div></div><span class="sede-arrow">&#8250;</span></button>
+    <button class="sede-btn" data-lh="9"><span class="sede-icon">&#127973;</span><div class="sede-info"><div class="sede-name">HOSPITAL CENTRAL</div><div class="sede-type">Hospital</div></div><span class="sede-arrow">&#8250;</span></button>
+    <button class="sede-btn" data-lh="10"><span class="sede-icon">&#128300;</span><div class="sede-info"><div class="sede-name">COIR I</div><div class="sede-type">Centro especializado</div></div><span class="sede-arrow">&#8250;</span></button>
+    <button class="sede-btn" data-lh="11"><span class="sede-icon">&#128300;</span><div class="sede-info"><div class="sede-name">COIR II</div><div class="sede-type">Centro especializado</div></div><span class="sede-arrow">&#8250;</span></button>
   </div>
 </div>
 
@@ -186,12 +186,13 @@
   <div class="screen-header"><div class="screen-title">AREA DE TRABAJO</div><div class="screen-sub">Selecciona tu perfil</div></div>
   <div class="selected-sede-tag" id="sede-tag">-- SEDE --</div>
   <div class="roles-grid">
-    <div class="role-card admin" onclick="selectRol('Administrativo','admin')"><div class="role-icon-wrap">&#128203;</div><div class="role-name" style="color:var(--cyan)">Admin</div><div class="role-desc">Derivantes &middot; Coberturas &middot; Afiliados &middot; Coseguros</div></div>
-    <div class="role-card tecnico" onclick="selectRol('Tecnico','tecnico')"><div class="role-icon-wrap">&#9881;&#65039;</div><div class="role-name" style="color:var(--blue)">Tecnico</div><div class="role-desc">Estudios realizados &middot; Tiempos promedio &middot; Equipos</div></div>
-    <div class="role-card medico" onclick="selectRol('Medico','medico')"><div class="role-icon-wrap">&#129658;</div><div class="role-name" style="color:var(--green)">Medico</div><div class="role-desc">Informes pendientes &middot; Tiempos &middot; Produccion</div></div>
+    <div class="role-card admin" data-lh="12"><div class="role-icon-wrap">&#128203;</div><div class="role-name" style="color:var(--cyan)">Admin</div><div class="role-desc">Derivantes &middot; Coberturas &middot; Afiliados &middot; Coseguros</div></div>
+    <div class="role-card tecnico" data-lh="13"><div class="role-icon-wrap">&#9881;&#65039;</div><div class="role-name" style="color:var(--blue)">Tecnico</div><div class="role-desc">Estudios realizados &middot; Tiempos promedio &middot; Equipos</div></div>
+    <div class="role-card medico" data-lh="14"><div class="role-icon-wrap">&#129658;</div><div class="role-name" style="color:var(--green)">Medico</div><div class="role-desc">Informes pendientes &middot; Tiempos &middot; Produccion</div></div>
   </div>
 </div>
 
+<script src="lumen-h-preview-spcd.js?v=b5bc56db"></script>
 <script>
 let currentScreen = 'screen-inicio';
 let navHistory = ['screen-inicio'];

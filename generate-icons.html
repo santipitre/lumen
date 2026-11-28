@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="UTF-8">
 <meta name="robots" content="noindex, nofollow">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; media-src 'self' blob: data:; connect-src 'self' https://erjdncsnomwymjiaslpx.supabase.co wss://erjdncsnomwymjiaslpx.supabase.co; worker-src 'self' blob:; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'"/><style id="lumen-antiframe">html{display:none!important}</style><script>try{if(top!==self){void top.location.href}document.getElementById("lumen-antiframe").remove()}catch(e){}</script><meta name="viewport" content="width=device-width, initial-scale=1"><title>Generar Iconos SPCD</title></head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-HPAQA701tN1ymDhB94U1J7I0JmP3LQvWG16aoZWtsIM=' 'sha256-opKKHEr5MPs3COno4WcjxTkHlvnauEM2HwZp5W/kVPw='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; media-src 'self' blob: data:; connect-src 'self' https://erjdncsnomwymjiaslpx.supabase.co wss://erjdncsnomwymjiaslpx.supabase.co; worker-src 'self' blob:; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'"/><style id="lumen-antiframe">html{display:none!important}</style><script>try{if(top!==self){void top.location.href}document.getElementById("lumen-antiframe").remove()}catch(e){}</script><meta name="viewport" content="width=device-width, initial-scale=1"><title>Generar Iconos SPCD</title></head>
 <body style="background:#0F172A;color:#E2E8F0;font-family:sans-serif;text-align:center;padding:40px">
 
 <div style="display:inline-flex;align-items:center;gap:10px;padding:12px 18px;border:0.5px solid #1F2937;border-radius:12px;margin-bottom:24px;background:#0A0F14;">
@@ -20,11 +20,12 @@
 <p>Hacé click en cada botón para descargar el ícono:</p>
 <canvas id="cv" style="display:none"></canvas>
 <br><br>
-<button onclick="dl(512,'icon-512.png')" style="padding:12px 24px;font-size:16px;cursor:pointer;margin:8px">Descargar 512x512</button>
-<button onclick="dl(192,'icon-192.png')" style="padding:12px 24px;font-size:16px;cursor:pointer;margin:8px">Descargar 192x192</button>
-<button onclick="dl(180,'icon-180.png')" style="padding:12px 24px;font-size:16px;cursor:pointer;margin:8px">Descargar 180x180 (Apple)</button>
+<button style="padding:12px 24px;font-size:16px;cursor:pointer;margin:8px" data-lh="1">Descargar 512x512</button>
+<button style="padding:12px 24px;font-size:16px;cursor:pointer;margin:8px" data-lh="2">Descargar 192x192</button>
+<button style="padding:12px 24px;font-size:16px;cursor:pointer;margin:8px" data-lh="3">Descargar 180x180 (Apple)</button>
 <br><br>
 <div id="preview"></div>
+<script src="lumen-h-generate-icons.js?v=110d2e91"></script>
 <script>
 function drawIcon(size) {
   const c = document.getElementById('cv');
