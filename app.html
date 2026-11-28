@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; media-src 'self' blob: data:; connect-src 'self' https://erjdncsnomwymjiaslpx.supabase.co wss://erjdncsnomwymjiaslpx.supabase.co; worker-src 'self' blob:; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'"/><style id="lumen-antiframe">html{display:none!important}</style><script>try{if(top!==self){void top.location.href}document.getElementById("lumen-antiframe").remove()}catch(e){}</script>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-sx3cMjcwyFkS45fuZMfv5UXFMjS3Wd83Z+T2htVZTbA=' 'sha256-Q2L3ysW1gK/CF7dBR8+wbVtRuH3QXvWqtiu8C8yYg9o=' 'sha256-llEogrSjeFj/VKo+PtqFWyIwhN2sm7pIvrBIjYT6S/A=' 'sha256-bgTfzNRDCqlhvwpuirfiqNw6Db2PbhjdIT3LIMlHjVI=' 'sha256-opKKHEr5MPs3COno4WcjxTkHlvnauEM2HwZp5W/kVPw='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; media-src 'self' blob: data:; connect-src 'self' https://erjdncsnomwymjiaslpx.supabase.co wss://erjdncsnomwymjiaslpx.supabase.co; worker-src 'self' blob:; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'"/><style id="lumen-antiframe">html{display:none!important}</style><script>try{if(top!==self){void top.location.href}document.getElementById("lumen-antiframe").remove()}catch(e){}</script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"/>
   <title>Lumen by SPITRELLA</title>
 
@@ -992,27 +992,27 @@
 </style>
 
 <!-- Boton volver -->
-<button class="btn-back" id="btn-back" onclick="goBack()">
+<button class="btn-back" id="btn-back" data-lh="1">
   <span>&#8592;</span> <span id="back-label">Volver</span>
 </button>
 
 <!-- Cerrar sesión (Área de trabajo) -->
-<button class="btn-logout" id="btn-logout" type="button" onclick="doLogout()">Cerrar sesión</button>
+<button class="btn-logout" id="btn-logout" type="button" data-lh="2">Cerrar sesión</button>
 
 <!-- Ver según rol (solo admin): botón, barra de vista previa y cajón -->
-<button class="vr-boton" id="vr-btn" type="button" onclick="vrAbrir()">Ver según rol</button>
+<button class="vr-boton" id="vr-btn" type="button" data-lh="3">Ver según rol</button>
 <div class="vr-barra" id="vr-barra" role="status">
   <span id="vr-barra-txt"></span>
-  <button class="vr-boton" type="button" onclick="vrSalir()">Salir de la vista previa</button>
+  <button class="vr-boton" type="button" data-lh="4">Salir de la vista previa</button>
 </div>
-<div class="vr-scrim" id="vr-scrim" hidden aria-hidden="true" onclick="vrCerrar()"></div>
+<div class="vr-scrim" id="vr-scrim" hidden aria-hidden="true" data-lh="5"></div>
 <aside class="vr-drawer" id="vr-drawer" hidden role="dialog" aria-label="Ver según rol">
   <div class="vr-cab">
     <div class="vr-titulo">VER SEGÚN ROL</div>
-    <button class="vr-boton" id="vr-cerrar" type="button" onclick="vrCerrar()" title="Cerrar (Esc)">&#10005; Cerrar</button>
+    <button class="vr-boton" id="vr-cerrar" type="button" title="Cerrar (Esc)" data-lh="6">&#10005; Cerrar</button>
   </div>
   <div class="vr-nota">Elegí un usuario para ver su menú. Es solo lectura: tu sesión no cambia.</div>
-  <label class="vr-opcion"><input type="checkbox" id="vr-inact" onchange="vrPintar()"> Mostrar también inactivos</label>
+  <label class="vr-opcion"><input type="checkbox" id="vr-inact" data-lh="7"> Mostrar también inactivos</label>
   <div class="vr-lista" id="vr-lista"></div>
 </aside>
 <div class="toast" id="toast"></div>
@@ -1090,7 +1090,7 @@
 
   <div class="divider"></div>
 
-  <button class="btn-iniciar" onclick="goToLogin()">
+  <button class="btn-iniciar" data-lh="8">
     <span>INICIAR</span>
   </button>
 
@@ -1110,7 +1110,7 @@
 
   <!-- Upload Excel -->
   <div class="upload-section">
-    <div class="upload-zone" id="upload-zone" onclick="document.getElementById('excel-input').click()">
+    <div class="upload-zone" id="upload-zone" data-lh="9">
       <div class="upload-icon" id="upload-icon">&#128196;</div>
       <div class="upload-info">
         <div class="upload-title" id="upload-title">CARGAR ARCHIVO EXCEL</div>
@@ -1120,10 +1120,10 @@
       <span class="upload-badge" id="upload-badge">.XLS</span>
       <div class="upload-progress" id="upload-progress"></div>
     </div>
-    <input type="file" id="excel-input" class="upload-input" accept=".xls,.xlsx,.csv" onchange="handleExcelUpload(event)"/>
+    <input type="file" id="excel-input" class="upload-input" accept=".xls,.xlsx,.csv" data-lh="10"/>
     <label class="btn-reload" id="btn-reload" style="display:none">
       🔄 Recargar datos
-      <input type="file" accept=".xls,.xlsx,.csv" style="display:none" onchange="handleExcelUpload(event)"/>
+      <input type="file" accept=".xls,.xlsx,.csv" style="display:none" data-lh="11"/>
     </label>
   </div>
 </div>
@@ -1149,7 +1149,7 @@
     <div class="login-intro-eyebrow"><b></b>Conocé Lumen en 30 segundos</div>
     <div class="login-intro-frame">
       <video id="lumen-intro" src="lumen-intro.mp4?v=20261111" poster="lumen-intro.jpg?v=20261111" muted loop playsinline preload="metadata" aria-label="Video de presentación de Lumen"></video>
-      <button type="button" class="login-intro-sound" id="lumen-intro-sound" onclick="lumenIntroSonido()">
+      <button type="button" class="login-intro-sound" id="lumen-intro-sound" data-lh="12">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/></svg>
         <span>Ver con sonido</span>
       </button>
@@ -1217,17 +1217,18 @@
       <h2>INGRESO AL SISTEMA</h2>
       <p>Sistema de Control Interno</p>
     </div>
-    <form id="login-form" onsubmit="return false">
-      <button type="button" class="btn-login" id="btn-login-microsoft" onclick="doLoginMicrosoft()" style="display:flex;align-items:center;justify-content:center;gap:10px;width:100%;margin-top:8px;background:#fff;color:#1F2937;border:1px solid #CBD5E1;font-weight:600;text-transform:none;letter-spacing:.2px;font-size:14px;white-space:nowrap"><svg width="18" height="18" viewBox="0 0 23 23" aria-hidden="true" style="flex:none"><path fill="#F25022" d="M1 1h10v10H1z"/><path fill="#7FBA00" d="M12 1h10v10H12z"/><path fill="#00A4EF" d="M1 12h10v10H1z"/><path fill="#FFB900" d="M12 12h10v10H12z"/></svg><span>Entrar con Microsoft</span></button>
+    <form id="login-form" data-lh="13">
+      <button type="button" class="btn-login" id="btn-login-microsoft" style="display:flex;align-items:center;justify-content:center;gap:10px;width:100%;margin-top:8px;background:#fff;color:#1F2937;border:1px solid #CBD5E1;font-weight:600;text-transform:none;letter-spacing:.2px;font-size:14px;white-space:nowrap" data-lh="14"><svg width="18" height="18" viewBox="0 0 23 23" aria-hidden="true" style="flex:none"><path fill="#F25022" d="M1 1h10v10H1z"/><path fill="#7FBA00" d="M12 1h10v10H12z"/><path fill="#00A4EF" d="M1 12h10v10H1z"/><path fill="#FFB900" d="M12 12h10v10H12z"/></svg><span>Entrar con Microsoft</span></button>
       <p class="lumen-ms-hint">Usá tu correo institucional (el mismo de Outlook y Teams).</p>
       <div class="login-error" id="login-error"></div>
     </form>
 
-    <div class="login-back-link" onclick="goBack()" id="login-back-link" style="display:none">&#8592; Volver al Inicio</div>
+    <div class="login-back-link" id="login-back-link" style="display:none" data-lh="15">&#8592; Volver al Inicio</div>
   </div>
   </div>
 </div>
 
+<script src="lumen-h-app.js?v=5618e92b"></script>
 <script>
 /* Video de presentación del login: se reproduce sin sonido sólo mientras se ve la pantalla de ingreso */
 (function(){
@@ -1519,7 +1520,7 @@ function afterLogin() {
 const SEDE_HI_LOGO_SRC = 'sede-hitaliano-fuesmen.png';   // archivo transparente en la raíz del repo
 const SEDE_HI_LOGO_HTML = `
   <img src="${SEDE_HI_LOGO_SRC}" alt="Hospital Italiano de Mendoza · FUESMEN"
-       onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+       data-img-fallback>
   <div style="display:none;text-align:center;font-family:'Rajdhani',sans-serif;line-height:1.05">
     <div style="font-weight:800;font-size:14px;color:#E7EEF8;letter-spacing:.5px">HOSPITAL ITALIANO</div>
     <div style="font-size:8px;color:#9db4d4;letter-spacing:3px;margin-top:1px">DE MENDOZA</div>
@@ -1530,8 +1531,37 @@ const SEDE_HI_LOGO_HTML = `
 
 const SEDE_PRINCIPAL = 'Sede Hospital Italiano';
 
+/* Acciones de los elementos que arma el JS (sedes, menu, vista segun rol). La CSP estricta no permite handlers dentro del HTML:
+   cada elemento lleva data-act + data-args (JSON) y un unico listener en document los despacha. */
+const ACCIONES = {
+  selectSede: a => selectSede(a[0]),
+  selectRol: a => selectRol(a[0], a[1]),
+  menuAbrir: a => menuAbrir(a[0]),
+  menuIr: a => menuIr(a[0], a[1]),
+  menuVolver: () => menuVolver(),
+  vrNoNavega: () => vrNoNavega(),
+  vrElegir: (a, el) => vrElegir(el.dataset.id)
+};
+document.addEventListener('click', function (e) {
+  const el = e.target.closest && e.target.closest('[data-act]');
+  if (!el) return;
+  const f = ACCIONES[el.getAttribute('data-act')];
+  if (!f) return;
+  let args = [];
+  try { args = JSON.parse(el.getAttribute('data-args') || '[]'); } catch (err) {}
+  f(args, el);
+});
+/* El evento error de <img> no burbujea: se escucha en captura (logo de la sede principal) */
+document.addEventListener('error', function (e) {
+  const im = e.target;
+  if (im && im.tagName === 'IMG' && im.hasAttribute('data-img-fallback')) {
+    im.style.display = 'none';
+    if (im.nextElementSibling) im.nextElementSibling.style.display = 'block';
+  }
+}, true);
+
 function sedeBtnHtml(s, i) {
-  return `<button class="sede-btn" onclick="selectSede('${s.nombre}')" style="animation-delay:${(i+1)*0.05}s">
+  return `<button class="sede-btn" data-act="selectSede" data-args="${vrEsc(JSON.stringify([s.nombre]))}" style="animation-delay:${(i+1)*0.05}s">
       <span class="sede-icon">${s.icon}</span>
       <div class="sede-info">
         <div class="sede-name">${s.nombre.toUpperCase()}</div>
@@ -1542,7 +1572,7 @@ function sedeBtnHtml(s, i) {
 }
 
 function sedeHeroHtml(s) {
-  return `<button class="sede-hero" onclick="selectSede('${s.nombre}')">
+  return `<button class="sede-hero" data-act="selectSede" data-args="${vrEsc(JSON.stringify([s.nombre]))}">
       <div class="sede-hero-plate">${SEDE_HI_LOGO_HTML}</div>
       <div class="sede-hero-body">
         <div class="sede-hero-kicker">Sede principal</div>
@@ -1818,7 +1848,7 @@ function menuHayContenido(mod, c) {
 }
 
 function menuFila(o) {
-  const clic = o.prox ? '' : ` onclick="${o.click}"`;
+  const clic = (o.prox || !o.click) ? '' : ` data-act="${o.click.act}" data-args="${vrEsc(JSON.stringify(o.click.args || []))}"`;
   return `<div class="mod-fila ${o.cls}${o.sub ? ' sub' : ''}${o.cab ? ' cab' : ''}${o.prox ? ' inerte' : ''}"${o.cab ? ' role="heading" aria-level="1"' : ''}${clic}>
       ${o.dot > 0 ? `<span class="notif-dot">${o.dot}</span>` : ''}
       <div class="mod-icono"><span class="mod-zi" aria-hidden="true">${zafGlifo(o.zi, o.ic)}</span>${menuIcono(o.ic)}</div>
@@ -1844,12 +1874,12 @@ function menuPintar() {
         .map(s => ({ t: s.t, items: s.items.filter(i => i.prox ? (!!c.usr && c.usr.rol === 'admin') : i.ver(c)) }))
         .filter(s => s.items.length);
       html = `<div class="mod-detalle">
-        <button class="mod-volver" onclick="menuVolver()">&#10094; &Aacute;rea de trabajo</button>
+        <button class="mod-volver" data-act="menuVolver">&#10094; &Aacute;rea de trabajo</button>
         ${menuFila({ cls: mod.cls, cab: true, ic: mod.ic, nombre: mod.nombre, desc: mod.frase })}
         ${secs.map(s => `<div class="mod-sec">${s.t}</div>
           <div class="mod-items">${s.items.map(i => {
             const ro = (i.perm && c.m[i.perm] === 'view') ? '<span class="mod-ro">Solo lectura</span>' : '';
-            const click = E.sim ? 'vrNoNavega()' : `menuIr('${i.url}','${(i.rol || '').replace(/'/g, "\\'")}')`;
+            const click = E.sim ? { act: 'vrNoNavega' } : { act: 'menuIr', args: [i.url, i.rol || ''] };
             return menuFila({ cls: i.cls, sub: true, ic: i.ic, zi: i.zi, nombre: i.n, desc: i.d, tag: ro, prox: i.prox, click, dot: i.dot ? E.pendingCount : 0 });
           }).join('')}</div>`).join('')}
       </div>`;
@@ -1862,11 +1892,11 @@ function menuPintar() {
     const filas = MENU_DEF.filter(m => menuHayContenido(m, c)).map(m => {
       const ro = (m.k === 'admin' && c.m.admin === 'view') ? '<span class="mod-ro">Solo lectura</span>' : '';
       const dot = (m.k === 'admin' && c.m.operativo === 'admin') ? E.pendingCount : 0;
-      return `<div class="mod-grupo">${menuFila({ cls: m.cls, ic: m.ic, nombre: m.nombre, desc: m.desc, tag: ro, dot, click: `menuAbrir('${m.k}')` })}</div>`;
+      return `<div class="mod-grupo">${menuFila({ cls: m.cls, ic: m.ic, nombre: m.nombre, desc: m.desc, tag: ro, dot, click: { act: 'menuAbrir', args: [m.k] } })}</div>`;
     });
     if (c.m.dictom) {
       const d = MODULE_CARDS.dictom;
-      filas.push(`<div class="mod-grupo">${menuFila({ cls: d.clase, ic: 'dictom', nombre: d.nombre, desc: d.desc, click: E.sim ? 'vrNoNavega()' : `selectRol('${d.nombre}','dictom')` })}</div>`);
+      filas.push(`<div class="mod-grupo">${menuFila({ cls: d.clase, ic: 'dictom', nombre: d.nombre, desc: d.desc, click: E.sim ? { act: 'vrNoNavega' } : { act: 'selectRol', args: [d.nombre, 'dictom'] } })}</div>`);
     }
     const aviso = (E.sim && E.directo && MODULE_CARDS[E.directo])
       ? `<div class="mod-ro" style="align-self:center">Este usuario entra directo a: ${MODULE_CARDS[E.directo].nombre}</div>` : '';
@@ -1971,7 +2001,7 @@ function vrPintar() {
   const inactivos = conInactivos ? vrUsuarios.filter(u => !u.activo).sort(orden) : [];
   const todos = activos.concat(inactivos);
   if (!todos.length) { lista.innerHTML = '<div class="vr-vacio">No hay usuarios para mostrar.</div>'; return; }
-  lista.innerHTML = todos.map(u => `<button type="button" class="vr-item" data-id="${vrEsc(u.id)}" onclick="vrElegir(this.dataset.id)">
+  lista.innerHTML = todos.map(u => `<button type="button" class="vr-item" data-id="${vrEsc(u.id)}" data-act="vrElegir">
       <div><span class="vr-nombre">${vrEsc(u.nombre || u.username)}</span><span class="vr-user">${vrEsc(u.username)}</span></div>
       <div class="vr-meta">
         <span class="vr-chip" style="color:${VR_ROL_COLOR[u.rol] || '#94A3B8'}">${vrEsc(String(u.rol || '').toUpperCase())}</span>
