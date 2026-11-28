@@ -140,7 +140,7 @@ def es_estricta(p):
 
 def pendientes_inline(p):
     """Lo que impide quitar 'unsafe-inline' de script-src en esta página: handlers on*= en el HTML, en los strings
-    de los .js locales que carga (un nivel; las librerías de vendor/ y *.min.js no se miran) y URLs javascript:.
+    de los .js locales que carga y de sus propios <script> inline (un nivel; las librerías de vendor/ y *.min.js no se miran) y URLs javascript:.
     Los <script> inline NO cuentan: se permiten por hash. Lista vacía = la página puede ser estricta.
     Límite: un .js que cargue otro .js por código (createElement('script')) no se sigue; lo caza el test en navegador."""
     import extraer_handlers as eh
@@ -155,6 +155,12 @@ def pendientes_inline(p):
         if ej:
             for m in DEP_ATTR_RE.finditer(c):
                 pend.append("depende del atributo on* en un <script> inline de %s: %s" % (p.name, c[m.start():m.start() + 50].replace("\n", " ")))
+            # Handlers escritos como texto dentro del propio script inline (p. ej. una plantilla `<button onclick="f()">`
+            # que el JS inserta con innerHTML): el hash del script no los cubre, la CSP estricta los bloquea.
+            for m in HANDLER_JS_RE.finditer(c):
+                pend.append("handler inline en string de un <script> inline de %s: %s" % (p.name, c[m.start():m.start() + 40].replace("\n", " ")))
+            for m in JSURL_RE.finditer(c):
+                pend.append("URL javascript: en un <script> inline de %s: %s" % (p.name, c[max(0, m.start() - 20):m.start() + 40].replace("\n", " ")))
     for s in _scripts_locales(html):
         f = (p.parent / s).resolve()
         if not f.exists() or _es_libreria(f):

@@ -14,7 +14,7 @@
 })();
 </script>
   <meta charset="UTF-8"/>
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Bpesu8Rg58PkXi/OcaTZ0fnClUZ/fhHNV8PMvssN7Jk=' 'sha256-gdEA9qXC0UB4IZhDQJkY1xH/wpJLAPDhFZ3Z86D8FVI=' 'sha256-opKKHEr5MPs3COno4WcjxTkHlvnauEM2HwZp5W/kVPw='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; media-src 'self' blob: data:; connect-src 'self' https://erjdncsnomwymjiaslpx.supabase.co wss://erjdncsnomwymjiaslpx.supabase.co; worker-src 'self' blob:; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'"/><style id="lumen-antiframe">html{display:none!important}</style><script>try{if(top!==self){void top.location.href}document.getElementById("lumen-antiframe").remove()}catch(e){}</script>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Bpesu8Rg58PkXi/OcaTZ0fnClUZ/fhHNV8PMvssN7Jk=' 'sha256-l3ijHW85tyd1X8zEBCn3Uk5L4IlsbvAjhNaSszImVAY=' 'sha256-opKKHEr5MPs3COno4WcjxTkHlvnauEM2HwZp5W/kVPw='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; media-src 'self' blob: data:; connect-src 'self' https://erjdncsnomwymjiaslpx.supabase.co wss://erjdncsnomwymjiaslpx.supabase.co; worker-src 'self' blob:; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'"/><style id="lumen-antiframe">html{display:none!important}</style><script>try{if(top!==self){void top.location.href}document.getElementById("lumen-antiframe").remove()}catch(e){}</script>
 <meta name="lumen-zafiro" content="oscuro"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
   <title>Jefatura · Lumen by SPITRELLA</title>
@@ -1906,12 +1906,15 @@ function renderAll() {
       <div id="empty-status" style="font-size:12px;color:var(--muted);letter-spacing:1px;min-height:18px;margin-top:4px"></div>
       <div style="margin-top:18px;font-size:11px;color:var(--muted);letter-spacing:1px;text-align:center">
         ¿Ya cargaste el Excel desde otra pantalla?<br/>
-        <button onclick="loadAll()" style="margin-top:8px;padding:8px 18px;border-radius:6px;background:transparent;border:1px solid var(--border);color:var(--cyan);font-size:11px;letter-spacing:2px;cursor:pointer;font-family:'Inter';text-transform:uppercase">Recargar datos</button>
+        <button id="empty-recargar" style="margin-top:8px;padding:8px 18px;border-radius:6px;background:transparent;border:1px solid var(--border);color:var(--cyan);font-size:11px;letter-spacing:2px;cursor:pointer;font-family:'Inter';text-transform:uppercase">Recargar datos</button>
       </div>
     </div>`;
     // Bind del input del empty state
     const ef = document.getElementById('empty-file-input');
     if (ef) ef.addEventListener('change', e => handleExcelUpload(e, 'empty-status'));
+    // Este botón antes llevaba el handler dentro del HTML; la CSP estricta no permite handlers inline
+    const er = document.getElementById('empty-recargar');
+    if (er) er.addEventListener('click', function () { loadAll(); });
     return;
   }
   try { renderComando(); } catch(e) { console.error('Comando:', e); }
