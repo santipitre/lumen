@@ -17,7 +17,7 @@
 </script>
 <meta charset="UTF-8"/>
 <meta name="robots" content="noindex, nofollow">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; media-src 'self' blob: data:; connect-src 'self' https://erjdncsnomwymjiaslpx.supabase.co wss://erjdncsnomwymjiaslpx.supabase.co; worker-src 'self' blob:; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'"/><style id="lumen-antiframe">html{display:none!important}</style><script>try{if(top!==self){void top.location.href}document.getElementById("lumen-antiframe").remove()}catch(e){}</script>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-MZCuWw8hTiTJcQcJRBjUvxtwYMKSJA/hNlVqpklddZ0=' 'sha256-rmNrzyDDz3LNbNKD0cSOBUr663qzqUqls1tN+BEwNg4=' 'sha256-//VuY5f1JjB+vtQsofI5dbbI7p7J4ziidmLXY2JARns=' 'sha256-IKijrGFZxZ/NXH1ylgS06cPNYrE4Cv/Vsrpk0fmUpfI=' 'sha256-opKKHEr5MPs3COno4WcjxTkHlvnauEM2HwZp5W/kVPw='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; media-src 'self' blob: data:; connect-src 'self' https://erjdncsnomwymjiaslpx.supabase.co wss://erjdncsnomwymjiaslpx.supabase.co; worker-src 'self' blob:; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'"/><style id="lumen-antiframe">html{display:none!important}</style><script>try{if(top!==self){void top.location.href}document.getElementById("lumen-antiframe").remove()}catch(e){}</script>
 <meta name="lumen-zafiro" content="oscuro"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
 <meta name="lumen-ver" content="harefield-1.2.3"/>
@@ -192,7 +192,7 @@
   <span class="tb-crumb">· Harefield</span>
   <div class="tb-right">
     <span class="ses-chip" id="ses">sin sesión</span>
-    <a class="tb-back" href="app.html?screen=roles" onclick="if(document.referrer.indexOf(location.origin)===0&&history.length>1){history.back();return false}">← Atrás</a>
+    <a class="tb-back" href="app.html?screen=roles" data-lh="1">← Atrás</a>
   </div>
 </div>
 
@@ -204,15 +204,15 @@
 
   <div class="restored-bar" id="restored">
     <span>↻ Datos restaurados de tu última sesión (<span id="restored-when"></span>).</span>
-    <button class="link-btn" onclick="HF.limpiarMes()">Borrar este mes</button>
+    <button class="link-btn" data-lh="2">Borrar este mes</button>
   </div>
 
   <div class="mesbar">
     <label for="mes-sel">Mes a cerrar</label>
     <div class="mes-ctl">
-      <button type="button" onclick="HF.stepMes(-1)" aria-label="Mes anterior">‹</button>
-      <select id="mes-sel" onchange="HF.selectMes(this.value)"></select>
-      <button type="button" onclick="HF.stepMes(1)" aria-label="Mes siguiente">›</button>
+      <button type="button" aria-label="Mes anterior" data-lh="3">‹</button>
+      <select id="mes-sel" data-lh="4"></select>
+      <button type="button" aria-label="Mes siguiente" data-lh="5">›</button>
     </div>
     <span class="mes-hint" id="mes-hint">El mes se toma de la fecha de turno de la liquidación que subas.</span>
   </div>
@@ -239,7 +239,7 @@
   </div>
 
   <section class="review" id="review">
-    <div class="review-head" onclick="HF.toggleReview()">
+    <div class="review-head" data-lh="6">
       <h2>Revisar antes de cerrar</h2>
       <span class="review-n" id="review-n">0</span>
       <span class="review-sub" id="review-sub"></span>
@@ -271,11 +271,11 @@
   </section>
 
   <div class="tabs" id="tabs">
-    <button class="tab h active" id="tab-H" onclick="HF.setTab('H')">Harefield <span class="tab-n" id="n-H">0</span></button>
-    <button class="tab f" id="tab-F" onclick="HF.setTab('F')">Finamed <span class="tab-n" id="n-F">0</span></button>
+    <button class="tab h active" id="tab-H" data-lh="7">Harefield <span class="tab-n" id="n-H">0</span></button>
+    <button class="tab f" id="tab-F" data-lh="8">Finamed <span class="tab-n" id="n-F">0</span></button>
     <span class="spacer"></span>
-    <input type="search" id="q" placeholder="Buscar paciente, DNI o turno" oninput="HF.render()"/>
-    <button class="btn btn-excel" id="btn-xlsx" onclick="HF.exportXLSX()">⬇ Exportar Excel</button>
+    <input type="search" id="q" placeholder="Buscar paciente, DNI o turno" data-lh="9"/>
+    <button class="btn btn-excel" id="btn-xlsx" data-lh="10">⬇ Exportar Excel</button>
   </div>
 
   <div class="tbl-wrap" id="tbl-wrap"></div>
@@ -284,6 +284,7 @@
 
 <div class="toast" id="toast"></div>
 
+<script src="lumen-h-harefield.js?v=79443667"></script>
 <script src="vendor/xlsx.full.min.js?v=cc015130" integrity="sha384-EnyY0/GSHQGSxSgMwaIPzSESbqoOLSexfnSMN2AP+39Ckmn92stwABZynq1JyzdT" crossorigin="anonymous"></script>
 <script src="vendor/exceljs.min.js?v=7e49da68" integrity="sha384-Pqp51FUN2/qzfxZxBCtF0stpc9ONI6MYZpVqmo8m20SoaQCzf+arZvACkLkirlPz" crossorigin="anonymous"></script>
 <script>
@@ -674,7 +675,8 @@ const HF=(function(){
       const pw=l.flags.includes('precio_dif')?' warn':'';
       const ptitle=l.flags.includes('precio_dif')?' title="Nomenclador: '+money(l.precioNom)+'"':'';
       const why=isF&&l.cama?'<span class="why"><b>'+esc(l.cama.nombre)+'</b> · hoja '+esc(l.cama.hoja)+' · '+esc(l.cama.sector||'')+'</span>':(l.movido?'<span class="why">movido a mano</span>':'');
-      const btn=first?(l.movido?'<button class="mv undo" onclick="HF.mover(\''+esc(l.turno)+'\',null)">↺ deshacer</button>':'<button class="mv" onclick="HF.mover(\''+esc(l.turno)+'\',\''+(l.tab==='H'?'F':'H')+'\')">→ '+(l.tab==='H'?'Finamed':'Harefield')+'</button>'):'';
+      const dest=l.movido?'':(l.tab==='H'?'F':'H');
+      const btn=first?'<button class="mv'+(l.movido?' undo':'')+'" data-mv-turno="'+esc(l.turno)+'" data-mv-dest="'+dest+'">'+(l.movido?'↺ deshacer':'→ '+(l.tab==='H'?'Finamed':'Harefield'))+'</button>':'';
       return '<tr class="'+(first?'first':'')+(l.movido?' moved':'')+'">'+
         '<td>'+esc(l.turno)+'</td><td>'+C.fmtF(l.fOrden?new Date(l.fOrden):null)+'</td><td class="pac" title="'+esc(l.pac)+'">'+esc(l.pac)+'</td><td>'+esc(l.doc)+'</td>'+
         '<td class="pre" title="'+esc(l.cod+' · '+l.pre)+'">'+esc(l.pre)+'</td><td class="num">'+int(l.cant)+'</td>'+
@@ -753,6 +755,8 @@ const HF=(function(){
   /* ── Arranque: restaurar nomenclador, camas y último mes ── */
   async function init(){
     wireDrop('drop-liq','in-liq',onLiq); wireDrop('drop-cam','in-cam',onCam); wireDrop('drop-nom','in-nom',onNom);
+    // Los botones de mover se regeneran en cada render; un solo listener en el contenedor (la CSP estricta no permite handlers dentro del HTML)
+    $('tbl-wrap').addEventListener('click',function(e){ const b=e.target.closest&&e.target.closest('button.mv'); if(!b) return; mover(b.getAttribute('data-mv-turno'), b.getAttribute('data-mv-dest')||null); });
     try{ const n=await idbGet('nomenclador'); if(n&&n.map){ S.nom={map:n.map,precioHead:n.precioHead,ambiguos:n.ambiguos||[]}; S.nomName=n.fileName||''; setStatus('drop-nom','st-nom','loaded','<span class="cnt">'+int(Object.keys(n.map).length)+'</span> códigos · guardado<span class="fn">'+esc(S.nomName)+'</span>'); } }catch(e){}
     try{ const c=await idbGet('camas'); if(c&&c.rows){ S.camas=c.rows; S.camName=c.fileName||''; S.camHojas=c.hojas||[]; setStatus('drop-cam','st-cam','loaded','<span class="cnt">'+int(c.rows.length)+'</span> internaciones · guardado '+(c.savedAt?new Date(c.savedAt).toLocaleDateString('es-AR'):'')+'<span class="fn">'+esc(S.camName)+'</span>'); } }catch(e){}
     let mes=null; try{ const u=await idbGet('ui'); if(u&&u.mes) mes=u.mes; }catch(e){}
