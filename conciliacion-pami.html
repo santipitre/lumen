@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="robots" content="noindex, nofollow">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; media-src 'self' blob: data:; connect-src 'self' https://erjdncsnomwymjiaslpx.supabase.co wss://erjdncsnomwymjiaslpx.supabase.co; worker-src 'self' blob:; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'"/><style id="lumen-antiframe">html{display:none!important}</style><script>try{if(top!==self){void top.location.href}document.getElementById("lumen-antiframe").remove()}catch(e){}</script>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-2HK4VZ+D1FcAbLtXTjZ4l390MVCd0hPohw7BBwMLLSY=' 'sha256-prdWcugB6clZOf6w3u7PHS73yL2ClgeTBUa4PGdf4Is=' 'sha256-KCVaE6UnnoWa0MJLWjONFB2b6zXLaZFFGESP//9vnSU=' 'sha256-opKKHEr5MPs3COno4WcjxTkHlvnauEM2HwZp5W/kVPw='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; media-src 'self' blob: data:; connect-src 'self' https://erjdncsnomwymjiaslpx.supabase.co wss://erjdncsnomwymjiaslpx.supabase.co; worker-src 'self' blob:; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'"/><style id="lumen-antiframe">html{display:none!important}</style><script>try{if(top!==self){void top.location.href}document.getElementById("lumen-antiframe").remove()}catch(e){}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
 <title>Conciliación PAMI · LUMEN</title>
 <meta name="lumen-zafiro" content="oscuro"/>
@@ -248,7 +248,7 @@
   <span class="tb-crumb">· Conciliación PAMI</span>
   <div class="tb-right">
     <span class="ses-chip" id="ses">sin sesión</span>
-    <a class="tb-back" href="app.html?screen=roles" onclick="if(document.referrer.indexOf(location.origin)===0&&history.length>1){history.back();return false}">← Atrás</a>
+    <a class="tb-back" href="app.html?screen=roles" data-lh="1">← Atrás</a>
   </div>
 </div>
 
@@ -260,7 +260,7 @@
 
   <div id="restored" class="restored-bar">
     <span>↻ Datos restaurados de tu última sesión (<span id="restored-when"></span>). Subí nuevos archivos para reemplazarlos.</span>
-    <button class="link-btn" onclick="limpiarGuardado()">Limpiar guardado</button>
+    <button class="link-btn" data-lh="2">Limpiar guardado</button>
   </div>
 
   <!-- Config -->
@@ -269,7 +269,7 @@
     <div class="fld"><label>Ventana días (±)</label><input id="cfg-vent" class="small" type="number" value="3" min="0"/></div>
     <div class="fld"><label>Umbral nombre (candidato)</label><input id="cfg-umb" class="small" type="number" value="82" min="0" max="100"/></div>
     <div class="fld"><label>Corte match fuerte</label><input id="cfg-cor" class="small" type="number" value="90" min="0" max="100"/></div>
-    <button class="btn btn-ghost" id="btn-recalc" onclick="recalcular()" disabled>↻ Recalcular</button>
+    <button class="btn btn-ghost" id="btn-recalc" disabled data-lh="3">↻ Recalcular</button>
   </div>
 
   <!-- Dropzones -->
@@ -301,18 +301,18 @@
 
   <!-- Actions -->
   <div class="actions-bar" id="actions">
-    <button class="btn btn-excel" onclick="exportObservadasXLSX()" title="Descargá un Excel profesional con TODAS las prácticas observadas (las 'Observadas'), con todos los datos de cada fila">📊 Exportar Observadas (Excel)</button>
-    <button class="btn btn-ghost" onclick="exportCSV()">⬇ Exportar CSV</button>
-    <button class="btn btn-ghost" onclick="exportBackup()" title="Descargá un archivo con tus arreglados y observaciones (respaldo portable entre navegadores/PCs)">⇩ Respaldo</button>
-    <button class="btn btn-ghost" onclick="document.getElementById('in-backup').click()" title="Restaurá arreglados y observaciones desde un archivo de respaldo">⇧ Restaurar respaldo</button>
+    <button class="btn btn-excel" title="Descargá un Excel profesional con TODAS las prácticas observadas (las 'Observadas'), con todos los datos de cada fila" data-lh="4">📊 Exportar Observadas (Excel)</button>
+    <button class="btn btn-ghost" data-lh="5">⬇ Exportar CSV</button>
+    <button class="btn btn-ghost" title="Descargá un archivo con tus arreglados y observaciones (respaldo portable entre navegadores/PCs)" data-lh="6">⇩ Respaldo</button>
+    <button class="btn btn-ghost" title="Restaurá arreglados y observaciones desde un archivo de respaldo" data-lh="7">⇧ Restaurar respaldo</button>
     <input type="file" id="in-backup" accept="application/json,.json" style="display:none"/>
-    <button class="btn btn-primary" id="btn-save" onclick="guardarLote()">💾 Guardar lote en LUMEN</button>
+    <button class="btn btn-primary" id="btn-save" data-lh="8">💾 Guardar lote en LUMEN</button>
   </div>
 
   <!-- Filters -->
   <div class="filters" id="filters">
     <div class="fld"><label>Estado PAMI</label>
-      <select id="f-estado" onchange="renderTable()">
+      <select id="f-estado" data-lh="9">
         <option value="">Todos</option>
         <option value="VALIDADO">Validado</option>
         <option value="PENDIENTE">Pendiente</option>
@@ -320,20 +320,20 @@
         <option value="SIN_REGISTRO">Sin registro</option>
       </select></div>
     <div class="fld"><label>Confianza</label>
-      <select id="f-conf" onchange="renderTable()">
+      <select id="f-conf" data-lh="10">
         <option value="">Todas</option>
         <option value="fuerte">Fuerte</option>
         <option value="dudoso">Dudoso</option>
         <option value="sin_match">Sin match</option>
       </select></div>
     <div class="fld"><label>Operador</label>
-      <select id="f-op" onchange="renderTable()">
+      <select id="f-op" data-lh="11">
         <option value="">Todos</option>
         <option value="mi_usuario">Mi usuario</option>
         <option value="otro_operador">Otro operador</option>
       </select></div>
     <div class="fld" style="flex:1"><label>Buscar (afiliado / nombre / turno)</label>
-      <input id="f-q" placeholder="Escribí para filtrar…" oninput="renderTable()"/></div>
+      <input id="f-q" placeholder="Escribí para filtrar…" data-lh="12"/></div>
   </div>
 
   <!-- Botones rápidos de estado -->
@@ -354,8 +354,8 @@
   <div class="hl-bar" id="hlbar">
     <label style="align-self:center">🔖 Resaltar N° de turno</label>
     <textarea id="hl-input" placeholder="Pegá una lista de N° de turno (separados por coma, espacio o salto de línea)…"></textarea>
-    <button class="btn btn-primary" onclick="setHighlight()">Resaltar</button>
-    <button class="btn btn-ghost" onclick="clearHighlight()">Limpiar</button>
+    <button class="btn btn-primary" data-lh="13">Resaltar</button>
+    <button class="btn btn-ghost" data-lh="14">Limpiar</button>
     <span class="hl-info" id="hl-info"></span>
   </div>
 
@@ -364,9 +364,9 @@
     <table class="recon">
       <thead><tr>
         <th>N° Turno</th><th>Paciente</th><th>DNI</th><th>Afiliado</th>
-        <th class="sortable" id="th-fecha" onclick="toggleSortFecha()" title="Ordenar por fecha (clic para alternar)">Fecha <span id="sort-arrow" class="sort-arrow">↕</span></th>
+        <th class="sortable" id="th-fecha" title="Ordenar por fecha (clic para alternar)" data-lh="15">Fecha <span id="sort-arrow" class="sort-arrow">↕</span></th>
         <th class="th-estudio"><div class="est-filter-wrap">Estudio
-          <select id="f-estudio" class="est-filter" onchange="setEstudioFilter(this)" title="Filtrar por tipo de estudio">
+          <select id="f-estudio" class="est-filter" title="Filtrar por tipo de estudio" data-lh="16">
             <option value="">Todos</option>
             <option value="TC">TC · Tomografía</option>
             <option value="RX">RX · Radiografía</option>
@@ -385,7 +385,7 @@
     <div class="modal-head">
       <span class="dot" id="mv-dot"></span>
       <h3 id="mv-title">Revisión</h3>
-      <span class="modal-x" onclick="closeReview()">✕</span>
+      <span class="modal-x" data-lh="17">✕</span>
     </div>
     <div class="cmp">
       <div class="cmp-col" id="mv-fu"></div>
@@ -399,17 +399,17 @@
 <!-- Modal Observación -->
 <div class="ov" id="obs-ov">
   <div class="modal" style="max-width:460px">
-    <div class="modal-head"><h3>Observación</h3><span class="modal-x" onclick="obsModalCancel()">✕</span></div>
+    <div class="modal-head"><h3>Observación</h3><span class="modal-x" data-lh="18">✕</span></div>
     <div style="padding:18px 22px">
       <label style="font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted)">Detalle (obligatorio)</label>
-      <input id="obs-input" onkeydown="obsKey(event)" placeholder="Escribí la observación…"
+      <input id="obs-input" placeholder="Escribí la observación…"
         style="width:100%;margin-top:6px;padding:10px 12px;border-radius:8px;background:var(--pyralis-bg-input);
-        border:1px solid var(--border);color:var(--pyralis-text);font-family:'Inter',sans-serif;font-size:14px"/>
+        border:1px solid var(--border);color:var(--pyralis-text);font-family:'Inter',sans-serif;font-size:14px" data-lh="19"/>
       <div id="obs-err" style="color:var(--danger);font-size:12px;min-height:16px;margin-top:6px"></div>
     </div>
     <div class="modal-foot">
-      <button class="btn btn-ghost" onclick="obsModalCancel()">Cancelar</button>
-      <button class="btn btn-primary" onclick="obsModalOk()">Guardar</button>
+      <button class="btn btn-ghost" data-lh="20">Cancelar</button>
+      <button class="btn btn-primary" data-lh="21">Guardar</button>
     </div>
   </div>
 </div>
@@ -417,6 +417,7 @@
 <div class="toast" id="toast"></div>
 
 <!-- Libs -->
+<script src="lumen-h-conciliacion-pami.js?v=3b0b4dd5"></script>
 <script src="vendor/xlsx.full.min.js?v=cc015130" integrity="sha384-EnyY0/GSHQGSxSgMwaIPzSESbqoOLSexfnSMN2AP+39Ckmn92stwABZynq1JyzdT" crossorigin="anonymous"></script>
 <!-- Lector .xls actual = XLSX (community). Guardamos su referencia antes de cargar el escritor con estilos. -->
 <script>window.__XLSX_READ = window.XLSX;</script>
@@ -708,7 +709,7 @@ function currentFiltered(){
 }
 
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-/* Para usar dentro de onclick="fn('...')": escapa para JS y después para HTML (el navegador decodifica el atributo antes de ejecutar) */
+/* escapa para JS y después para HTML; ya no se usa en atributos on*, queda por compatibilidad */
 function jsq(s){return esc(String(s==null?'':s).replace(/\\/g,'\\\\').replace(/'/g,"\\'"));}
 
 function fechaTime(it){ const d=it&&it.turno?it.turno.fecha:null;
@@ -753,7 +754,7 @@ function toggleArreglado(nro,cb){
   toast(marcar?'✓ Movido a Arreglado':'Quitado de Arreglado');
 }
 
-const _cpIco=(v,t)=>v?`<span class="cp" title="Copiar ${t}" onclick="copiar('${jsq(v)}')">⧉</span>`:'';
+const _cpIco=(v,t)=>v?`<span class="cp" title="Copiar ${t}" data-act="copiar" data-a="${esc(v)}">⧉</span>`:'';
 
 function rowHTML(it){
   const em=ESTADO_META[it.estado]||{c:'var(--muted)',lbl:it.estado};
@@ -772,14 +773,14 @@ function rowHTML(it){
   const _obs = SAVED_OBS[nro] || {tipo:'',texto:''};
   const _obsOpts = OBS_OPCIONES.map(o=>`<option value="${esc(o)}" ${_obs.tipo===o?'selected':''}>${esc(o)}</option>`).join('');
   const _obsCell = `<td class="nw">
-      <select class="obs-sel${_obs.tipo?' set':''}" onchange="setObs('${jsq(nro)}',this)">
+      <select class="obs-sel${_obs.tipo?' set':''}" data-chg="setObs" data-a="${esc(nro)}">
         <option value="">— obs —</option>
         ${_obsOpts}
         <option value="Otras" ${_obs.tipo==='Otras'?'selected':''}>Otras…</option>
       </select>
       <div class="obs-txt" title="${esc(_obs.texto)}">${_obs.tipo==='Otras'?esc(_obs.texto):''}</div>
     </td>`;
-  const _vistoCell = `<td class="nw col-visto" style="text-align:center"><label class="vi-check" title="${visto?'Visto — clic para desmarcar':'Marcar como visto (no saca la fila)'}"><input type="checkbox" ${visto?'checked':''} onchange="toggleVisto('${jsq(nro)}',this)"><span class="vi-box">👁</span></label></td>`;
+  const _vistoCell = `<td class="nw col-visto" style="text-align:center"><label class="vi-check" title="${visto?'Visto — clic para desmarcar':'Marcar como visto (no saca la fila)'}"><input type="checkbox" ${visto?'checked':''} data-chg="toggleVisto" data-a="${esc(nro)}"><span class="vi-box">👁</span></label></td>`;
   return `<tr class="${arreglado?'arreglado':''}${visto?' visto':''}" data-nro="${esc(nro)}">
     <td class="nw${hl?' hl-turno':''}">${hl?'🔖 ':''}${esc(nro)}${_cpIco(nro,'turno')}</td>
     <td class="cut" title="${esc(it.turno.nombre_raw)}">${esc(it.turno.nombre_raw)}</td>
@@ -787,7 +788,7 @@ function rowHTML(it){
     <td class="nw muted">${esc(afil||'—')}${_cpIco(afil,'afiliado')}</td>
     <td class="nw">${esc(it.turno.fecha_str)}</td>
     <td class="cut2" title="${esc(it.turno.estudios.join(' · '))}">${esc(estudio.slice(0,40))}${estMas}</td>
-    <td class="nw" style="text-align:center"><label class="ar-check" title="${arreglado?'Marcado como arreglado':'Marcar como arreglado'}"><input type="checkbox" ${arreglado?'checked':''} onchange="toggleArreglado('${jsq(nro)}',this)"><span class="ar-box">✓</span></label></td>
+    <td class="nw" style="text-align:center"><label class="ar-check" title="${arreglado?'Marcado como arreglado':'Marcar como arreglado'}"><input type="checkbox" ${arreglado?'checked':''} data-chg="toggleArreglado" data-a="${esc(nro)}"><span class="ar-box">✓</span></label></td>
     ${_vistoCell}
     ${_obsCell}
   </tr>`;
@@ -948,15 +949,15 @@ function openReview(idx){
       const em2=ESTADO_META[CP.estadoPami(a.registro)]||{lbl:''};
       return `<div class="alt-row"><span class="grow">${esc(a.registro.nombre_raw)} · orden ${esc(a.registro.nro_orden)} · ${esc(a.registro.fecha_str)} <span class="badge b-${CP.estadoPami(a.registro)}">${em2.lbl}</span></span>
         <span class="muted">sim ${a.nombre_sim} · Δ${a.delta_dias==null?'—':a.delta_dias} · score ${a.score}</span>
-        <button class="mini-btn" onclick="elegirAlt(${idx},${k})">Elegir</button></div>`;
+        <button class="mini-btn" data-act="elegirAlt" data-i="${idx}" data-k="${k}">Elegir</button></div>`;
     }).join('');
   }else{al.style.display='none';al.innerHTML='';}
   // Footer
   document.getElementById('mv-foot').innerHTML=
-    `<button class="btn btn-open" onclick="abrirEn('pami',${idx})">Abrir en PAMI ↗</button>`+
-    `<button class="btn btn-open" onclick="abrirEn('fuesmen',${idx})">Abrir en FUESMEN ↗</button>`+
-    `<button class="btn btn-no" onclick="decidir(${idx},'descartado')">Descartar</button>`+
-    `<button class="btn btn-ok" onclick="decidir(${idx},'confirmado')">Confirmar match</button>`;
+    `<button class="btn btn-open" data-act="abrirEn" data-s="pami" data-i="${idx}">Abrir en PAMI ↗</button>`+
+    `<button class="btn btn-open" data-act="abrirEn" data-s="fuesmen" data-i="${idx}">Abrir en FUESMEN ↗</button>`+
+    `<button class="btn btn-no" data-act="decidir" data-s="descartado" data-i="${idx}">Descartar</button>`+
+    `<button class="btn btn-ok" data-act="decidir" data-s="confirmado" data-i="${idx}">Confirmar match</button>`;
   document.getElementById('ov').classList.add('show');
 }
 function closeReview(){document.getElementById('ov').classList.remove('show');curItem=null;}
@@ -981,6 +982,21 @@ function elegirAlt(idx,k){
   RES=CP.resumen(ITEMS); renderKPIs(); renderTable(); persistWork(); openReview(idx);
   toast('Candidato reasignado y confirmado');
 }
+
+/* Acciones armadas por JS (CSP estricta: sin onclick/onchange en el HTML generado) */
+const ACCIONES_CLICK = {
+  copiar: el => copiar(el.getAttribute('data-a')),
+  elegirAlt: el => elegirAlt(Number(el.getAttribute('data-i')), Number(el.getAttribute('data-k'))),
+  abrirEn: el => abrirEn(el.getAttribute('data-s'), Number(el.getAttribute('data-i'))),
+  decidir: el => decidir(Number(el.getAttribute('data-i')), el.getAttribute('data-s'))
+};
+const ACCIONES_CHANGE = {
+  setObs: el => setObs(el.getAttribute('data-a'), el),
+  toggleVisto: el => toggleVisto(el.getAttribute('data-a'), el),
+  toggleArreglado: el => toggleArreglado(el.getAttribute('data-a'), el)
+};
+document.addEventListener('click', function (e) { const el = e.target.closest && e.target.closest('[data-act]'); const f = el && ACCIONES_CLICK[el.getAttribute('data-act')]; if (f) f(el); });
+document.addEventListener('change', function (e) { const el = e.target.closest && e.target.closest('[data-chg]'); const f = el && ACCIONES_CHANGE[el.getAttribute('data-chg')]; if (f) f(el); });
 
 function abrirEn(sistema,idx){
   const url = sistema==='pami'?URL_PAMI:URL_FUESMEN;
