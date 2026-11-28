@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8"/>
 <meta name="robots" content="noindex, nofollow">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; media-src 'self' blob: data:; connect-src 'self' https://erjdncsnomwymjiaslpx.supabase.co wss://erjdncsnomwymjiaslpx.supabase.co; worker-src 'self' blob:; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'"/><style id="lumen-antiframe">html{display:none!important}</style><script>try{if(top!==self){void top.location.href}document.getElementById("lumen-antiframe").remove()}catch(e){}</script>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-wcPx+O1Ivk4i2c2zpETii9tylLHCDqfwSfyV9k00jMA=' 'sha256-opKKHEr5MPs3COno4WcjxTkHlvnauEM2HwZp5W/kVPw='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; media-src 'self' blob: data:; connect-src 'self' https://erjdncsnomwymjiaslpx.supabase.co wss://erjdncsnomwymjiaslpx.supabase.co; worker-src 'self' blob:; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'"/><style id="lumen-antiframe">html{display:none!important}</style><script>try{if(top!==self){void top.location.href}document.getElementById("lumen-antiframe").remove()}catch(e){}</script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"/>
   <title>Personal · Lumen by SPITRELLA</title>
   <meta name="apple-mobile-web-app-capable" content="yes"/>
@@ -410,9 +410,9 @@
   <div class="topbar-right">
     <div class="sede-chip">Hospital Italiano</div>
     <div class="user-chip" id="user-chip"></div>
-    <button class="btn-top" id="btn-notif-diag" onclick="spcdMostrarDiagnostico()" title="Diagn\u00f3stico de notificaciones" style="display:none;">&#x1F514;</button>
-    <button class="btn-top" id="btn-volver" onclick="spcdVolverAtras()">&larr; Atr&aacute;s</button>
-    <button class="btn-top danger" onclick="doLogout()" id="btn-logout" style="display:none">Cerrar sesión</button>
+    <button class="btn-top" id="btn-notif-diag" title="Diagn\u00f3stico de notificaciones" style="display:none;" data-lh="1">&#x1F514;</button>
+    <button class="btn-top" id="btn-volver" data-lh="2">&larr; Atr&aacute;s</button>
+    <button class="btn-top danger" id="btn-logout" style="display:none" data-lh="3">Cerrar sesión</button>
     <style>
 /* Celular: la barra superior ya desbordaba (el botón «Atrás» quedaba fuera de la pantalla); se ocultan las etiquetas para que «Cerrar sesión» se vea. */
 @media (max-width: 640px) { .topbar .topbar-crumbs, .topbar .sede-chip, .topbar .user-chip, .topbar .topbar-sep { display: none !important; } }
@@ -429,7 +429,7 @@
       <h2 id="login-title">M&Oacute;DULO PERSONAL</h2>
       <p id="login-subtitle">Solicitudes de licencia &middot; Cambios de turno</p>
     </div>
-    <form id="login-form" onsubmit="return false">
+    <form id="login-form" data-lh="4">
       <div class="login-error" id="login-error"></div>
     </form>
   </div>
@@ -438,23 +438,23 @@
 <!-- ==================== APP ==================== -->
 <div id="app-screen" class="screen">
   <nav class="nav-tabs">
-    <button class="nav-tab active" data-tab="misSolic" onclick="switchTab('misSolic')">Mis Solicitudes</button>
-    <button class="nav-tab" data-tab="bandeja" onclick="switchTab('bandeja')">Bandeja</button>
-    <button class="nav-tab" data-tab="calendario" onclick="switchTab('calendario')">Calendario</button>
+    <button class="nav-tab active" data-tab="misSolic" data-lh="5">Mis Solicitudes</button>
+    <button class="nav-tab" data-tab="bandeja" data-lh="6">Bandeja</button>
+    <button class="nav-tab" data-tab="calendario" data-lh="7">Calendario</button>
   </nav>
 
   <!-- === TAB: MIS SOLICITUDES / HISTORIAL === -->
   <div class="tab-panel active" id="panel-misSolic">
     <div class="section-header">
       <h2 id="misSolic-title">MIS SOLICITUDES</h2>
-      <button class="btn-submit" onclick="showNewLicencia()">&#x2B; Nueva solicitud</button>
+      <button class="btn-submit" data-lh="8">&#x2B; Nueva solicitud</button>
     </div>
     <!-- Filtros (visibles para admin) -->
     <div class="pedidos-filtros" id="lic-filtros" style="display:none">
       <div class="ped-filtros-row">
         <div class="ped-filtro-grp">
           <label>Estado</label>
-          <select id="lic-f-estado" onchange="aplicarFiltrosLicencias()">
+          <select id="lic-f-estado" data-lh="9">
             <option value="">Todos</option>
             <option value="PENDIENTE">Pendiente</option>
             <option value="APROBADO">Aprobado</option>
@@ -464,7 +464,7 @@
         </div>
         <div class="ped-filtro-grp">
           <label>Tipo</label>
-          <select id="lic-f-tipo" onchange="aplicarFiltrosLicencias()">
+          <select id="lic-f-tipo" data-lh="10">
             <option value="">Todos</option>
             <option value="DIA_LIBRE">D&iacute;a libre</option>
             <option value="CAMBIO_TURNO">Cambio turno</option>
@@ -474,17 +474,17 @@
         </div>
         <div class="ped-filtro-grp ped-filtro-grp-grow">
           <label>Solicitante</label>
-          <input type="text" id="lic-f-solic" placeholder="Ej: Santiago, AWALKER..." oninput="aplicarFiltrosLicencias()"/>
+          <input type="text" id="lic-f-solic" placeholder="Ej: Santiago, AWALKER..." data-lh="11"/>
         </div>
         <div class="ped-filtro-grp">
           <label>Desde</label>
-          <input type="date" id="lic-f-desde" onchange="aplicarFiltrosLicencias()"/>
+          <input type="date" id="lic-f-desde" data-lh="12"/>
         </div>
         <div class="ped-filtro-grp">
           <label>Hasta</label>
-          <input type="date" id="lic-f-hasta" onchange="aplicarFiltrosLicencias()"/>
+          <input type="date" id="lic-f-hasta" data-lh="13"/>
         </div>
-        <button class="btn-secondary" onclick="resetFiltrosLicencias()" style="padding:8px 14px; font-size:11px; align-self:flex-end;">Limpiar</button>
+        <button class="btn-secondary" style="padding:8px 14px; font-size:11px; align-self:flex-end;" data-lh="14">Limpiar</button>
       </div>
       <div id="lic-f-resumen" style="font-size:10px; letter-spacing:1px; color:var(--muted); text-transform:uppercase; margin-top:6px;"></div>
     </div>
@@ -495,7 +495,7 @@
   <div class="tab-panel" id="panel-bandeja">
     <div class="section-header">
       <h2>BANDEJA DE APROBACI&Oacute;N</h2>
-      <button class="btn-secondary" onclick="exportLicenciasMes()" id="btn-export-licencias" style="border-color:rgba(34,219,174,.4); color:var(--cyan);">&#x2B07; Exportar Excel del mes</button>
+      <button class="btn-secondary" id="btn-export-licencias" style="border-color:rgba(34,219,174,.4); color:var(--cyan);" data-lh="15">&#x2B07; Exportar Excel del mes</button>
     </div>
     <div id="bandeja-list"><div class="spinner"></div></div>
   </div>
@@ -504,9 +504,9 @@
   <div class="tab-panel" id="panel-calendario">
     <div class="cal-wrap">
       <div class="cal-header">
-        <button class="cal-nav-btn" onclick="calPrevMes()">&larr; Anterior</button>
+        <button class="cal-nav-btn" data-lh="16">&larr; Anterior</button>
         <div class="cal-title" id="cal-title">-</div>
-        <button class="cal-nav-btn" onclick="calNextMes()">Siguiente &rarr;</button>
+        <button class="cal-nav-btn" data-lh="17">Siguiente &rarr;</button>
       </div>
       <div class="cal-grid">
         <div class="cal-dow">Lun</div><div class="cal-dow">Mar</div><div class="cal-dow">Mi&eacute;</div>
@@ -526,7 +526,7 @@
 
     <div class="form-group">
       <label>Tipo de solicitud <span class="req">*</span></label>
-      <select id="lic-tipo" class="tipo-selector" onchange="onTipoChange()">
+      <select id="lic-tipo" class="tipo-selector" data-lh="18">
         <option value="DIA_LIBRE">D&iacute;a(s) libre(s)</option>
         <option value="CAMBIO_TURNO">Cambio de turno con compa&ntilde;ero</option>
         <option value="TARDE">Llegar tarde</option>
@@ -537,11 +537,11 @@
     <div class="form-row" id="grp-fechas">
       <div class="form-group">
         <label id="lbl-desde">Fecha desde <span class="req">*</span></label>
-        <input type="date" id="lic-fecha-desde" required onchange="onFechasChange()"/>
+        <input type="date" id="lic-fecha-desde" required data-lh="19"/>
       </div>
       <div class="form-group">
         <label id="lbl-hasta">Fecha hasta <span class="req">*</span></label>
-        <input type="date" id="lic-fecha-hasta" required onchange="onFechasChange()"/>
+        <input type="date" id="lic-fecha-hasta" required data-lh="20"/>
       </div>
     </div>
     <div id="lic-dias-info" style="display:none; margin-top:-8px; margin-bottom:14px;"></div>
@@ -575,29 +575,29 @@
 
     <div class="form-group">
       <label>Certificado / justificativo <span style="color:var(--slate); font-size:10px;">(opcional &mdash; im&aacute;genes o PDF, m&aacute;x 2 MB)</span></label>
-      <div id="file-zone" onclick="document.getElementById('lic-archivo').click()" style="border:1px dashed var(--border); border-radius:8px; padding:16px; text-align:center; cursor:pointer; background:rgba(10,15,20,.4); transition:all .2s;">
+      <div id="file-zone" style="border:1px dashed var(--border); border-radius:8px; padding:16px; text-align:center; cursor:pointer; background:rgba(10,15,20,.4); transition:all .2s;" data-lh="21">
         <div id="file-zone-empty">
           <div style="font-size:24px; margin-bottom:4px;">&#x1F4CE;</div>
           <div style="font-size:12px; color:var(--muted);">Click para elegir archivo o foto</div>
         </div>
         <div id="file-zone-preview" style="display:none;"></div>
       </div>
-      <input type="file" id="lic-archivo" accept="image/*,application/pdf" capture="environment" style="display:none" onchange="onArchivoSelect(event)"/>
+      <input type="file" id="lic-archivo" accept="image/*,application/pdf" capture="environment" style="display:none" data-lh="22"/>
     </div>
 
     <div class="form-actions">
-      <button class="btn-secondary" onclick="closeLicenciaModal()">Cancelar</button>
-      <button class="btn-submit" onclick="submitLicencia()">Enviar solicitud</button>
+      <button class="btn-secondary" data-lh="23">Cancelar</button>
+      <button class="btn-submit" data-lh="24">Enviar solicitud</button>
     </div>
   </div>
 </div>
 
 <!-- ==================== DETALLE ==================== -->
-<div class="detail-overlay" id="lic-detail-overlay" onclick="if(event.target===this)closeLicDetail()">
+<div class="detail-overlay" id="lic-detail-overlay" data-lh="25">
   <div class="detail-box">
     <div class="detail-header">
       <h2 id="lic-detail-title"></h2>
-      <button class="detail-close" onclick="closeLicDetail()">&#x2715;</button>
+      <button class="detail-close" data-lh="26">&#x2715;</button>
     </div>
     <div class="lic-info-grid" id="lic-detail-info"></div>
     <div id="lic-detail-actions"></div>
@@ -608,6 +608,7 @@
 <div class="toast" id="toast"></div>
 
 <!-- ==================== JAVASCRIPT ==================== -->
+<script src="lumen-h-personal.js?v=7eab93f3"></script>
 <script src="spcd-utils.js?v=ab2ad34c"></script>
 <script src="spcd-dialog.js?v=839b3ff0"></script>
 <!-- El SDK de Supabase va ANTES de spcd-supabase.js: si no, window.sbAuth no se crea y las consultas salen como anónimas (401) -->
@@ -884,6 +885,30 @@ LEFT JOIN usuarios u1 ON u1.id = l.solicitante_id
 LEFT JOIN usuarios u2 ON u2.id = l.aprobado_por
 LEFT JOIN usuarios u3 ON u3.id = l.companero_id;`;
 
+/* Acciones armadas por JS (CSP estricta: sin onclick en el HTML generado).
+   Las que antes hacian event.stopPropagation() (data-stop) se atienden en captura y cortan la propagacion,
+   para que no se dispare el clic del contenedor (p. ej. "Quitar" dentro de la zona de carga de archivos). */
+const ACCIONES_PERSONAL = {
+  copiarSQL: () => copiarSQL(),
+  loadLicencias: () => loadLicencias(),
+  quitarArchivo: () => quitarArchivo(),
+  showLicDetail: el => showLicDetail(Number(el.getAttribute('data-id'))),
+  aprobarLicencia: el => aprobarLicencia(Number(el.getAttribute('data-id'))),
+  rechazarLicencia: el => rechazarLicencia(Number(el.getAttribute('data-id'))),
+  cancelarLicencia: el => cancelarLicencia(Number(el.getAttribute('data-id'))),
+  verAdjunto: (el, e) => { e.preventDefault(); verAdjunto(Number(el.getAttribute('data-id'))); }
+};
+function _accionPersonal(e, capturando) {
+  const el = e.target.closest && e.target.closest('[data-act]');
+  if (!el || el.hasAttribute('data-stop') !== capturando) return;
+  const f = ACCIONES_PERSONAL[el.getAttribute('data-act')];
+  if (!f) return;
+  if (capturando) e.stopPropagation();
+  f(el, e);
+}
+document.addEventListener('click', function (e) { _accionPersonal(e, true); }, true);
+document.addEventListener('click', function (e) { _accionPersonal(e, false); });
+
 async function copiarSQL() {
   try {
     await navigator.clipboard.writeText(LICENCIAS_SQL);
@@ -918,7 +943,7 @@ function renderErrorLicencias(e) {
             <strong style="color:var(--text);">Copi\u00e1 el SQL</strong>
             <div style="color:var(--muted); font-size:12px; margin-top:2px;">Contiene la tabla, \u00edndices y la vista.</div>
           </div>
-          <button id="btn-copiar-sql" onclick="copiarSQL()" class="btn-submit" style="padding:8px 16px; font-size:11px; white-space:nowrap;">\u{1F4CB} Copiar SQL</button>
+          <button id="btn-copiar-sql" data-act="copiarSQL" class="btn-submit" style="padding:8px 16px; font-size:11px; white-space:nowrap;">\u{1F4CB} Copiar SQL</button>
         </div>
       </div>
 
@@ -940,7 +965,7 @@ function renderErrorLicencias(e) {
             <strong style="color:var(--text);">Volv\u00e9 ac\u00e1 y refresc\u00e1</strong>
             <div style="color:var(--muted); font-size:12px; margin-top:2px;">Apret\u00e1 este bot\u00f3n y listo.</div>
           </div>
-          <button onclick="loadLicencias()" class="btn-secondary" style="padding:8px 16px; font-size:11px; white-space:nowrap;">\u{1F504} Reintentar</button>
+          <button data-act="loadLicencias" class="btn-secondary" style="padding:8px 16px; font-size:11px; white-space:nowrap;">\u{1F504} Reintentar</button>
         </div>
       </div>
 
@@ -1028,7 +1053,7 @@ function renderLicencias(licencias, containerId) {
   container.innerHTML = licencias.map(l => {
     const tipoCls = TIPO_CLASES[l.tipo] || '';
     const estCls = 'lic-estado estado-' + l.estado.toLowerCase() + ' ' + l.estado.toLowerCase();
-    return `<div class="licencia-card" onclick="showLicDetail(${l.id})">
+    return `<div class="licencia-card" data-act="showLicDetail" data-id="${l.id}">
       <div class="lic-header">
         <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
           <span class="lic-id">#${l.id}</span>
@@ -1055,7 +1080,7 @@ function renderBandeja(licencias, containerId) {
 
   container.innerHTML = licencias.map(l => {
     const tipoCls = TIPO_CLASES[l.tipo] || '';
-    return `<div class="licencia-card" onclick="showLicDetail(${l.id})">
+    return `<div class="licencia-card" data-act="showLicDetail" data-id="${l.id}">
       <div class="lic-header">
         <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
           <span class="lic-id">#${l.id}</span>
@@ -1070,8 +1095,8 @@ function renderBandeja(licencias, containerId) {
         ${l.companero_nombre ? '<br>Cambio con: <strong>' + esc(l.companero_nombre) + '</strong>' : ''}
       </div>
       <div class="form-actions">
-        <button class="btn-submit" onclick="event.stopPropagation();aprobarLicencia(${l.id})">&#x2705; Aprobar</button>
-        <button class="btn-secondary" style="border-color:var(--red); color:var(--red);" onclick="event.stopPropagation();rechazarLicencia(${l.id})">&#x274C; Rechazar</button>
+        <button class="btn-submit" data-act="aprobarLicencia" data-id="${l.id}" data-stop="1">&#x2705; Aprobar</button>
+        <button class="btn-secondary" style="border-color:var(--red); color:var(--red);" data-act="rechazarLicencia" data-id="${l.id}" data-stop="1">&#x274C; Rechazar</button>
       </div>
     </div>`;
   }).join('');
@@ -1237,13 +1262,13 @@ async function onArchivoSelect(evt) {
       previewEl.innerHTML = `
         <img src="data:${tipoFinal};base64,${base64}" alt="preview"/>
         <div style="font-size:11px; color:var(--muted);">${esc(nombreFinal)} &middot; ${tamanoKB} KB</div>
-        <button type="button" class="file-remove-btn" onclick="event.stopPropagation();quitarArchivo()">&#x2716; Quitar</button>
+        <button type="button" class="file-remove-btn" data-act="quitarArchivo" data-stop="1">&#x2716; Quitar</button>
       `;
     } else {
       previewEl.innerHTML = `
         <div class="file-pdf-chip">&#x1F4C4; ${esc(nombreFinal)}</div>
         <div style="font-size:11px; color:var(--muted);">PDF &middot; ${tamanoKB} KB</div>
-        <button type="button" class="file-remove-btn" onclick="event.stopPropagation();quitarArchivo()">&#x2716; Quitar</button>
+        <button type="button" class="file-remove-btn" data-act="quitarArchivo" data-stop="1">&#x2716; Quitar</button>
       `;
     }
   } catch(e) {
@@ -1372,7 +1397,7 @@ async function showLicDetail(id) {
       ${lic.motivo ? '<div style="grid-column:1/-1">Motivo: <strong>' + esc(lic.motivo) + '</strong></div>' : ''}
       ${lic.observacion ? '<div style="grid-column:1/-1">Observaci\u00f3n: <strong>' + esc(lic.observacion) + '</strong></div>' : ''}
       ${lic.motivo_rechazo ? '<div style="grid-column:1/-1; color:var(--red)">Motivo rechazo: <strong>' + esc(lic.motivo_rechazo) + '</strong></div>' : ''}
-      ${lic.tiene_adjunto || lic.adjunto_nombre ? '<div style="grid-column:1/-1">Adjunto: <strong><a href="#" onclick="event.preventDefault(); verAdjunto(' + lic.id + ')" style="color:var(--sky); text-decoration:underline; cursor:pointer;">&#x1F4CE; ' + esc(lic.adjunto_nombre || 'Ver archivo') + '</a></strong></div>' : ''}
+      ${lic.tiene_adjunto || lic.adjunto_nombre ? '<div style="grid-column:1/-1">Adjunto: <strong><a href="#" data-act="verAdjunto" data-id="' + lic.id + '" style="color:var(--sky); text-decoration:underline; cursor:pointer;">&#x1F4CE; ' + esc(lic.adjunto_nombre || 'Ver archivo') + '</a></strong></div>' : ''}
     `;
 
     // Acciones según rol + estado
@@ -1381,11 +1406,11 @@ async function showLicDetail(id) {
     const esAdmin = currentUser.rol === 'admin';
 
     if (esAdmin && lic.estado === 'PENDIENTE') {
-      actions.push(`<button class="btn-submit" onclick="aprobarLicencia(${lic.id})">&#x2705; Aprobar</button>`);
-      actions.push(`<button class="btn-secondary" style="border-color:var(--red); color:var(--red);" onclick="rechazarLicencia(${lic.id})">&#x274C; Rechazar</button>`);
+      actions.push(`<button class="btn-submit" data-act="aprobarLicencia" data-id="${lic.id}">&#x2705; Aprobar</button>`);
+      actions.push(`<button class="btn-secondary" style="border-color:var(--red); color:var(--red);" data-act="rechazarLicencia" data-id="${lic.id}">&#x274C; Rechazar</button>`);
     }
     if (esDueno && lic.estado === 'PENDIENTE') {
-      actions.push(`<button class="btn-secondary" onclick="cancelarLicencia(${lic.id})">&#x1F5D1; Cancelar</button>`);
+      actions.push(`<button class="btn-secondary" data-act="cancelarLicencia" data-id="${lic.id}">&#x1F5D1; Cancelar</button>`);
     }
 
     document.getElementById('lic-detail-actions').innerHTML = actions.length
@@ -1538,7 +1563,7 @@ async function renderCalendario() {
           const extraStyle = pendiente ? ' style="opacity:.55; border:1px dashed currentColor;"' : '';
           const tooltip = esc(l.solicitante_nombre || '') + ' — ' + (TIPO_LABELS[l.tipo] || '') + ' (' + l.estado + ')';
           const prefix = pendiente ? '\u23F3 ' : '';
-          return `<span class="lic-chip ${cls}"${extraStyle} title="${tooltip}" onclick="event.stopPropagation();showLicDetail(${l.id})">${prefix}${label}</span>`;
+          return `<span class="lic-chip ${cls}"${extraStyle} title="${tooltip}" data-act="showLicDetail" data-id="${l.id}" data-stop="1">${prefix}${label}</span>`;
         }).join('');
         if (lics.length > 3) chips += `<span style="font-size:10px; color:var(--muted);">+${lics.length - 3} m\u00e1s</span>`;
       }
