@@ -15,7 +15,7 @@
 </script>
   <meta charset="UTF-8"/>
 <meta name="robots" content="noindex, nofollow">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; media-src 'self' blob: data:; connect-src 'self' https://erjdncsnomwymjiaslpx.supabase.co wss://erjdncsnomwymjiaslpx.supabase.co; worker-src 'self' blob:; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'"/><style id="lumen-antiframe">html{display:none!important}</style><script>try{if(top!==self){void top.location.href}document.getElementById("lumen-antiframe").remove()}catch(e){}</script>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Bpesu8Rg58PkXi/OcaTZ0fnClUZ/fhHNV8PMvssN7Jk=' 'sha256-NOYFI3r0C7u3MJHlHvW6yWcohZc4OoziWp0BW2eZdJA=' 'sha256-OLNg2lLKixtg1Bjl4h/C+0Ef5Ap/f6zZqEwjW5bjXZk=' 'sha256-opKKHEr5MPs3COno4WcjxTkHlvnauEM2HwZp5W/kVPw='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; media-src 'self' blob: data:; connect-src 'self' https://erjdncsnomwymjiaslpx.supabase.co wss://erjdncsnomwymjiaslpx.supabase.co; worker-src 'self' blob:; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'"/><style id="lumen-antiframe">html{display:none!important}</style><script>try{if(top!==self){void top.location.href}document.getElementById("lumen-antiframe").remove()}catch(e){}</script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"/>
   <title>Técnico · Lumen by SPITRELLA</title>
   <meta name="apple-mobile-web-app-capable" content="yes"/>
@@ -334,6 +334,7 @@
     .modal-head-count { font-size:11px; color:var(--muted); letter-spacing:1px; margin-top:2px; }
     .modal-close { background:transparent; border:1px solid var(--border); color:var(--muted); width:32px; height:32px; border-radius:6px; cursor:pointer; font-size:14px; transition:all .2s; }
     .modal-close:hover { border-color:var(--red); color:var(--red); }
+    .eq-tog:hover { transform:scale(1.15); }
     .modal-toolbar { display:flex; gap:10px; padding:12px 24px; border-bottom:1px solid var(--border); }
     .modal-search { flex:1; padding:8px 14px; border-radius:6px; background:var(--glass); border:1px solid var(--border); color:var(--text); font-size:12px; font-family:'Inter',sans-serif; outline:none; }
     .modal-search:focus { border-color:var(--cyan); }
@@ -365,7 +366,7 @@
   </div>
   <div class="topbar-right">
     <div class="sede-chip" id="top-sede">—</div>
-    <button class="btn-back-top" onclick="spcdVolverAtras('app.html?screen=roles')" style="cursor:pointer; font-family:inherit;">← Atrás</button>
+    <button class="btn-back-top" style="cursor:pointer; font-family:inherit;" data-lh="1">← Atrás</button>
   </div>
 </div>
 
@@ -424,34 +425,34 @@
         <option value="">Todos</option>
       </select>
     </div>
-    <button class="btn-apply" onclick="applyFilters()">Aplicar</button>
-    <button class="btn-reset" onclick="resetFilters()">Limpiar</button>
+    <button class="btn-apply" data-lh="2">Aplicar</button>
+    <button class="btn-reset" data-lh="3">Limpiar</button>
   </div>
 
   <!-- KPI CARDS -->
   <div class="kpi-grid fade-in" id="kpi-grid">
-    <div class="kpi-card cyan" onclick="openModal('total')">
+    <div class="kpi-card cyan" data-lh="4">
       <div class="kpi-icon">🔬</div>
       <div class="kpi-label">Estudios Realizados</div>
       <div class="kpi-val" id="kpi-total">—</div>
       <div class="kpi-sub" id="kpi-total-sub">Cargá un Excel para ver</div>
       <div class="kpi-hint">ver detalle →</div>
     </div>
-    <div class="kpi-card blue" onclick="openTiempoOperadoresPage()">
+    <div class="kpi-card blue" data-lh="5">
       <div class="kpi-icon">⏱</div>
       <div class="kpi-label">Tiempo Promedio / Estudio</div>
       <div class="kpi-val" id="kpi-tiempo">—</div>
       <div class="kpi-sub" id="kpi-tiempo-sub">min promedio</div>
       <div class="kpi-hint">ver detalle →</div>
     </div>
-    <div class="kpi-card green" onclick="openPromedioEstudiosPage()">
+    <div class="kpi-card green" data-lh="6">
       <div class="kpi-icon">📅</div>
       <div class="kpi-label">Promedio Estudios</div>
       <div class="kpi-val" id="kpi-diario">—</div>
       <div class="kpi-sub" id="kpi-diario-sub">estudios / día en el rango</div>
       <div class="kpi-hint">ver desglose →</div>
     </div>
-    <div class="kpi-card amber" onclick="openEquiposActivosPage()">
+    <div class="kpi-card amber" data-lh="7">
       <div class="kpi-icon">⚙️</div>
       <div class="kpi-label">Equipos Activos</div>
       <div class="kpi-val" id="kpi-equipos">—</div>
@@ -494,7 +495,7 @@
 </div><!-- /main -->
 
 <!-- MODAL DRAWER -->
-<div class="modal-overlay" id="modal-overlay" onclick="if(event.target===this)closeModal()">
+<div class="modal-overlay" id="modal-overlay" data-lh="8">
   <div class="modal-drawer" id="modal-drawer">
     <div class="modal-head">
       <div class="modal-bar" id="modal-bar"></div>
@@ -502,12 +503,12 @@
         <div class="modal-head-title" id="modal-title">Detalle</div>
         <div class="modal-head-count" id="modal-count"></div>
       </div>
-      <button class="modal-close" onclick="closeModal()">✕</button>
+      <button class="modal-close" data-lh="9">✕</button>
     </div>
     <div class="modal-toolbar">
-      <input class="modal-search" id="modal-search" type="text" placeholder="🔍  Buscar..." oninput="filterModal(this.value)"/>
-      <button class="btn-export" onclick="exportExcel(false)">⬇ Exportar Excel</button>
-      <button class="btn-export" style="margin-left:6px;" onclick="exportExcel(true)" title="Descargar y compartir">📤 Compartir</button>
+      <input class="modal-search" id="modal-search" type="text" placeholder="🔍  Buscar..." data-lh="10"/>
+      <button class="btn-export" data-lh="11">⬇ Exportar Excel</button>
+      <button class="btn-export" style="margin-left:6px;" title="Descargar y compartir" data-lh="12">📤 Compartir</button>
     </div>
     <div class="modal-body">
       <table class="modal-table">
@@ -526,7 +527,7 @@
 </div>
 
 <!-- MODAL: TIEMPO PROMEDIO ADMIN OPERATORS -->
-<div class="modal-overlay" id="tiempo-admin-overlay" onclick="if(event.target===this)closeTiempoAdminModal()">
+<div class="modal-overlay" id="tiempo-admin-overlay" data-lh="13">
   <div class="modal-drawer" style="max-width:640px;">
     <div class="modal-head">
       <div class="modal-bar" style="background:var(--blue);"></div>
@@ -534,7 +535,7 @@
         <div class="modal-head-title">Tiempo Promedio por T&eacute;cnico IN</div>
         <div class="modal-head-count" style="font-size:11px; color:var(--muted);">F/ Arribo &rarr; Fin Estudio</div>
       </div>
-      <button class="modal-close" onclick="closeTiempoAdminModal()">&times;</button>
+      <button class="modal-close" data-lh="14">&times;</button>
     </div>
     <div class="modal-body" style="padding:18px 24px;">
       <div id="tiempo-admin-body"></div>
@@ -543,7 +544,7 @@
 </div>
 
 <!-- MODAL: PROMEDIO ESTUDIOS (desglose por fecha / servicio / equipo) -->
-<div class="modal-overlay" id="promedio-estudios-overlay" onclick="if(event.target===this)closePromedioEstudiosModal()">
+<div class="modal-overlay" id="promedio-estudios-overlay" data-lh="15">
   <div class="modal-drawer" style="max-width:760px;">
     <div class="modal-head">
       <div class="modal-bar" style="background:var(--green);"></div>
@@ -551,7 +552,7 @@
         <div class="modal-head-title">Promedio de Estudios &mdash; Desglose</div>
         <div class="modal-head-count" style="font-size:11px; color:var(--muted);" id="promedio-estudios-meta"></div>
       </div>
-      <button class="modal-close" onclick="closePromedioEstudiosModal()">&times;</button>
+      <button class="modal-close" data-lh="16">&times;</button>
     </div>
     <div class="modal-body" style="padding:18px 24px;">
       <div id="promedio-estudios-body"></div>
@@ -560,7 +561,7 @@
 </div>
 
 <!-- MODAL: EQUIPOS ACTIVOS (listado con estado) -->
-<div class="modal-overlay" id="equipos-activos-overlay" onclick="if(event.target===this)closeEquiposActivosModal()">
+<div class="modal-overlay" id="equipos-activos-overlay" data-lh="17">
   <div class="modal-drawer" style="max-width:560px;">
     <div class="modal-head">
       <div class="modal-bar" style="background:var(--amber);"></div>
@@ -568,8 +569,8 @@
         <div class="modal-head-title">Equipos</div>
         <div class="modal-head-count" style="font-size:11px; color:var(--muted);" id="equipos-activos-meta"></div>
       </div>
-      <button onclick="openEquiposHistorialModal()" style="margin-right:8px; padding:7px 14px; border-radius:7px; font-size:11px; font-weight:600; letter-spacing:1px; cursor:pointer; background:transparent; color:var(--cyan); border:1px solid rgba(34,219,174,.4);">📜 Historial</button>
-      <button class="modal-close" onclick="closeEquiposActivosModal()">&times;</button>
+      <button style="margin-right:8px; padding:7px 14px; border-radius:7px; font-size:11px; font-weight:600; letter-spacing:1px; cursor:pointer; background:transparent; color:var(--cyan); border:1px solid rgba(34,219,174,.4);" data-lh="18">📜 Historial</button>
+      <button class="modal-close" data-lh="19">&times;</button>
     </div>
     <div class="modal-body" style="padding:18px 24px;">
       <div id="equipos-activos-body"></div>
@@ -578,7 +579,7 @@
 </div>
 
 <!-- MODAL: HISTORIAL DE ACTIVACIÓN / DESACTIVACIÓN -->
-<div class="modal-overlay" id="equipos-historial-overlay" onclick="if(event.target===this)closeEquiposHistorialModal()">
+<div class="modal-overlay" id="equipos-historial-overlay" data-lh="20">
   <div class="modal-drawer" style="max-width:680px;">
     <div class="modal-head">
       <div class="modal-bar" style="background:var(--cyan);"></div>
@@ -586,7 +587,7 @@
         <div class="modal-head-title">Historial de Equipos</div>
         <div class="modal-head-count" style="font-size:11px; color:var(--muted);" id="equipos-historial-meta"></div>
       </div>
-      <button class="modal-close" onclick="closeEquiposHistorialModal()">&times;</button>
+      <button class="modal-close" data-lh="21">&times;</button>
     </div>
     <div class="modal-body" style="padding:18px 24px;">
       <div id="equipos-historial-body"></div>
@@ -596,21 +597,21 @@
 </div>
 
 <!-- MODAL pequeño: MOTIVO de desactivación -->
-<div class="modal-overlay" id="motivo-modal-overlay" style="z-index:1100; justify-content:center; align-items:center;" onclick="if(event.target===this)closeMotivoModal()">
+<div class="modal-overlay" id="motivo-modal-overlay" style="z-index:1100; justify-content:center; align-items:center;" data-lh="22">
   <div style="background:var(--navy); border:1px solid var(--red); border-radius:10px; padding:22px; width:100%; max-width:440px; transform:none; height:auto; box-shadow:0 20px 60px rgba(0,0,0,.6);">
     <div style="font-family:'Rajdhani',sans-serif; font-size:15px; font-weight:700; letter-spacing:2px; color:var(--red); margin-bottom:4px;">🚫 DESACTIVAR EQUIPO</div>
     <div id="motivo-equipo-name" style="font-size:13px; color:var(--text); font-weight:600; margin-bottom:16px; word-break:break-word;"></div>
     <label style="display:block; font-size:10px; letter-spacing:1.5px; color:var(--muted); text-transform:uppercase; margin-bottom:6px; font-weight:600;">Motivo de la desactivación</label>
     <textarea id="motivo-textarea" rows="4" placeholder="Ej: equipo fuera de servicio por mantenimiento preventivo..." style="width:100%; box-sizing:border-box; background:rgba(10,15,20,.7); border:1px solid rgba(30,58,138,.5); border-radius:8px; padding:10px 12px; color:var(--text); font-size:12.5px; font-family:inherit; resize:vertical;"></textarea>
     <div style="display:flex; gap:8px; margin-top:16px; justify-content:flex-end;">
-      <button onclick="closeMotivoModal()" style="padding:9px 16px; border-radius:8px; font-size:12px; font-weight:600; letter-spacing:1px; cursor:pointer; background:transparent; color:var(--muted); border:1px solid rgba(30,58,138,.5);">Cancelar</button>
+      <button style="padding:9px 16px; border-radius:8px; font-size:12px; font-weight:600; letter-spacing:1px; cursor:pointer; background:transparent; color:var(--muted); border:1px solid rgba(30,58,138,.5);" data-lh="23">Cancelar</button>
       <button id="motivo-confirm-btn" style="padding:9px 16px; border-radius:8px; font-size:12px; font-weight:600; letter-spacing:1px; cursor:pointer; background:var(--red); color:white; border:none;">Desactivar</button>
     </div>
   </div>
 </div>
 
 <!-- MODAL pequeño: REACTIVAR equipo -->
-<div class="modal-overlay" id="reactivar-modal-overlay" style="z-index:1100; justify-content:center; align-items:center;" onclick="if(event.target===this)closeReactivarModal()">
+<div class="modal-overlay" id="reactivar-modal-overlay" style="z-index:1100; justify-content:center; align-items:center;" data-lh="24">
   <div style="background:var(--navy); border:1px solid var(--green); border-radius:10px; padding:22px; width:100%; max-width:440px; transform:none; height:auto; box-shadow:0 20px 60px rgba(0,0,0,.6);">
     <div style="font-family:'Rajdhani',sans-serif; font-size:15px; font-weight:700; letter-spacing:2px; color:var(--green); margin-bottom:4px;">✓ REACTIVAR EQUIPO</div>
     <div id="reactivar-equipo-name" style="font-size:13px; color:var(--text); font-weight:600; margin-bottom:14px; word-break:break-word;"></div>
@@ -619,13 +620,14 @@
     </div>
     <div id="reactivar-motivo-actual" style="font-size:11px; color:var(--muted); font-style:italic; margin-top:10px;"></div>
     <div style="display:flex; gap:8px; margin-top:18px; justify-content:flex-end;">
-      <button onclick="closeReactivarModal()" style="padding:9px 16px; border-radius:8px; font-size:12px; font-weight:600; letter-spacing:1px; cursor:pointer; background:transparent; color:var(--muted); border:1px solid rgba(30,58,138,.5);">Cancelar</button>
+      <button style="padding:9px 16px; border-radius:8px; font-size:12px; font-weight:600; letter-spacing:1px; cursor:pointer; background:transparent; color:var(--muted); border:1px solid rgba(30,58,138,.5);" data-lh="25">Cancelar</button>
       <button id="reactivar-confirm-btn" style="padding:9px 16px; border-radius:8px; font-size:12px; font-weight:700; letter-spacing:1px; cursor:pointer; background:var(--green); color:var(--navy); border:none;">Reactivar</button>
     </div>
   </div>
 </div>
 
 <!-- SheetJS + Chart.js -->
+<script src="lumen-h-tecnico.js?v=0c26bcc5"></script>
 <script src="vendor/xlsx.full.min.js?v=cc015130" integrity="sha384-EnyY0/GSHQGSxSgMwaIPzSESbqoOLSexfnSMN2AP+39Ckmn92stwABZynq1JyzdT" crossorigin="anonymous"></script>
 <script src="vendor/exceljs.min.js?v=7e49da68" integrity="sha384-Pqp51FUN2/qzfxZxBCtF0stpc9ONI6MYZpVqmo8m20SoaQCzf+arZvACkLkirlPz" crossorigin="anonymous"></script>
 <script src="spcd-excel-template.js?v=a280d8a1"></script>
@@ -1545,7 +1547,7 @@ function renderEquiposListado(equiposList) {
     const cursor = admin ? 'cursor:pointer;' : '';
     const title = admin ? (activo ? 'title="Click para desactivar"' : 'title="Click para reactivar"') : '';
     const iconAttr = admin
-      ? `onclick="toggleEquipoActivo(${JSON.stringify(eq).replace(/"/g,'&quot;')})" ${title} style="width:26px; height:26px; display:inline-flex; align-items:center; justify-content:center; border-radius:50%; background:${bg}; border:1px solid ${br}; ${cursor} transition:all .15s;" onmouseover="this.style.transform='scale(1.15)'" onmouseout="this.style.transform='scale(1)'"`
+      ? `class="eq-tog" data-act="toggleEquipoActivo" data-eq="${String(eq).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;')}" ${title} style="width:26px; height:26px; display:inline-flex; align-items:center; justify-content:center; border-radius:50%; background:${bg}; border:1px solid ${br}; ${cursor} transition:all .15s;"`
       : `style="width:26px; height:26px; display:inline-flex; align-items:center; justify-content:center; border-radius:50%; background:${bg}; border:1px solid ${br};"`;
 
     const motivoLine = (!activo && inactInfo && inactInfo.motivo)
@@ -1568,6 +1570,18 @@ function renderEquiposListado(equiposList) {
 
 // Toggle disparado al clickear el icono (solo admin)
 let _equipoEnCambio = null;
+/* Botones armados por JS (iconos de equipo y acciones del historial): la CSP estricta no permite handlers dentro del HTML,
+   cada uno lleva data-act y un unico listener en document los despacha. */
+const ACCIONES_TEC = {
+  toggleEquipoActivo: el => toggleEquipoActivo(el.getAttribute('data-eq')),
+  exportarHistorialCSV: el => exportarHistorialCSV(el.getAttribute('data-share') === '1'),
+  limpiarHistorialEquipos: () => limpiarHistorialEquipos()
+};
+document.addEventListener('click', function (e) {
+  const el = e.target.closest && e.target.closest('[data-act]');
+  const f = el && ACCIONES_TEC[el.getAttribute('data-act')];
+  if (f) f(el);
+});
 function toggleEquipoActivo(eq) {
   if (!isAdminTec()) return;
   const inactivos = loadEquiposInactivos();
@@ -1678,9 +1692,9 @@ function openEquiposHistorialModal() {
     }).join('');
     if (admin) {
       actions.innerHTML =
-          '<button onclick="exportarHistorialCSV(false)" title="Solo descargar Excel" style="padding:8px 14px; border-radius:7px 0 0 7px; font-size:11px; font-weight:600; letter-spacing:1px; cursor:pointer; background:transparent; color:var(--cyan); border:1px solid rgba(34,219,174,.4); border-right:none;">⬇ Exportar Excel</button>'
-        + '<button onclick="exportarHistorialCSV(true)" title="Descargar y compartir por email/WhatsApp" style="padding:8px 12px; border-radius:0 7px 7px 0; font-size:13px; cursor:pointer; background:transparent; color:var(--cyan); border:1px solid rgba(34,219,174,.4); margin-right:8px;">📤</button>'
-        + '<button onclick="limpiarHistorialEquipos()" style="padding:8px 14px; border-radius:7px; font-size:11px; font-weight:600; letter-spacing:1px; cursor:pointer; background:transparent; color:var(--red); border:1px solid rgba(248,113,113,.4);">Limpiar historial</button>';
+          '<button data-act="exportarHistorialCSV" data-share="0" title="Solo descargar Excel" style="padding:8px 14px; border-radius:7px 0 0 7px; font-size:11px; font-weight:600; letter-spacing:1px; cursor:pointer; background:transparent; color:var(--cyan); border:1px solid rgba(34,219,174,.4); border-right:none;">⬇ Exportar Excel</button>'
+        + '<button data-act="exportarHistorialCSV" data-share="1" title="Descargar y compartir por email/WhatsApp" style="padding:8px 12px; border-radius:0 7px 7px 0; font-size:13px; cursor:pointer; background:transparent; color:var(--cyan); border:1px solid rgba(34,219,174,.4); margin-right:8px;">📤</button>'
+        + '<button data-act="limpiarHistorialEquipos" style="padding:8px 14px; border-radius:7px; font-size:11px; font-weight:600; letter-spacing:1px; cursor:pointer; background:transparent; color:var(--red); border:1px solid rgba(248,113,113,.4);">Limpiar historial</button>';
     } else {
       actions.innerHTML = '';
     }
