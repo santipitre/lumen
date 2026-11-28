@@ -29,7 +29,7 @@ QUÉ NO HACE (lo avisa y NO convierte; se resuelve a mano)
   - handlers dentro de <template> (querySelectorAll no entra ahí).
   - código del handler que usa un nombre que un handler inline resuelve contra el elemento o el
     document (open, close, value, id, title…): ahí el scope cambia y no se adivina.
-  - entidades ambiguas (&x sin ';').
+  - entidades ambiguas (&x sin ";" cuyo nombre empieza con una referencia heredada, p. ej. &copy o &not).
 
 GARANTÍA
   Antes de escribir, compara con html.parser (stdlib, independiente de este tokenizador) que el HTML nuevo,
@@ -41,6 +41,7 @@ comentario LH-DATA y se regenera igual byte a byte).
 """
 import re, sys, json, html as _html, pathlib, subprocess, shutil, tempfile, os
 from html.parser import HTMLParser
+from html import entities as _html_entities
 
 RAIZ = pathlib.Path(__file__).resolve().parent.parent
 
@@ -58,8 +59,10 @@ TAGS_NO = {"body", "html", "frameset"}
 
 # Nombres que un handler INLINE resuelve contra el elemento / form / document antes que contra window.
 # Si el código los usa sin punto, convertir a function cambiaría el significado.
+# `location` NO está en la lista a propósito: ningún elemento HTML lo define y document.location es el MISMO objeto
+# que window.location (Location del documento), así que dentro de una function resuelve igual que en el atributo.
 SENSIBLES = set("""
-open close write writeln title forms links images scripts all body head location cookie domain referrer URL
+open close write writeln title forms links images scripts all body head cookie domain referrer URL
 anchors applets embeds plugins styleSheets activeElement characterSet charset children defaultView designMode
 dir doctype documentElement implementation lastModified readyState hidden visibilityState fonts fullscreen
 id name value type checked disabled form style className classList parentNode parentElement firstChild
@@ -91,10 +94,21 @@ def decodificar(v):
                   lambda m: _html.unescape(m.group(0)), v)
 
 
+# Nombres de referencia que el estándar HTML acepta SIN ';' (los "heredados": &copy, &not, &amp, ...). Solo con
+# esos un '&nombre' sin ';' puede cambiar de significado según el navegador; cualquier otro queda literal en los dos.
+_LEGACY_SIN_PUNTOYCOMA = tuple(k for k in _html_entities.html5 if not k.endswith(";"))
+
+
 def entidad_ambigua(v):
-    # '&' seguido de alfanumérico/# que NO cierra con ';' (los navegadores a veces lo dejan literal y
-    # html.unescape lo convertiría): no se adivina
-    return re.search(r'&(?:#[0-9]+|#[xX][0-9a-fA-F]+|[A-Za-z][A-Za-z0-9]*)(?![A-Za-z0-9;])', v) is not None
+    # '&' seguido de alfanumérico/# que NO cierra con ';': si es numérico, o si empieza con un nombre heredado
+    # (los navegadores a veces lo decodifican y a veces no, según lo que siga), no se adivina. Un '&&history'
+    # o '&foo' que no empieza con ningún nombre heredado es literal siempre (se comprueba además con html.parser
+    # al escribir, así que un error de esta lista no pasa en silencio).
+    for m in re.finditer(r'&(?:#[0-9]+|#[xX][0-9a-fA-F]+|[A-Za-z][A-Za-z0-9]*)(?![A-Za-z0-9;])', v):
+        resto = v[m.start() + 1:]
+        if resto.startswith("#") or any(resto.startswith(k) for k in _LEGACY_SIN_PUNTOYCOMA):
+            return True
+    return False
 
 
 def linea_de(texto, pos):

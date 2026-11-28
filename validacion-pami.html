@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="robots" content="noindex, nofollow">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; media-src 'self' blob: data:; connect-src 'self' https://erjdncsnomwymjiaslpx.supabase.co wss://erjdncsnomwymjiaslpx.supabase.co; worker-src 'self' blob:; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'"/><style id="lumen-antiframe">html{display:none!important}</style><script>try{if(top!==self){void top.location.href}document.getElementById("lumen-antiframe").remove()}catch(e){}</script>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdnjs.cloudflare.com 'sha256-xu97Vfn1/h060wMnX10FYGzgO/iHTdzndxOWaKeyUd0=' 'sha256-opKKHEr5MPs3COno4WcjxTkHlvnauEM2HwZp5W/kVPw='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; media-src 'self' blob: data:; connect-src 'self' https://erjdncsnomwymjiaslpx.supabase.co wss://erjdncsnomwymjiaslpx.supabase.co; worker-src 'self' blob:; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'"/><style id="lumen-antiframe">html{display:none!important}</style><script>try{if(top!==self){void top.location.href}document.getElementById("lumen-antiframe").remove()}catch(e){}</script>
 <meta name="lumen-zafiro" content="oscuro"/>
 <meta name="lumen-ver" content="2026-11-27-antiframe"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
@@ -290,7 +290,7 @@
   <span class="tb-crumb">· Validación PAMI</span>
   <div class="tb-right">
     <span class="ses-chip" id="ses">sin sesión</span>
-    <a class="tb-back" href="app.html?screen=roles" onclick="if(document.referrer.indexOf(location.origin)===0&&history.length>1){history.back();return false}">← Atrás</a>
+    <a class="tb-back" href="app.html?screen=roles" data-lh="1">← Atrás</a>
     <a class="tb-back" href="app.html">Inicio</a>
   </div>
 </div>
@@ -391,6 +391,7 @@
 <div id="toast"></div>
 
 <!-- cdnjs: es el CDN que ya usa el resto de Lumen. jsdelivr NO carga en la red de FUESMEN. -->
+<script src="lumen-h-validacion-pami.js?v=db57bada"></script>
 <script src="vendor/xlsx.full.min.js?v=cc015130" integrity="sha384-EnyY0/GSHQGSxSgMwaIPzSESbqoOLSexfnSMN2AP+39Ckmn92stwABZynq1JyzdT" crossorigin="anonymous"></script>
 <script>
 /* ═══════════════════════════════════════════════════════════════

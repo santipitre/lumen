@@ -19,7 +19,7 @@
 </script>
 <meta charset="UTF-8"/>
 <meta name="robots" content="noindex, nofollow">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data:; media-src 'self' blob: data:; connect-src 'self' https://erjdncsnomwymjiaslpx.supabase.co wss://erjdncsnomwymjiaslpx.supabase.co; worker-src 'self' blob:; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'"/><style id="lumen-antiframe">html{display:none!important}</style><script>try{if(top!==self){void top.location.href}document.getElementById("lumen-antiframe").remove()}catch(e){}</script>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-0FrFOR4mX2kgfBsKZi5R+mAorx8cJFUWJcwoTwpxJ64=' 'sha256-zMjNQg1xqmMkRWRKnLWXvpMU6+Bu6tz76teearzSBDw=' 'sha256-opKKHEr5MPs3COno4WcjxTkHlvnauEM2HwZp5W/kVPw='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data:; media-src 'self' blob: data:; connect-src 'self' https://erjdncsnomwymjiaslpx.supabase.co wss://erjdncsnomwymjiaslpx.supabase.co; worker-src 'self' blob:; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'"/><style id="lumen-antiframe">html{display:none!important}</style><script>try{if(top!==self){void top.location.href}document.getElementById("lumen-antiframe").remove()}catch(e){}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
 <meta name="lumen-ver" content="imagenes-0.1.4"/>
 <title>Diagnóstico por Imágenes · Lumen by SPITRELLA</title>
@@ -51,13 +51,14 @@
     <span id="ses-chip" class="chip"></span>
     <div class="sede-chip">SEDE HOSPITAL ITALIANO</div>
     <button id="tema-btn" type="button" aria-pressed="false" class="btn-back-top tema-btn">◐</button>
-    <a class="btn-back-top" href="app.html?screen=roles" onclick="if(document.referrer.indexOf(location.origin)===0&&history.length>1){history.back();return false}">← Atrás</a>
-    <button class="btn-back-top" id="btn-cerrar-sesion" type="button" onclick="spcdCerrarSesion()" style="cursor:pointer;font-family:inherit">Cerrar sesión</button>
+    <a class="btn-back-top" href="app.html?screen=roles" data-lh="1">← Atrás</a>
+    <button class="btn-back-top" id="btn-cerrar-sesion" type="button" style="cursor:pointer;font-family:inherit" data-lh="2">Cerrar sesión</button>
     <style>
 /* Celular: la barra superior ya desbordaba (el botón «Atrás» quedaba fuera de la pantalla); se ocultan las etiquetas para que «Cerrar sesión» se vea. */
 @media (max-width: 640px) { .topbar .topbar-crumbs, .topbar .sede-chip, .topbar .user-chip, .topbar .topbar-sep { display: none !important; } }
 @media (max-width: 640px) { .topbar { padding: 0 10px; gap: 8px; } .topbar-right { gap: 6px; } .topbar .btn-back-top { padding: 6px 8px; letter-spacing: .5px; } }
 </style>
+<script src="lumen-h-imagenes.js?v=7c8d85ec"></script>
 <script>
 /* Cerrar sesión: borra la sesión local y la de Supabase Auth (solo este navegador; tope de 3 s) y vuelve a app.html. */
 async function spcdCerrarSesion() {
