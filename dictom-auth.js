@@ -450,9 +450,9 @@
           Tu acceso a Dictom es: <b>${escapeHtml(fmtHorario(l.dias_semana, l.hora_desde, l.hora_hasta))}</b> (hora de Argentina).<br>
           Volvé a entrar dentro de ese horario, o pedile al administrador que lo cambie. Lo que ya tenés en pantalla no se borra.
         </div>
-        <button class="dictom-btn-primary" type="button" onclick="location.href='app.html'">← Volver a Lumen</button>
+        <button class="dictom-btn-primary" type="button" data-da="volver">← Volver a Lumen</button>
         <div style="margin-top:14px; text-align:center;">
-          <button class="dictom-btn-ghost" type="button" onclick="window.DictomAuth.logout()">← Cerrar sesión</button>
+          <button class="dictom-btn-ghost" type="button" data-da="logout">← Cerrar sesión</button>
         </div>
       </div>
       <div class="dictom-version">DICTOM by SPITRELLA</div>
@@ -472,9 +472,9 @@
         <div class="dictom-paywall-icon">${icono}</div>
         <div class="dictom-paywall-title">${titulo}</div>
         <div class="dictom-paywall-msg">${htmlMsg}</div>
-        <button class="dictom-btn-primary" type="button" onclick="location.href='app.html'">← Volver a Lumen</button>
+        <button class="dictom-btn-primary" type="button" data-da="volver">← Volver a Lumen</button>
         <div style="margin-top:14px; text-align:center;">
-          <button class="dictom-btn-ghost" type="button" onclick="window.DictomAuth.logout()">← Cerrar sesión</button>
+          <button class="dictom-btn-ghost" type="button" data-da="logout">← Cerrar sesión</button>
         </div>
       </div>
       <div class="dictom-version">DICTOM by SPITRELLA</div>
@@ -515,7 +515,7 @@
   function renderSinConexion() {
     bloqueoCard('conexion', '📡', 'No se pudo verificar tu acceso',
       'Dictom necesita confirmar con el servidor que tu usuario, este equipo y el horario están habilitados. Revisá la conexión: se reintenta solo.' +
-      '<br><button class="dictom-btn-ghost" type="button" onclick="location.reload()" style="margin-top:12px;">Reintentar ahora</button>');
+      '<br><button class="dictom-btn-ghost" type="button" data-da="reload" style="margin-top:12px;">Reintentar ahora</button>');
   }
 
   async function renderBloqueo(motivo) {
@@ -595,9 +595,9 @@
           Hola ${escapeHtml(nombre || '')}.<br>
           Tu usuario no tiene una licencia vigente de Dictom. Pedísela al administrador de Lumen.
         </div>
-        <button class="dictom-btn-primary" type="button" onclick="location.href='app.html'">← Volver a Lumen</button>
+        <button class="dictom-btn-primary" type="button" data-da="volver">← Volver a Lumen</button>
         <div style="margin-top:14px; text-align:center;">
-          <button class="dictom-btn-ghost" type="button" onclick="window.DictomAuth.logout()">
+          <button class="dictom-btn-ghost" type="button" data-da="logout">
             ← Cerrar sesión
           </button>
         </div>
@@ -705,7 +705,7 @@
           <div class="lic ${licClass}">${licText}</div>
         </div>
         ${currentUser.rol === 'admin' ? '<button id="dictom-menu-admin">Panel admin</button><button id="dictom-menu-uso">Uso de Dictom</button>' : ''}
-        <button id="dictom-menu-lumen" onclick="location.href='app.html'">← Volver a Lumen</button>
+        <button id="dictom-menu-lumen" data-da="volver">← Volver a Lumen</button>
         <button id="dictom-menu-logout">Cerrar sesión</button>
       </div>
     `;
@@ -1503,6 +1503,16 @@
     _enHorario: enHorarioLocal,
     _fmtHorario: fmtHorario
   };
+
+  // Botones de las pantallas de bloqueo y del menú (antes onclick inline): la página corre con CSP sin 'unsafe-inline'.
+  document.addEventListener('click', function (e) {
+    var el = e.target.closest && e.target.closest('[data-da]');
+    if (!el) return;
+    var a = el.getAttribute('data-da');
+    if (a === 'volver') location.href = 'app.html';
+    else if (a === 'logout') window.DictomAuth.logout();
+    else if (a === 'reload') location.reload();
+  });
 
   // Auto-init al DOM ready
   if (document.readyState === 'loading') {
