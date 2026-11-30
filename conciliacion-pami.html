@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="robots" content="noindex, nofollow">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-2HK4VZ+D1FcAbLtXTjZ4l390MVCd0hPohw7BBwMLLSY=' 'sha256-prdWcugB6clZOf6w3u7PHS73yL2ClgeTBUa4PGdf4Is=' 'sha256-KCVaE6UnnoWa0MJLWjONFB2b6zXLaZFFGESP//9vnSU=' 'sha256-opKKHEr5MPs3COno4WcjxTkHlvnauEM2HwZp5W/kVPw='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; media-src 'self' blob: data:; connect-src 'self' https://erjdncsnomwymjiaslpx.supabase.co wss://erjdncsnomwymjiaslpx.supabase.co; worker-src 'self' blob:; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'"/><style id="lumen-antiframe">html{display:none!important}</style><script>try{if(top!==self){void top.location.href}document.getElementById("lumen-antiframe").remove()}catch(e){}</script>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-2HK4VZ+D1FcAbLtXTjZ4l390MVCd0hPohw7BBwMLLSY=' 'sha256-prdWcugB6clZOf6w3u7PHS73yL2ClgeTBUa4PGdf4Is=' 'sha256-1FuwbpbFQs05h5N+YkTCgZ3AMZd2jvAcNQQMrabGIoA=' 'sha256-opKKHEr5MPs3COno4WcjxTkHlvnauEM2HwZp5W/kVPw='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; media-src 'self' blob: data:; connect-src 'self' https://erjdncsnomwymjiaslpx.supabase.co wss://erjdncsnomwymjiaslpx.supabase.co; worker-src 'self' blob:; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'"/><style id="lumen-antiframe">html{display:none!important}</style><script>try{if(top!==self){void top.location.href}document.getElementById("lumen-antiframe").remove()}catch(e){}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
 <title>Conciliación PAMI · LUMEN</title>
 <meta name="lumen-zafiro" content="oscuro"/>
@@ -379,23 +379,6 @@
   </div>
 </div>
 
-<!-- Review modal -->
-<div class="ov" id="ov">
-  <div class="modal">
-    <div class="modal-head">
-      <span class="dot" id="mv-dot"></span>
-      <h3 id="mv-title">Revisión</h3>
-      <span class="modal-x" data-lh="17">✕</span>
-    </div>
-    <div class="cmp">
-      <div class="cmp-col" id="mv-fu"></div>
-      <div class="cmp-col" id="mv-pa"></div>
-    </div>
-    <div class="alts" id="mv-alts"></div>
-    <div class="modal-foot" id="mv-foot"></div>
-  </div>
-</div>
-
 <!-- Modal Observación -->
 <div class="ov" id="obs-ov">
   <div class="modal" style="max-width:460px">
@@ -417,7 +400,7 @@
 <div class="toast" id="toast"></div>
 
 <!-- Libs -->
-<script src="lumen-h-conciliacion-pami.js?v=3b0b4dd5"></script>
+<script src="lumen-h-conciliacion-pami.js?v=21836f4a"></script>
 <script src="vendor/xlsx.full.min.js?v=cc015130" integrity="sha384-EnyY0/GSHQGSxSgMwaIPzSESbqoOLSexfnSMN2AP+39Ckmn92stwABZynq1JyzdT" crossorigin="anonymous"></script>
 <!-- Lector .xls actual = XLSX (community). Guardamos su referencia antes de cargar el escritor con estilos. -->
 <script>window.__XLSX_READ = window.XLSX;</script>
@@ -919,76 +902,9 @@ async function setObs(nro, sel){
   toast('👁 Movido a Observadas: '+(SAVED_OBS[nro].tipo==='Otras'?SAVED_OBS[nro].texto:SAVED_OBS[nro].tipo));
 }
 
-/* ── Revisión lado a lado ── */
-function kv(k,v){return `<div class="kv"><span class="k">${esc(k)}</span><span class="v">${esc(v||'—')}</span></div>`;}
-
-function openReview(idx){
-  const it=ITEMS[idx]; curItem=idx;
-  const em=ESTADO_META[it.estado]||{c:'var(--muted)',lbl:it.estado};
-  document.getElementById('mv-dot').style.background=em.c;
-  document.getElementById('mv-title').innerHTML=`Turno ${esc(it.turno.nro_turno)} · <span class="badge b-${it.estado}">${em.lbl}</span> · <span class="badge b-${it.confianza==='fuerte'?'fuerte':'dudoso'}">${it.confianza}</span>`;
-  // FUESMEN
-  const f=it.turno;
-  document.getElementById('mv-fu').innerHTML='<h4>FUESMEN · Turno</h4>'+
-    kv('Paciente',f.nombre_raw)+kv('Documento',f.documento)+kv('Afiliado',f.afiliado_norm)+
-    kv('Fecha turno',f.fecha_str)+kv('Cuenta',f.cuenta)+kv('Servicio',f.servicio)+
-    kv('Estudios',f.estudios.join(' · '))+kv('Recep. Orden',f.recep_orden)+kv('Estado',f.estado_fuesmen);
-  // PAMI
-  const p=it.match;
-  document.getElementById('mv-pa').innerHTML='<h4>PAMI · Transmisión</h4>'+
-    (p? kv('Paciente',p.nombre_raw)+kv('Afiliado',p.afiliado_norm)+kv('N° Orden',p.nro_orden)+
-        kv('Fecha turno',p.fecha_str)+kv('Práctica',p.practica)+kv('U. Acepto',p.u_acepto)+
-        kv('Trasmitida',p.trasmitida)+kv('Validada',p.validada||'(vacía)')+
-        kv('Similitud nombre',it.nombre_sim)+kv('Δ días',it.delta_dias==null?'—':it.delta_dias)
-      : '<div class="cmp-none">Sin registro en PAMI para este turno.<br>Candidato a auditar: estudio hecho sin transmisión localizada.</div>');
-  // Alternativas
-  const al=document.getElementById('mv-alts');
-  if(it.alternativas&&it.alternativas.length){
-    al.style.display='block';
-    al.innerHTML='<h5>Otros candidatos PAMI</h5>'+it.alternativas.map((a,k)=>{
-      const em2=ESTADO_META[CP.estadoPami(a.registro)]||{lbl:''};
-      return `<div class="alt-row"><span class="grow">${esc(a.registro.nombre_raw)} · orden ${esc(a.registro.nro_orden)} · ${esc(a.registro.fecha_str)} <span class="badge b-${CP.estadoPami(a.registro)}">${em2.lbl}</span></span>
-        <span class="muted">sim ${a.nombre_sim} · Δ${a.delta_dias==null?'—':a.delta_dias} · score ${a.score}</span>
-        <button class="mini-btn" data-act="elegirAlt" data-i="${idx}" data-k="${k}">Elegir</button></div>`;
-    }).join('');
-  }else{al.style.display='none';al.innerHTML='';}
-  // Footer
-  document.getElementById('mv-foot').innerHTML=
-    `<button class="btn btn-open" data-act="abrirEn" data-s="pami" data-i="${idx}">Abrir en PAMI ↗</button>`+
-    `<button class="btn btn-open" data-act="abrirEn" data-s="fuesmen" data-i="${idx}">Abrir en FUESMEN ↗</button>`+
-    `<button class="btn btn-no" data-act="decidir" data-s="descartado" data-i="${idx}">Descartar</button>`+
-    `<button class="btn btn-ok" data-act="decidir" data-s="confirmado" data-i="${idx}">Confirmar match</button>`;
-  document.getElementById('ov').classList.add('show');
-}
-function closeReview(){document.getElementById('ov').classList.remove('show');curItem=null;}
-document.getElementById('ov').addEventListener('click',e=>{if(e.target.id==='ov')closeReview();});
-
-function decidir(idx,dec){ITEMS[idx].decision_manual=dec;SAVED_DECISIONS[ITEMS[idx].turno.nro_turno]=dec;persistWork();renderTable();closeReview();
-  toast(dec==='confirmado'?'Match confirmado':'Match descartado');}
-
-function elegirAlt(idx,k){
-  const it=ITEMS[idx]; const alt=it.alternativas[k];
-  // intercambiar: el alternativo pasa a ser match
-  const nuevoMatch=alt.registro;
-  const viejo=it.match;
-  it.match=nuevoMatch; it.nombre_sim=alt.nombre_sim; it.delta_dias=alt.delta_dias; it.score=alt.score;
-  it.estado=CP.estadoPami(nuevoMatch);
-  it.confianza='dudoso'; it.decision_manual='confirmado'; SAVED_DECISIONS[it.turno.nro_turno]='confirmado';
-  const cfg=readCfg();
-  it.operador=(nuevoMatch.u_acepto===cfg.uAcepto)?'mi_usuario':'otro_operador';
-  // reconstruir alternativas (poner el viejo primero)
-  it.alternativas=[{registro:viejo,score:0,nombre_sim:0,delta_dias:null}].concat(
-    it.alternativas.filter((_,j)=>j!==k));
-  RES=CP.resumen(ITEMS); renderKPIs(); renderTable(); persistWork(); openReview(idx);
-  toast('Candidato reasignado y confirmado');
-}
-
 /* Acciones armadas por JS (CSP estricta: sin onclick/onchange en el HTML generado) */
 const ACCIONES_CLICK = {
-  copiar: el => copiar(el.getAttribute('data-a')),
-  elegirAlt: el => elegirAlt(Number(el.getAttribute('data-i')), Number(el.getAttribute('data-k'))),
-  abrirEn: el => abrirEn(el.getAttribute('data-s'), Number(el.getAttribute('data-i'))),
-  decidir: el => decidir(Number(el.getAttribute('data-i')), el.getAttribute('data-s'))
+  copiar: el => copiar(el.getAttribute('data-a'))
 };
 const ACCIONES_CHANGE = {
   setObs: el => setObs(el.getAttribute('data-a'), el),
@@ -997,12 +913,6 @@ const ACCIONES_CHANGE = {
 };
 document.addEventListener('click', function (e) { const el = e.target.closest && e.target.closest('[data-act]'); const f = el && ACCIONES_CLICK[el.getAttribute('data-act')]; if (f) f(el); });
 document.addEventListener('change', function (e) { const el = e.target.closest && e.target.closest('[data-chg]'); const f = el && ACCIONES_CHANGE[el.getAttribute('data-chg')]; if (f) f(el); });
-
-function abrirEn(sistema,idx){
-  const url = sistema==='pami'?URL_PAMI:URL_FUESMEN;
-  window.open(url,'_blank','noopener');
-  toast('Abriendo '+sistema.toUpperCase()+' (Fase 3: autocompletar pendiente)');
-}
 
 /* ── Export CSV ── */
 function exportCSV(){

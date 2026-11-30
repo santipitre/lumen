@@ -21,7 +21,6 @@
 [14, "click", "clearHighlight()"],
 [15, "click", "toggleSortFecha()"],
 [16, "change", "setEstudioFilter(this)"],
-[17, "click", "closeReview()"],
 [18, "click", "obsModalCancel()"],
 [19, "keydown", "obsKey(event)"],
 [20, "click", "obsModalCancel()"],
@@ -76,9 +75,6 @@ toggleSortFecha()
 }],
 16: ["change", function (event) {
 setEstudioFilter(this)
-}],
-17: ["click", function (event) {
-closeReview()
 }],
 18: ["click", function (event) {
 obsModalCancel()
