@@ -14,7 +14,7 @@
 })();
 </script>
   <meta charset="UTF-8"/>
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; media-src 'self' blob: data:; connect-src 'self' https://erjdncsnomwymjiaslpx.supabase.co wss://erjdncsnomwymjiaslpx.supabase.co; worker-src 'self' blob:; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'"/><style id="lumen-antiframe">html{display:none!important}</style><script>try{if(top!==self){void top.location.href}document.getElementById("lumen-antiframe").remove()}catch(e){}</script>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Bpesu8Rg58PkXi/OcaTZ0fnClUZ/fhHNV8PMvssN7Jk=' 'sha256-/Vx1GwiBzE6B8fl0XzpbQ5bHw1Q3ZA6V5bqogLmgMHI=' 'sha256-Hp/Dl28fOmlDMEFy4+oNqnwbMqmZ5O9v6agPwRYMSuQ=' 'sha256-opKKHEr5MPs3COno4WcjxTkHlvnauEM2HwZp5W/kVPw='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; media-src 'self' blob: data:; connect-src 'self' https://erjdncsnomwymjiaslpx.supabase.co wss://erjdncsnomwymjiaslpx.supabase.co; worker-src 'self' blob:; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'"/><style id="lumen-antiframe">html{display:none!important}</style><script>try{if(top!==self){void top.location.href}document.getElementById("lumen-antiframe").remove()}catch(e){}</script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"/>
   <title>Administrativo · Lumen by SPITRELLA</title>
   <meta name="apple-mobile-web-app-capable" content="yes"/>
@@ -1062,14 +1062,11 @@
   </div>
   <div class="topbar-right">
     <button id="btn-top-permisos"
-            onclick="abrirPanelPermisosModal()"
-            style="display:none; background:linear-gradient(135deg, rgba(167,139,250,.2), rgba(59,130,246,.2)); border:1px solid rgba(167,139,250,.5); color:#A78BFA; padding:7px 14px; border-radius:6px; cursor:pointer; font-family:'Rajdhani',sans-serif; font-weight:700; letter-spacing:2px; font-size:12px; text-transform:uppercase; transition:all .2s;"
-            onmouseover="this.style.background='linear-gradient(135deg, rgba(167,139,250,.35), rgba(59,130,246,.35))'"
-            onmouseout="this.style.background='linear-gradient(135deg, rgba(167,139,250,.2), rgba(59,130,246,.2))'">
+            style="display:none; background:linear-gradient(135deg, rgba(167,139,250,.2), rgba(59,130,246,.2)); border:1px solid rgba(167,139,250,.5); color:#A78BFA; padding:7px 14px; border-radius:6px; cursor:pointer; font-family:'Rajdhani',sans-serif; font-weight:700; letter-spacing:2px; font-size:12px; text-transform:uppercase; transition:all .2s;" data-lh="1 2 3">
       👥 Permisos
     </button>
     <div class="sede-chip" id="top-sede">—</div>
-    <button class="btn-back-top" onclick="spcdVolverAtras('app.html?screen=roles')" style="cursor:pointer; font-family:inherit;">← Atrás</button>
+    <button class="btn-back-top" style="cursor:pointer; font-family:inherit;" data-lh="4">← Atrás</button>
   </div>
 </div>
 
@@ -1112,8 +1109,8 @@
      <span class="ds-sep"></span>
      <div class="ds-item"><span class="ds-mid" id="data-status">—</span><span class="ds-lbl">Última actualización</span></div>
      <div class="ds-actions">
-       <button class="tb-btn cloud" id="btn-traer-nube" onclick="traerUltimaDataNube()">☁️ Traer última data de la nube</button>
-       <button class="tb-btn excel" onclick="location.href='app.html'">📂 Recargar Excel</button>
+       <button class="tb-btn cloud" id="btn-traer-nube" data-lh="5">☁️ Traer última data de la nube</button>
+       <button class="tb-btn excel" data-lh="6">📂 Recargar Excel</button>
      </div>
    </div>
    <div class="tb-note" id="traer-nube-status"></div>
@@ -1121,23 +1118,23 @@
 
   <!-- SUMMARY BAR (análisis) -->
   <div class="summary-bar" id="summary-bar">
-    <div class="summary-item" onclick="openModal('sumturnos')">
+    <div class="summary-item" data-lh="7">
       <div class="summary-item-label">Total Turnos</div>
       <div class="summary-item-val" id="sum-total" style="color:var(--blue)">—</div>
     </div>
-    <div class="summary-item" onclick="openModal('sumpracticas')">
+    <div class="summary-item" data-lh="8">
       <div class="summary-item-label">Prácticas Realizadas</div>
       <div class="summary-item-val" id="sum-rea" style="color:var(--cyan)">—</div>
     </div>
-    <div class="summary-item" onclick="openModal('sumaseg')">
+    <div class="summary-item" data-lh="9">
       <div class="summary-item-label">Aseguradoras</div>
       <div class="summary-item-val" id="sum-aseg" style="color:var(--purple)">—</div>
     </div>
-    <div class="summary-item" onclick="openModal('sumderiv')">
+    <div class="summary-item" data-lh="10">
       <div class="summary-item-label">Derivantes</div>
       <div class="summary-item-val" id="sum-deriv" style="color:var(--green)">—</div>
     </div>
-    <div class="summary-item" onclick="openModal('sumerrores')">
+    <div class="summary-item" data-lh="11">
       <div class="summary-item-label">Cantidad de Errores</div>
       <div class="summary-item-val" id="sum-errores" style="color:var(--red)">—</div>
     </div>
@@ -1161,13 +1158,13 @@
       <span class="filter-label">Equipo (Consola)</span>
       <select id="f-consola" class="filter-select"><option value="">Todos</option></select>
     </div>
-    <button class="btn-apply" onclick="applyFilters()">Aplicar</button>
-    <button class="btn-reset"  onclick="resetFilters()">Limpiar</button>
+    <button class="btn-apply" data-lh="12">Aplicar</button>
+    <button class="btn-reset" data-lh="13">Limpiar</button>
   </div>
 
   <!-- KPIs · Errores de carga (rectángulos: automatizados primero, luego manuales) -->
   <div class="err-block fade-in">
-    <div class="tc-hero" id="tc-hero" role="button" tabindex="0" onclick="tcOpen(_tcCur)" onkeydown="if(event.key==='Enter')tcOpen(_tcCur)" title="Ver el detalle de líneas del mes">
+    <div class="tc-hero" id="tc-hero" role="button" tabindex="0" title="Ver el detalle de líneas del mes" data-lh="14 15">
       <div class="tc-hero-cur">
         <div class="tc-hero-mes" id="tc-hero-mes">—</div>
         <div class="tc-hero-num" id="tc-hero-num">—</div>
@@ -1187,83 +1184,83 @@
 
     <div class="auto-head">
       <div class="ecard-group-label auto"><span class="pill"></span>Automatizados · con bot de reparación</div>
-      <button class="btn-reparar-todo" onclick="repararTodo()" title="Genera los 6 Excel y corre todos los arreglos en segundo plano, con un solo login en el tablero">⚡ Arreglar automáticamente TODO</button>
-      <div class="bp-card" id="bt-card" style="display:none;margin:0;min-width:210px" onclick="bpAbrir(false,'todo')" title="Abrir el tablero"><div class="bp-card-l"><span id="bt-card-t">—</span><span id="bt-card-n"></span></div><div class="bp-card-b"><i id="bt-card-i" style="width:0%"></i></div></div>
+      <button class="btn-reparar-todo" title="Genera los 6 Excel y corre todos los arreglos en segundo plano, con un solo login en el tablero" data-lh="16">⚡ Arreglar automáticamente TODO</button>
+      <div class="bp-card" id="bt-card" style="display:none;margin:0;min-width:210px" title="Abrir el tablero" data-lh="17"><div class="bp-card-l"><span id="bt-card-t">—</span><span id="bt-card-n"></span></div><div class="bp-card-b"><i id="bt-card-i" style="width:0%"></i></div></div>
     </div>
     <div class="ecards">
-      <div class="kpi-card ecard auto" onclick="openModal('instderiv')">
+      <div class="kpi-card ecard auto" data-lh="18">
         <div class="num" id="kpi-instderiv">—</div>
         <div class="ec-body">
           <div class="ec-top"><span class="ec-label">Institución Derivante</span><span class="kpi-auto-badge">✓ Automatizado</span></div>
           <div class="ec-sub"><span class="kpi-sub" id="kpi-instderiv-sub">Probable error</span><span class="kpi-arr"></span></div>
         </div>
       </div>
-      <div class="kpi-card ecard auto" onclick="openModal('cobertura')">
+      <div class="kpi-card ecard auto" data-lh="19">
         <div class="num" id="kpi-cobertura">—</div>
         <div class="ec-body">
           <div class="ec-top"><span class="ec-label">Tipo Cobertura</span><span class="kpi-auto-badge">✓ Automatizado</span></div>
           <div class="ec-sub"><span class="kpi-sub" id="kpi-cobertura-sub">≠ OBL (ID 3075/1665)</span><span class="kpi-arr"></span></div>
         </div>
       </div>
-      <div class="kpi-card ecard auto" onclick="openModal('fuerafecha')">
+      <div class="kpi-card ecard auto" data-lh="20">
         <div class="num" id="kpi-fuerafecha">—</div>
         <div class="ec-body">
           <div class="ec-top"><span class="ec-label">Fuera Fecha Facturación</span><span class="kpi-auto-badge">✓ Automatizado</span></div>
           <div class="ec-sub"><span class="kpi-sub" id="kpi-fuerafecha-sub">ID 3075/1665 mes distinto</span><span class="kpi-arr"></span></div>
         </div>
       </div>
-      <div class="kpi-card ecard auto" onclick="openModal('aseguradora')">
+      <div class="kpi-card ecard auto" data-lh="21">
         <div class="num" id="kpi-aseguradora">—</div>
         <div class="ec-body">
           <div class="ec-top"><span class="ec-label">TC RM PAMI en FINAMED</span><span class="kpi-auto-badge">✓ Automatizado</span></div>
           <div class="ec-sub"><span class="kpi-sub" id="kpi-aseguradora-sub">FINAMED → INSSJYP</span><span class="kpi-arr"></span></div>
         </div>
       </div>
-      <div class="kpi-card ecard auto" onclick="openModal('cuentaint')">
+      <div class="kpi-card ecard auto" data-lh="22">
         <div class="num" id="kpi-cuentaint">—</div>
         <div class="ec-body">
           <div class="ec-top"><span class="ec-label">Cuenta sin INTERNADOS</span><span class="kpi-auto-badge">✓ Automatizado</span></div>
           <div class="ec-sub"><span class="kpi-sub" id="kpi-cuentaint-sub">INT FINAMED: OSEP/PAMI sin INTERNADOS</span><span class="kpi-arr"></span></div>
-          <button class="ec-reparar" onclick="event.stopPropagation(); reparAutoCard('cuentaint')" title="Genera el Excel y lanza el bot FUESMEN">🔧 Reparar automáticamente</button>
+          <button class="ec-reparar" title="Genera el Excel y lanza el bot FUESMEN" data-lh="23">🔧 Reparar automáticamente</button>
         </div>
       </div>
-      <div class="kpi-card ecard auto" onclick="openModal('rxamb')">
+      <div class="kpi-card ecard auto" data-lh="24">
         <div class="num" id="kpi-rxamb">—</div>
         <div class="ec-body">
           <div class="ec-top"><span class="ec-label">RX AMB PAMI en FINAMED</span><span class="kpi-auto-badge">✓ Automatizado</span></div>
           <div class="ec-sub"><span class="kpi-sub" id="kpi-rxamb-sub">AMB FINAMED → INSSJYP</span><span class="kpi-arr"></span></div>
-          <button class="ec-reparar" onclick="event.stopPropagation(); reparAutoCard('rxamb')" title="Genera el Excel y lanza el bot FUESMEN">🔧 Reparar automáticamente</button>
+          <button class="ec-reparar" title="Genera el Excel y lanza el bot FUESMEN" data-lh="25">🔧 Reparar automáticamente</button>
         </div>
       </div>
-      <div class="kpi-card ecard auto" onclick="openModal('derivantes')">
+      <div class="kpi-card ecard auto" data-lh="26">
         <div class="num" id="kpi-derivantes">—</div>
         <div class="ec-body">
           <div class="ec-top"><span class="ec-label">Sin Derivantes</span><span class="kpi-auto-badge">◐ Semi-automático</span></div>
           <div class="ec-sub"><span class="kpi-sub" id="kpi-deriv-sub">sin dato o "A CONFIRMAR"</span><span class="kpi-arr"></span></div>
-          <button class="ec-reparar" onclick="event.stopPropagation(); reparAutoCard('derivantes')" title="Lee el sello de cada pedido y completa el derivante; vos confirmás antes de aplicar">🤖 Reparar con el bot</button>
-          <button class="ec-reparar" style="margin-top:6px;background:transparent;border-color:rgba(59,130,246,.4);color:var(--muted)" onclick="event.stopPropagation(); bpAbrir(false)" title="Abre el tablero de la última corrida">📊 Ver tablero</button>
-          <div class="bp-card" id="bp-card" style="display:none" onclick="event.stopPropagation(); bpAbrir(false)" title="Abrir el tablero"><div class="bp-card-l"><span id="bp-card-t">—</span><span id="bp-card-n"></span></div><div class="bp-card-b"><i id="bp-card-i" style="width:0%"></i></div></div>
+          <button class="ec-reparar" title="Lee el sello de cada pedido y completa el derivante; vos confirmás antes de aplicar" data-lh="27">🤖 Reparar con el bot</button>
+          <button class="ec-reparar" style="margin-top:6px;background:transparent;border-color:rgba(59,130,246,.4);color:var(--muted)" title="Abre el tablero de la última corrida" data-lh="28">📊 Ver tablero</button>
+          <div class="bp-card" id="bp-card" style="display:none" title="Abrir el tablero" data-lh="29"><div class="bp-card-l"><span id="bp-card-t">—</span><span id="bp-card-n"></span></div><div class="bp-card-b"><i id="bp-card-i" style="width:0%"></i></div></div>
         </div>
       </div>
     </div>
 
     <div class="ecard-group-label manual"><span class="pill"></span>Requieren carga manual</div>
     <div class="ecards">
-      <div class="kpi-card ecard manual" onclick="openModal('coseguros')">
+      <div class="kpi-card ecard manual" data-lh="30">
         <div class="num" id="kpi-coseguros">—</div>
         <div class="ec-body">
           <div class="ec-top"><span class="ec-label">Coseguros</span><span class="ec-man-badge">⚠ Manual</span></div>
           <div class="ec-sub"><span class="kpi-sub" id="kpi-coseg-sub">ID 1665: coseguro en $0</span></div>
         </div>
       </div>
-      <div class="kpi-card ecard manual" onclick="openModal('sinreferencia')">
+      <div class="kpi-card ecard manual" data-lh="31">
         <div class="num" id="kpi-referencia">—</div>
         <div class="ec-body">
           <div class="ec-top"><span class="ec-label">Sin Nº Referencia</span><span class="ec-man-badge">⚠ Manual</span></div>
           <div class="ec-sub"><span class="kpi-sub" id="kpi-ref-sub">ID 1665: vacío o dígitos inválidos</span></div>
         </div>
       </div>
-      <div class="kpi-card ecard manual" onclick="openModal('internamb')">
+      <div class="kpi-card ecard manual" data-lh="32">
         <div class="num" id="kpi-internamb">—</div>
         <div class="ec-body">
           <div class="ec-top"><span class="ec-label">INTERNADOS en turno AMB</span><span class="ec-man-badge">⚠ Manual</span></div>
@@ -1290,27 +1287,27 @@
     </div>
     <!-- Fila hero: total (headline) + carga de Excel -->
     <div class="ti-hero-row fade-in">
-      <div class="kpi-card purple ti-hero" onclick="tiCardClick('TOTAL')"><div class="kpi-icon">📋</div><div class="kpi-label">Total trámites</div><div class="kpi-val" id="ti-total">—</div><div class="kpi-sub" id="ti-total-sub">turnos únicos</div><div class="ti-meses" id="ti-total-meses"></div><div class="kpi-hint">ver detalle →</div></div>
+      <div class="kpi-card purple ti-hero" data-lh="33"><div class="kpi-icon">📋</div><div class="kpi-label">Total trámites</div><div class="kpi-val" id="ti-total">—</div><div class="kpi-sub" id="ti-total-sub">turnos únicos</div><div class="ti-meses" id="ti-total-meses"></div><div class="kpi-hint">ver detalle →</div></div>
 
       <!-- Recuadro de carga de Excel: alimenta los cuadros de aseguradoras -->
-      <div class="kpi-card ti-drop" id="ti-dropzone" onclick="tiDrop.pick()" title="Click o arrastrá el Excel acá para alimentar los cuadros">
-        <input type="file" id="ti-file-input" accept=".xlsx,.xlsm,.xls,.csv" style="display:none" onchange="tiDrop.onInput(event)">
+      <div class="kpi-card ti-drop" id="ti-dropzone" title="Click o arrastrá el Excel acá para alimentar los cuadros" data-lh="34">
+        <input type="file" id="ti-file-input" accept=".xlsx,.xlsm,.xls,.csv" style="display:none" data-lh="35">
         <div class="ti-drop-inner">
           <div class="ti-drop-icon" id="ti-drop-icon">📥</div>
           <div class="ti-drop-title" id="ti-drop-title">Subí el Excel</div>
           <div class="ti-drop-sub" id="ti-drop-sub">Click o arrastrá el archivo acá</div>
-          <button class="ti-drop-clear" id="ti-drop-clear" style="display:none" onclick="event.stopPropagation(); tiDrop.clear()">✕ quitar</button>
+          <button class="ti-drop-clear" id="ti-drop-clear" style="display:none" data-lh="36">✕ quitar</button>
         </div>
       </div>
     </div>
 
     <!-- Grilla pareja de aseguradoras -->
     <div class="ti-aseg-grid fade-in">
-      <div class="kpi-card blue" onclick="tiCardClick('FINAMED')"><div class="kpi-icon">🏢</div><div class="kpi-label">FINAMED</div><div class="kpi-val" id="ti-FINAMED">—</div><div class="kpi-sub" id="ti-FINAMED-sub">a recepcionar</div><div class="kpi-hint">ver detalle →</div></div>
-      <div class="kpi-card amber" onclick="tiCardClick('PAMI')"><div class="kpi-icon">🏢</div><div class="kpi-label">PAMI (INSSJYP)</div><div class="kpi-val" id="ti-PAMI">—</div><div class="kpi-sub" id="ti-PAMI-sub">a recepcionar</div><div class="kpi-hint">ver detalle →</div></div>
-      <div class="kpi-card cyan" onclick="tiCardClick('HAREFIELD')"><div class="kpi-icon">🏢</div><div class="kpi-label">Harefield</div><div class="kpi-val" id="ti-HAREFIELD">—</div><div class="kpi-sub" id="ti-HAREFIELD-sub">a recepcionar</div><div class="kpi-hint">ver detalle →</div></div>
-      <div class="kpi-card green" onclick="tiCardClick('OSOTRAS')"><div class="kpi-icon">🏢</div><div class="kpi-label">Otras OS / Prepagas</div><div class="kpi-val" id="ti-OSOTRAS">—</div><div class="kpi-sub" id="ti-OSOTRAS-sub">a recepcionar</div><div class="kpi-hint">ver detalle →</div></div>
-      <div class="kpi-card red" onclick="tiCardClick('PARTICULAR')"><div class="kpi-icon">🧾</div><div class="kpi-label">Particular</div><div class="kpi-val" id="ti-PARTICULAR">—</div><div class="kpi-sub" id="ti-PARTICULAR-sub">a recepcionar</div><div class="kpi-hint">ver detalle →</div></div>
+      <div class="kpi-card blue" data-lh="37"><div class="kpi-icon">🏢</div><div class="kpi-label">FINAMED</div><div class="kpi-val" id="ti-FINAMED">—</div><div class="kpi-sub" id="ti-FINAMED-sub">a recepcionar</div><div class="kpi-hint">ver detalle →</div></div>
+      <div class="kpi-card amber" data-lh="38"><div class="kpi-icon">🏢</div><div class="kpi-label">PAMI (INSSJYP)</div><div class="kpi-val" id="ti-PAMI">—</div><div class="kpi-sub" id="ti-PAMI-sub">a recepcionar</div><div class="kpi-hint">ver detalle →</div></div>
+      <div class="kpi-card cyan" data-lh="39"><div class="kpi-icon">🏢</div><div class="kpi-label">Harefield</div><div class="kpi-val" id="ti-HAREFIELD">—</div><div class="kpi-sub" id="ti-HAREFIELD-sub">a recepcionar</div><div class="kpi-hint">ver detalle →</div></div>
+      <div class="kpi-card green" data-lh="40"><div class="kpi-icon">🏢</div><div class="kpi-label">Otras OS / Prepagas</div><div class="kpi-val" id="ti-OSOTRAS">—</div><div class="kpi-sub" id="ti-OSOTRAS-sub">a recepcionar</div><div class="kpi-hint">ver detalle →</div></div>
+      <div class="kpi-card red" data-lh="41"><div class="kpi-icon">🧾</div><div class="kpi-label">Particular</div><div class="kpi-val" id="ti-PARTICULAR">—</div><div class="kpi-sub" id="ti-PARTICULAR-sub">a recepcionar</div><div class="kpi-hint">ver detalle →</div></div>
     </div>
 
     <div id="ti-meta" style="color:var(--muted);font-size:11px;margin-top:2px"></div>
@@ -1326,32 +1323,32 @@
       </div>
       <div class="au-head-actions">
         <span class="au-badge">Solo trámites completos</span>
-        <button class="btn-au-bot" onclick="auAbrirAuto()" title="FINAMED + Harefield + Otras OS/Prepagas juntas: ver el detalle y devolver las órdenes con el bot">⚡ Devolver automatizados</button>
+        <button class="btn-au-bot" title="FINAMED + Harefield + Otras OS/Prepagas juntas: ver el detalle y devolver las órdenes con el bot" data-lh="42">⚡ Devolver automatizados</button>
       </div>
     </div>
 
     <!-- Fila hero: total (headline) + carga de Excel -->
     <div class="ti-hero-row fade-in">
-      <div class="kpi-card red ti-hero" onclick="auCardClick('TOTAL')"><div class="kpi-icon">🚫</div><div class="kpi-label">Total ausentes</div><div class="kpi-val" id="au-total">—</div><div class="kpi-sub" id="au-total-sub">turnos únicos</div><div class="ti-meses" id="au-total-meses"></div><div class="kpi-hint">ver detalle →</div></div>
+      <div class="kpi-card red ti-hero" data-lh="43"><div class="kpi-icon">🚫</div><div class="kpi-label">Total ausentes</div><div class="kpi-val" id="au-total">—</div><div class="kpi-sub" id="au-total-sub">turnos únicos</div><div class="ti-meses" id="au-total-meses"></div><div class="kpi-hint">ver detalle →</div></div>
 
-      <div class="kpi-card ti-drop au-drop" id="au-dropzone" onclick="auDrop.pick()" title="Click o arrastrá el Excel acá para alimentar los cuadros">
-        <input type="file" id="au-file-input" accept=".xlsx,.xlsm,.xls,.csv" style="display:none" onchange="auDrop.onInput(event)">
+      <div class="kpi-card ti-drop au-drop" id="au-dropzone" title="Click o arrastrá el Excel acá para alimentar los cuadros" data-lh="44">
+        <input type="file" id="au-file-input" accept=".xlsx,.xlsm,.xls,.csv" style="display:none" data-lh="45">
         <div class="ti-drop-inner">
           <div class="ti-drop-icon" id="au-drop-icon">📥</div>
           <div class="ti-drop-title" id="au-drop-title">Subí el Excel</div>
           <div class="ti-drop-sub" id="au-drop-sub">Click o arrastrá el archivo acá</div>
-          <button class="ti-drop-clear" id="au-drop-clear" style="display:none" onclick="event.stopPropagation(); auDrop.clear()">✕ quitar</button>
+          <button class="ti-drop-clear" id="au-drop-clear" style="display:none" data-lh="46">✕ quitar</button>
         </div>
       </div>
     </div>
 
     <!-- Grilla pareja de aseguradoras -->
     <div class="ti-aseg-grid fade-in">
-      <div class="kpi-card au-c1 tiene-badge" onclick="auCardClick('FINAMED')"><div class="kpi-icon">🏢</div><div class="kpi-label">FINAMED</div><div class="kpi-val" id="au-FINAMED">—</div><div class="kpi-sub" id="au-FINAMED-sub">ausentes</div><div class="kpi-auto-badge">✓ Automatizado</div><div class="kpi-hint">ver detalle →</div></div>
-      <div class="kpi-card au-c2" onclick="auCardClick('PAMI')"><div class="kpi-icon">🏢</div><div class="kpi-label">PAMI (INSSJYP)</div><div class="kpi-val" id="au-PAMI">—</div><div class="kpi-sub" id="au-PAMI-sub">ausentes</div><div class="kpi-hint">ver detalle →</div></div>
-      <div class="kpi-card au-c3 tiene-badge" onclick="auCardClick('HAREFIELD')"><div class="kpi-icon">🏢</div><div class="kpi-label">Harefield</div><div class="kpi-val" id="au-HAREFIELD">—</div><div class="kpi-sub" id="au-HAREFIELD-sub">ausentes</div><div class="kpi-auto-badge">✓ Automatizado</div><div class="kpi-hint">ver detalle →</div></div>
-      <div class="kpi-card au-c4 tiene-badge" onclick="auCardClick('OSOTRAS')"><div class="kpi-icon">🏢</div><div class="kpi-label">Otras OS / Prepagas</div><div class="kpi-val" id="au-OSOTRAS">—</div><div class="kpi-sub" id="au-OSOTRAS-sub">ausentes</div><div class="kpi-auto-badge">✓ Automatizado</div><div class="kpi-hint">ver detalle →</div></div>
-      <div class="kpi-card au-c5" onclick="auCardClick('PARTICULAR')"><div class="kpi-icon">🧾</div><div class="kpi-label">Particular</div><div class="kpi-val" id="au-PARTICULAR">—</div><div class="kpi-sub" id="au-PARTICULAR-sub">ausentes</div><div class="kpi-hint">ver detalle →</div></div>
+      <div class="kpi-card au-c1 tiene-badge" data-lh="47"><div class="kpi-icon">🏢</div><div class="kpi-label">FINAMED</div><div class="kpi-val" id="au-FINAMED">—</div><div class="kpi-sub" id="au-FINAMED-sub">ausentes</div><div class="kpi-auto-badge">✓ Automatizado</div><div class="kpi-hint">ver detalle →</div></div>
+      <div class="kpi-card au-c2" data-lh="48"><div class="kpi-icon">🏢</div><div class="kpi-label">PAMI (INSSJYP)</div><div class="kpi-val" id="au-PAMI">—</div><div class="kpi-sub" id="au-PAMI-sub">ausentes</div><div class="kpi-hint">ver detalle →</div></div>
+      <div class="kpi-card au-c3 tiene-badge" data-lh="49"><div class="kpi-icon">🏢</div><div class="kpi-label">Harefield</div><div class="kpi-val" id="au-HAREFIELD">—</div><div class="kpi-sub" id="au-HAREFIELD-sub">ausentes</div><div class="kpi-auto-badge">✓ Automatizado</div><div class="kpi-hint">ver detalle →</div></div>
+      <div class="kpi-card au-c4 tiene-badge" data-lh="50"><div class="kpi-icon">🏢</div><div class="kpi-label">Otras OS / Prepagas</div><div class="kpi-val" id="au-OSOTRAS">—</div><div class="kpi-sub" id="au-OSOTRAS-sub">ausentes</div><div class="kpi-auto-badge">✓ Automatizado</div><div class="kpi-hint">ver detalle →</div></div>
+      <div class="kpi-card au-c5" data-lh="51"><div class="kpi-icon">🧾</div><div class="kpi-label">Particular</div><div class="kpi-val" id="au-PARTICULAR">—</div><div class="kpi-sub" id="au-PARTICULAR-sub">ausentes</div><div class="kpi-hint">ver detalle →</div></div>
     </div>
 
     <div id="au-meta" style="color:var(--muted);font-size:11px;margin-top:2px"></div>
@@ -1365,7 +1362,7 @@
         </div>
         <div class="au-hist-acciones">
           <span class="au-hist-lider" id="au-hist-lider" style="display:none"></span>
-          <button class="au-hist-btn" id="au-hist-sync" onclick="auHist.sincronizarManual()" disabled title="Vuelve a sumar al historial el Excel cargado arriba (no duplica turnos)">↻ Sumar Excel cargado</button>
+          <button class="au-hist-btn" id="au-hist-sync" disabled title="Vuelve a sumar al historial el Excel cargado arriba (no duplica turnos)" data-lh="52">↻ Sumar Excel cargado</button>
         </div>
       </div>
       <div class="au-hist-rank" id="au-hist-rank"></div>
@@ -1389,25 +1386,25 @@
     </div>
 
     <div class="ti-hero-row fade-in">
-      <div class="kpi-card ti-hero" onclick="atCardClick('TOTAL')"><div class="kpi-icon">🗂️</div><div class="kpi-label">Total ausentes</div><div class="kpi-val" id="at-total">—</div><div class="kpi-sub" id="at-total-sub">turnos únicos</div><div class="ti-meses" id="at-total-meses"></div><div class="kpi-hint">ver detalle →</div></div>
+      <div class="kpi-card ti-hero" data-lh="53"><div class="kpi-icon">🗂️</div><div class="kpi-label">Total ausentes</div><div class="kpi-val" id="at-total">—</div><div class="kpi-sub" id="at-total-sub">turnos únicos</div><div class="ti-meses" id="at-total-meses"></div><div class="kpi-hint">ver detalle →</div></div>
 
-      <div class="kpi-card ti-drop at-drop" id="at-dropzone" onclick="atDrop.pick()" title="Click o arrastrá el Excel acá para alimentar los cuadros">
-        <input type="file" id="at-file-input" accept=".xlsx,.xlsm,.xls,.csv" style="display:none" onchange="atDrop.onInput(event)">
+      <div class="kpi-card ti-drop at-drop" id="at-dropzone" title="Click o arrastrá el Excel acá para alimentar los cuadros" data-lh="54">
+        <input type="file" id="at-file-input" accept=".xlsx,.xlsm,.xls,.csv" style="display:none" data-lh="55">
         <div class="ti-drop-inner">
           <div class="ti-drop-icon" id="at-drop-icon">📥</div>
           <div class="ti-drop-title" id="at-drop-title">Subí el Excel</div>
           <div class="ti-drop-sub" id="at-drop-sub">Click o arrastrá el archivo acá</div>
-          <button class="ti-drop-clear" id="at-drop-clear" style="display:none" onclick="event.stopPropagation(); atDrop.clear()">✕ quitar</button>
+          <button class="ti-drop-clear" id="at-drop-clear" style="display:none" data-lh="56">✕ quitar</button>
         </div>
       </div>
     </div>
 
     <div class="ti-aseg-grid fade-in">
-      <div class="kpi-card at-c1" onclick="atCardClick('FINAMED')"><div class="kpi-icon">🏢</div><div class="kpi-label">FINAMED</div><div class="kpi-val" id="at-FINAMED">—</div><div class="kpi-sub" id="at-FINAMED-sub">ausentes</div><div class="kpi-hint">ver detalle →</div></div>
-      <div class="kpi-card at-c2" onclick="atCardClick('PAMI')"><div class="kpi-icon">🏢</div><div class="kpi-label">PAMI (INSSJYP)</div><div class="kpi-val" id="at-PAMI">—</div><div class="kpi-sub" id="at-PAMI-sub">ausentes</div><div class="kpi-hint">ver detalle →</div></div>
-      <div class="kpi-card at-c3" onclick="atCardClick('HAREFIELD')"><div class="kpi-icon">🏢</div><div class="kpi-label">Harefield</div><div class="kpi-val" id="at-HAREFIELD">—</div><div class="kpi-sub" id="at-HAREFIELD-sub">ausentes</div><div class="kpi-hint">ver detalle →</div></div>
-      <div class="kpi-card at-c4" onclick="atCardClick('OSOTRAS')"><div class="kpi-icon">🏢</div><div class="kpi-label">Otras OS / Prepagas</div><div class="kpi-val" id="at-OSOTRAS">—</div><div class="kpi-sub" id="at-OSOTRAS-sub">ausentes</div><div class="kpi-hint">ver detalle →</div></div>
-      <div class="kpi-card at-c5" onclick="atCardClick('PARTICULAR')"><div class="kpi-icon">🧾</div><div class="kpi-label">Particular</div><div class="kpi-val" id="at-PARTICULAR">—</div><div class="kpi-sub" id="at-PARTICULAR-sub">ausentes</div><div class="kpi-hint">ver detalle →</div></div>
+      <div class="kpi-card at-c1" data-lh="57"><div class="kpi-icon">🏢</div><div class="kpi-label">FINAMED</div><div class="kpi-val" id="at-FINAMED">—</div><div class="kpi-sub" id="at-FINAMED-sub">ausentes</div><div class="kpi-hint">ver detalle →</div></div>
+      <div class="kpi-card at-c2" data-lh="58"><div class="kpi-icon">🏢</div><div class="kpi-label">PAMI (INSSJYP)</div><div class="kpi-val" id="at-PAMI">—</div><div class="kpi-sub" id="at-PAMI-sub">ausentes</div><div class="kpi-hint">ver detalle →</div></div>
+      <div class="kpi-card at-c3" data-lh="59"><div class="kpi-icon">🏢</div><div class="kpi-label">Harefield</div><div class="kpi-val" id="at-HAREFIELD">—</div><div class="kpi-sub" id="at-HAREFIELD-sub">ausentes</div><div class="kpi-hint">ver detalle →</div></div>
+      <div class="kpi-card at-c4" data-lh="60"><div class="kpi-icon">🏢</div><div class="kpi-label">Otras OS / Prepagas</div><div class="kpi-val" id="at-OSOTRAS">—</div><div class="kpi-sub" id="at-OSOTRAS-sub">ausentes</div><div class="kpi-hint">ver detalle →</div></div>
+      <div class="kpi-card at-c5" data-lh="61"><div class="kpi-icon">🧾</div><div class="kpi-label">Particular</div><div class="kpi-val" id="at-PARTICULAR">—</div><div class="kpi-sub" id="at-PARTICULAR-sub">ausentes</div><div class="kpi-hint">ver detalle →</div></div>
     </div>
 
     <div id="at-meta" style="color:var(--muted);font-size:11px;margin-top:2px"></div>
@@ -1443,7 +1440,7 @@
         <div style="font-weight:700; font-size:18px; letter-spacing:3px; text-transform:uppercase; color:#A78BFA;">
           👥 PANEL DE PERMISOS
         </div>
-        <button onclick="cerrarPanelPermisosModal()" style="background:rgba(248,113,113,.15); border:1px solid rgba(248,113,113,.4); color:#F87171; padding:8px 16px; border-radius:6px; cursor:pointer; font-weight:600;">
+        <button style="background:rgba(248,113,113,.15); border:1px solid rgba(248,113,113,.4); color:#F87171; padding:8px 16px; border-radius:6px; cursor:pointer; font-weight:600;" data-lh="62">
           ✕ Cerrar
         </button>
       </div>
@@ -1456,10 +1453,10 @@
           </div>
         </div>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <button class="btn-action btn-primary" onclick="abrirModalCrearUsuario()" style="background:rgba(59,130,246,.2); border:1px solid rgba(59,130,246,.5); color:var(--blue); padding:8px 14px; border-radius:6px; cursor:pointer; font-weight:600;">
+          <button class="btn-action btn-primary" style="background:rgba(59,130,246,.2); border:1px solid rgba(59,130,246,.5); color:var(--blue); padding:8px 14px; border-radius:6px; cursor:pointer; font-weight:600;" data-lh="63">
             ➕ Nuevo usuario
           </button>
-          <button class="btn-action" onclick="cargarUsuariosPanel()" style="background:rgba(59,130,246,.1); border:1px solid var(--border); color:var(--muted); padding:8px 14px; border-radius:6px; cursor:pointer;">
+          <button class="btn-action" style="background:rgba(59,130,246,.1); border:1px solid var(--border); color:var(--muted); padding:8px 14px; border-radius:6px; cursor:pointer;" data-lh="64">
             🔄 Recargar
           </button>
         </div>
@@ -1512,8 +1509,8 @@
       </dl>
       <div style="background:rgba(251,191,36,.12); border:1px solid rgba(251,191,36,.4); color:#FBBF24; border-radius:8px; padding:10px 12px; font-size:13px; margin-bottom:18px;">⚠ Si no fue la persona, puede ser alguien probando su PIN. Antes de desbloquear, confirmá con ella.</div>
       <div style="display:flex; gap:10px; justify-content:flex-end;">
-        <button type="button" onclick="cerrarDesbloqueoPin()" style="background:transparent; border:1px solid var(--border-a); color:var(--muted); padding:8px 14px; border-radius:6px; cursor:pointer;">Cancelar</button>
-        <button type="button" id="mdp-confirmar" onclick="confirmarDesbloqueoPin()" style="background:rgba(251,191,36,.2); border:1px solid rgba(251,191,36,.6); color:#FBBF24; padding:8px 14px; border-radius:6px; cursor:pointer; font-weight:600;">Desbloquear ahora</button>
+        <button type="button" style="background:transparent; border:1px solid var(--border-a); color:var(--muted); padding:8px 14px; border-radius:6px; cursor:pointer;" data-lh="65">Cancelar</button>
+        <button type="button" id="mdp-confirmar" style="background:rgba(251,191,36,.2); border:1px solid rgba(251,191,36,.6); color:#FBBF24; padding:8px 14px; border-radius:6px; cursor:pointer; font-weight:600;" data-lh="66">Desbloquear ahora</button>
       </div>
     </div>
   </div>
@@ -1527,8 +1524,8 @@
         <h3 style="margin:0 0 12px; color:var(--text);">🔑 RESETEAR PIN</h3>
         <p id="mrp-texto" style="margin:0 0 18px; color:var(--text); font-size:14px;"></p>
         <div style="display:flex; gap:10px; justify-content:flex-end;">
-          <button type="button" onclick="cerrarResetPin()" style="background:transparent; border:1px solid var(--border-a); color:var(--muted); padding:8px 14px; border-radius:6px; cursor:pointer;">Cancelar</button>
-          <button type="button" id="mrp-generar" onclick="confirmarResetPin()" style="background:rgba(251,191,36,.2); border:1px solid rgba(251,191,36,.6); color:#FBBF24; padding:8px 14px; border-radius:6px; cursor:pointer; font-weight:600;">Generar PIN nuevo</button>
+          <button type="button" style="background:transparent; border:1px solid var(--border-a); color:var(--muted); padding:8px 14px; border-radius:6px; cursor:pointer;" data-lh="67">Cancelar</button>
+          <button type="button" id="mrp-generar" style="background:rgba(251,191,36,.2); border:1px solid rgba(251,191,36,.6); color:#FBBF24; padding:8px 14px; border-radius:6px; cursor:pointer; font-weight:600;" data-lh="68">Generar PIN nuevo</button>
         </div>
       </div>
       <div id="mrp-etapa-resultado" style="display:none;">
@@ -1536,8 +1533,8 @@
         <div id="mrp-pin" style="font-family:ui-monospace, Consolas, monospace; font-size:40px; letter-spacing:8px; text-align:center; color:var(--text); background:rgba(255,255,255,.06); border:1px solid var(--border-a); border-radius:8px; padding:16px 8px; margin:0 0 12px; user-select:all;"></div>
         <p style="margin:0 0 18px; color:var(--muted); font-size:13px;">Se muestra una sola vez. Al entrar, la persona tiene que cambiarlo.</p>
         <div style="display:flex; gap:10px; justify-content:flex-end;">
-          <button type="button" id="mrp-copiar" onclick="copiarPinReset()" style="background:transparent; border:1px solid var(--border-a); color:var(--text); padding:8px 14px; border-radius:6px; cursor:pointer;">📋 Copiar</button>
-          <button type="button" onclick="listoResetPin()" style="background:rgba(251,191,36,.2); border:1px solid rgba(251,191,36,.6); color:#FBBF24; padding:8px 14px; border-radius:6px; cursor:pointer; font-weight:600;">Listo, ya lo anoté</button>
+          <button type="button" id="mrp-copiar" style="background:transparent; border:1px solid var(--border-a); color:var(--text); padding:8px 14px; border-radius:6px; cursor:pointer;" data-lh="69">📋 Copiar</button>
+          <button type="button" style="background:rgba(251,191,36,.2); border:1px solid rgba(251,191,36,.6); color:#FBBF24; padding:8px 14px; border-radius:6px; cursor:pointer; font-weight:600;" data-lh="70">Listo, ya lo anoté</button>
         </div>
       </div>
     </div>
@@ -1556,8 +1553,8 @@
       <input type="text" id="mva-uuid" autocomplete="off" maxlength="36" placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx" style="width:100%; box-sizing:border-box; background:rgba(255,255,255,.06); border:1px solid var(--border-a); color:var(--text); padding:8px 10px; border-radius:6px; font-family:ui-monospace, Consolas, monospace; font-size:13px;">
       <p id="mva-error" style="margin:8px 0 0; min-height:18px; color:#F87171; font-size:13px;"></p>
       <div style="display:flex; gap:10px; justify-content:flex-end; margin-top:14px;">
-        <button type="button" onclick="cerrarVincularAuth()" style="background:transparent; border:1px solid var(--border-a); color:var(--muted); padding:8px 14px; border-radius:6px; cursor:pointer;">Cancelar</button>
-        <button type="button" id="mva-vincular" onclick="confirmarVincularAuth()" style="background:rgba(167,139,250,.2); border:1px solid rgba(167,139,250,.6); color:#A78BFA; padding:8px 14px; border-radius:6px; cursor:pointer; font-weight:600;">Vincular</button>
+        <button type="button" style="background:transparent; border:1px solid var(--border-a); color:var(--muted); padding:8px 14px; border-radius:6px; cursor:pointer;" data-lh="71">Cancelar</button>
+        <button type="button" id="mva-vincular" style="background:rgba(167,139,250,.2); border:1px solid rgba(167,139,250,.6); color:#A78BFA; padding:8px 14px; border-radius:6px; cursor:pointer; font-weight:600;" data-lh="72">Vincular</button>
       </div>
     </div>
   </div>
@@ -1567,7 +1564,7 @@
     <div style="background:var(--bg, #0F172A); border:1px solid var(--border-a); border-radius:12px; padding:24px; max-width:540px; width:100%; max-height:90vh; overflow-y:auto;">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
         <div style="font-weight:700; font-size:16px; letter-spacing:2px; text-transform:uppercase; color:var(--blue);" id="modal-usuario-titulo">Editar usuario</div>
-        <button onclick="cerrarModalUsuario()" style="background:transparent; border:none; color:var(--muted); font-size:22px; cursor:pointer;">×</button>
+        <button style="background:transparent; border:none; color:var(--muted); font-size:22px; cursor:pointer;" data-lh="73">×</button>
       </div>
       <input type="hidden" id="mu-id"/>
       <div style="display:grid; gap:14px;">
@@ -1698,13 +1695,13 @@
         </div>
         <div class="ia-foot">
           <small id="mu-img-foot">Se guarda aparte del resto del usuario. Último cambio: —</small>
-          <button type="button" class="ia-btn-lima" id="mu-img-guardar" onclick="guardarAccesoImagenes()" disabled>Guardar acceso a Imágenes</button>
+          <button type="button" class="ia-btn-lima" id="mu-img-guardar" disabled data-lh="74">Guardar acceso a Imágenes</button>
         </div>
       </section>
       <!-- /IMG-SELECTOR -->
       <div style="display:flex; gap:10px; justify-content:flex-end; margin-top:24px;">
-        <button onclick="cerrarModalUsuario()" style="padding:10px 18px; border-radius:6px; border:1px solid var(--border); background:transparent; color:var(--muted); cursor:pointer;">Cancelar</button>
-        <button onclick="guardarUsuario()" style="padding:10px 18px; border-radius:6px; border:1px solid rgba(59,130,246,.5); background:rgba(59,130,246,.2); color:var(--blue); cursor:pointer; font-weight:600;">💾 Guardar</button>
+        <button style="padding:10px 18px; border-radius:6px; border:1px solid var(--border); background:transparent; color:var(--muted); cursor:pointer;" data-lh="75">Cancelar</button>
+        <button style="padding:10px 18px; border-radius:6px; border:1px solid rgba(59,130,246,.5); background:rgba(59,130,246,.2); color:var(--blue); cursor:pointer; font-weight:600;" data-lh="76">💾 Guardar</button>
       </div>
     </div>
   </div>
@@ -1714,7 +1711,7 @@
 </div><!-- /main -->
 
 <!-- ══════ MODAL DETALLE: Tomografías INSSJYP · AMB ══════ -->
-<div id="tc-detail-overlay" onclick="if(event.target===this) tcClose()">
+<div id="tc-detail-overlay" data-lh="77">
   <div class="ti-detail-box" style="width:min(820px,96vw)">
     <div class="ti-detail-head">
       <div class="ti-detail-bar"></div>
@@ -1723,13 +1720,13 @@
         <div class="ti-detail-count" id="tc-detail-count"></div>
       </div>
       <div class="ti-detail-actions">
-        <button class="ti-btn" onclick="tcExport()">⬇ Exportar a Excel</button>
-        <button class="ti-btn ghost" onclick="tcClose()">✕ Cerrar</button>
+        <button class="ti-btn" data-lh="78">⬇ Exportar a Excel</button>
+        <button class="ti-btn ghost" data-lh="79">✕ Cerrar</button>
       </div>
     </div>
     <div class="tc-detail-meses" id="tc-detail-meses"></div>
     <div class="ti-detail-search">
-      <input type="text" id="tc-detail-search" placeholder="Buscar por fecha, turno o prestación…" oninput="tcFilter(this.value)">
+      <input type="text" id="tc-detail-search" placeholder="Buscar por fecha, turno o prestación…" data-lh="80">
     </div>
     <div class="ti-detail-body" id="tc-detail-body"></div>
     <div class="ti-detail-foot" id="tc-detail-foot"></div>
@@ -1737,7 +1734,7 @@
 </div>
 
 <!-- ══════ MODAL DETALLE LOCAL (Trámites Incompletos · Excel subido) ══════ -->
-<div id="ti-detail-overlay" onclick="if(event.target===this) tiDrop.closeDetail()">
+<div id="ti-detail-overlay" data-lh="81">
   <div class="ti-detail-box">
     <div class="ti-detail-head">
       <div class="ti-detail-bar" id="ti-detail-bar"></div>
@@ -1746,12 +1743,12 @@
         <div class="ti-detail-count" id="ti-detail-count"></div>
       </div>
       <div class="ti-detail-actions">
-        <button class="ti-btn" onclick="tiDrop.exportCurrent()">⬇ Exportar a Excel</button>
-        <button class="ti-btn ghost" onclick="tiDrop.closeDetail()">✕ Cerrar</button>
+        <button class="ti-btn" data-lh="82">⬇ Exportar a Excel</button>
+        <button class="ti-btn ghost" data-lh="83">✕ Cerrar</button>
       </div>
     </div>
     <div class="ti-detail-search">
-      <input type="text" id="ti-detail-search" placeholder="Buscar en el detalle…" oninput="tiDrop.filterDetail(this.value)">
+      <input type="text" id="ti-detail-search" placeholder="Buscar en el detalle…" data-lh="84">
     </div>
     <div class="ti-detail-body" id="ti-detail-body"></div>
     <div class="ti-detail-foot" id="ti-detail-foot"></div>
@@ -1759,7 +1756,7 @@
 </div>
 
 <!-- ══════ MODAL DETALLE LOCAL (Ausentes · Trámites Completos) ══════ -->
-<div id="au-detail-overlay" onclick="if(event.target===this) auDrop.closeDetail()">
+<div id="au-detail-overlay" data-lh="85">
   <div class="ti-detail-box">
     <div class="ti-detail-head">
       <div class="ti-detail-bar" id="au-detail-bar"></div>
@@ -1768,13 +1765,13 @@
         <div class="ti-detail-count" id="au-detail-count"></div>
       </div>
       <div class="ti-detail-actions">
-        <button class="ti-btn" id="au-detail-bot" style="display:none" onclick="auReparar()">🔧 Devolver con bot</button>
-        <button class="ti-btn" onclick="auDrop.exportCurrent()">⬇ Exportar a Excel</button>
-        <button class="ti-btn ghost" onclick="auDrop.closeDetail()">✕ Cerrar</button>
+        <button class="ti-btn" id="au-detail-bot" style="display:none" data-lh="86">🔧 Devolver con bot</button>
+        <button class="ti-btn" data-lh="87">⬇ Exportar a Excel</button>
+        <button class="ti-btn ghost" data-lh="88">✕ Cerrar</button>
       </div>
     </div>
     <div class="ti-detail-search">
-      <input type="text" id="au-detail-search" placeholder="Buscar en el detalle…" oninput="auDrop.filterDetail(this.value)">
+      <input type="text" id="au-detail-search" placeholder="Buscar en el detalle…" data-lh="89">
     </div>
     <div class="ti-detail-body" id="au-detail-body"></div>
     <div class="ti-detail-foot" id="au-detail-foot"></div>
@@ -1782,7 +1779,7 @@
 </div>
 
 <!-- ══════ MODAL DETALLE LOCAL (Ausentes · Todos los trámites) ══════ -->
-<div id="at-detail-overlay" onclick="if(event.target===this) atDrop.closeDetail()">
+<div id="at-detail-overlay" data-lh="90">
   <div class="ti-detail-box">
     <div class="ti-detail-head">
       <div class="ti-detail-bar" id="at-detail-bar"></div>
@@ -1791,12 +1788,12 @@
         <div class="ti-detail-count" id="at-detail-count"></div>
       </div>
       <div class="ti-detail-actions">
-        <button class="ti-btn" onclick="atDrop.exportCurrent()">⬇ Exportar a Excel</button>
-        <button class="ti-btn ghost" onclick="atDrop.closeDetail()">✕ Cerrar</button>
+        <button class="ti-btn" data-lh="91">⬇ Exportar a Excel</button>
+        <button class="ti-btn ghost" data-lh="92">✕ Cerrar</button>
       </div>
     </div>
     <div class="ti-detail-search">
-      <input type="text" id="at-detail-search" placeholder="Buscar en el detalle…" oninput="atDrop.filterDetail(this.value)">
+      <input type="text" id="at-detail-search" placeholder="Buscar en el detalle…" data-lh="93">
     </div>
     <div class="ti-detail-body" id="at-detail-body"></div>
     <div class="ti-detail-foot" id="at-detail-foot"></div>
@@ -1804,7 +1801,7 @@
 </div>
 
 <!-- ══════ MODAL DETALLE DEL HISTORIAL DE AUSENTES (clic en cada cuadro del ranking) ══════ -->
-<div id="au-hist-overlay" onclick="if(event.target===this) auHist.cerrarDetalle()">
+<div id="au-hist-overlay" data-lh="94">
   <div class="ti-detail-box" style="width:min(920px,96vw)">
     <div class="ti-detail-head">
       <div class="ti-detail-bar" id="au-hist-d-bar"></div>
@@ -1813,11 +1810,11 @@
         <div class="ti-detail-count" id="au-hist-d-count"></div>
       </div>
       <div class="ti-detail-actions">
-        <button class="ti-btn ghost" onclick="auHist.cerrarDetalle()">✕ Cerrar</button>
+        <button class="ti-btn ghost" data-lh="95">✕ Cerrar</button>
       </div>
     </div>
     <div class="ti-detail-search">
-      <input type="text" id="au-hist-d-search" placeholder="Buscar fecha, N° de turno, cuenta o prestación…" oninput="auHist.filtrarDetalle(this.value)">
+      <input type="text" id="au-hist-d-search" placeholder="Buscar fecha, N° de turno, cuenta o prestación…" data-lh="96">
     </div>
     <div class="ti-detail-body" id="au-hist-d-body"></div>
     <div class="ti-detail-foot" id="au-hist-d-foot"></div>
@@ -1825,7 +1822,7 @@
 </div>
 
 <!-- ══════ MODAL DRAWER ══════ -->
-<div class="modal-overlay" id="modal-overlay" onclick="handleOverlayClick(event)">
+<div class="modal-overlay" id="modal-overlay" data-lh="97">
   <div class="modal-drawer" id="modal-drawer">
     <div class="modal-head">
       <div class="modal-bar" id="modal-bar"></div>
@@ -1833,19 +1830,17 @@
         <div class="modal-head-title" id="modal-title">Detalle</div>
         <div class="modal-head-count" id="modal-count"></div>
       </div>
-      <button class="modal-close" onclick="closeModal()">✕</button>
+      <button class="modal-close" data-lh="98">✕</button>
     </div>
     <div class="modal-toolbar">
       <input class="modal-search" id="modal-search" type="text"
-             placeholder="🔍  Buscar por paciente, DNI, derivante…"
-             oninput="filterModal(this.value)"/>
+             placeholder="🔍  Buscar por paciente, DNI, derivante…" data-lh="99"/>
       <div class="export-group">
-        <button class="btn-csv" onclick="exportExcel()">⬇ Exportar Excel</button>
-        <button class="btn-csv-arrow" onclick="toggleExportMenu(event)">▾</button>
+        <button class="btn-csv" data-lh="100">⬇ Exportar Excel</button>
+        <button class="btn-csv-arrow" data-lh="101">▾</button>
         <div class="export-menu" id="export-menu"></div>
       </div>
-      <button id="btn-reparar-instderiv" class="btn-reparar" style="display:none"
-              onclick="repararConBot()" title="Genera el Excel y lanza el bot FUESMEN">🔧 Reparar automáticamente</button>
+      <button id="btn-reparar-instderiv" class="btn-reparar" style="display:none" title="Genera el Excel y lanza el bot FUESMEN" data-lh="102">🔧 Reparar automáticamente</button>
     </div>
     <div class="modal-body">
       <table class="modal-table">
@@ -1893,18 +1888,18 @@
     <div class="bp-head">
       <span class="bp-title" id="bp-title">🤖 Sin Derivantes · bot automático</span>
       <span class="bp-pill" id="bp-pill">—</span>
-      <button class="bp-x" onclick="bpCerrar()" title="Cerrar (el bot sigue trabajando)">✕</button>
+      <button class="bp-x" title="Cerrar (el bot sigue trabajando)" data-lh="103">✕</button>
     </div>
     <div class="bp-body"><div id="bp-login"></div><div id="bp-main"><div class="bp-msg">Esperando al bot…</div></div></div>
   </div>
 </div>
 
 <!-- ══════ OVERLAY: INSTRUCCIONES BOT REPARAR (Institución Derivante) ══════ -->
-<div class="reparar-overlay" id="reparar-overlay" onclick="if(event.target===this)cerrarReparar()">
+<div class="reparar-overlay" id="reparar-overlay" data-lh="104">
   <div class="reparar-box">
     <div class="reparar-box-head">
       <span class="rb-title" id="reparar-title">🔧 Reparar</span>
-      <button class="rb-close" onclick="cerrarReparar()">✕</button>
+      <button class="rb-close" data-lh="105">✕</button>
     </div>
     <div class="reparar-box-body">
       <div class="reparar-step">
@@ -1926,7 +1921,7 @@
           <code style="color:var(--cyan)">lumenbot_install.reg</code> (doble clic → "Sí"). Después, este botón abre PowerShell solo.
           <div style="margin-top:8px">O corré el comando a mano:</div>
           <div class="reparar-cmd" id="reparar-cmd">cd "C:\Users\pitre\Repos\Automatización tareas adm\fuesmen_bot"; .\.venv\Scripts\Activate.ps1; python lumen-fix-instderivante.py</div>
-          <button class="reparar-copy" onclick="copiarComandoReparar()">📋 Copiar comando</button>
+          <button class="reparar-copy" data-lh="106">📋 Copiar comando</button>
           <div style="margin-top:10px;color:var(--cyan)">Para <b>“Arreglar TODO”</b>: hacé doble clic en <code>ARREGLAR_TODO.bat</code> (carpeta del bot). Abre un solo navegador, te logueás <b>una vez</b> y corre los 6 en orden.</div>
         </div>
       </details>
@@ -1935,6 +1930,7 @@
   </div>
 </div>
 
+<script src="lumen-h-admin.js?v=f7829824"></script>
 <script src="vendor/xlsx.full.min.js?v=cc015130" integrity="sha384-EnyY0/GSHQGSxSgMwaIPzSESbqoOLSexfnSMN2AP+39Ckmn92stwABZynq1JyzdT" crossorigin="anonymous"></script>
 <script src="vendor/exceljs.min.js?v=7e49da68" integrity="sha384-Pqp51FUN2/qzfxZxBCtF0stpc9ONI6MYZpVqmo8m20SoaQCzf+arZvACkLkirlPz" crossorigin="anonymous"></script>
 <script src="vendor/chart.umd.min.js?v=e9b0f875" integrity="sha384-DhxhYObIMeMNGyAG7iK11OHzBIKyEIeRL0ad1iFPAOwZB8iirUlTT0O/WJJUk8+o" crossorigin="anonymous"></script>
@@ -3041,8 +3037,8 @@ atDrop.renderMeses = function(){
   const lbl=k=>{ const p=k.split('-'); return MES[(+p[1])-1] + (multi?" '"+p[0].slice(2):''); };
   cont.innerHTML='<div class="ti-meses-title">'+this.MESTXT+' · '+tiEsc(this.colFecha)+' · clic para filtrar</div>'+
     '<div class="ti-meses-grid">'+
-    keys.map(k=>'<div class="ti-mes-chip'+(this.mes===k?' sel':'')+'" title="'+(this.mes===k?'Quitar el filtro':'Ver solo '+this.mesLabel(k))+'" onclick="event.stopPropagation(); atMes(\''+k+'\')"><span class="m">'+lbl(k)+'</span><span class="n">'+tiNum(cnt[k])+'</span></div>').join('')+
-    (this.mes?'<div class="ti-mes-chip todos" title="Volver a todos los meses" onclick="event.stopPropagation(); atMes(null)"><span class="m">✕ Todos</span></div>':'')+
+    keys.map(k=>'<div class="ti-mes-chip'+(this.mes===k?' sel':'')+'" title="'+(this.mes===k?'Quitar el filtro':'Ver solo '+this.mesLabel(k))+'" data-act="atmes" data-stop="1" data-k="'+tiEsc(k)+'"><span class="m">'+lbl(k)+'</span><span class="n">'+tiNum(cnt[k])+'</span></div>').join('')+
+    (this.mes?'<div class="ti-mes-chip todos" title="Volver a todos los meses" data-act="atmes" data-stop="1"><span class="m">✕ Todos</span></div>':'')+
     '</div>'+
     (sinFecha ? '<div class="ti-meses-note">'+tiNum(sinFecha)+' sin fecha válida</div>' : '');
 };
@@ -3612,7 +3608,7 @@ function calcTcHero(data) {
   _tcCur = set[hk] ? hk : (_tcMeses.length ? _tcMeses[_tcMeses.length - 1] : '');
   const box = document.getElementById('tc-meses');
   const prev = _tcMeses.filter(k => k !== _tcCur).sort().reverse();
-  if (box) box.innerHTML = prev.map(k => '<span class="tc-mes" onclick="event.stopPropagation();tcOpen(\'' + k + '\')" title="Ver el detalle de ' + _tcMesTxt(k) + '"><b>' + _tcMesTxt(k) + '</b><span>' + (cnt[k] || 0).toLocaleString() + '</span></span>').join('');
+  if (box) box.innerHTML = prev.map(k => '<span class="tc-mes" data-act="tcopen" data-stop="1" data-k="' + _aEsc(k) + '" title="Ver el detalle de ' + _tcMesTxt(k) + '"><b>' + _tcMesTxt(k) + '</b><span>' + (cnt[k] || 0).toLocaleString() + '</span></span>').join('');
   const pv = document.getElementById('tc-prev'); if (pv) pv.style.display = prev.length ? '' : 'none';
   const num = document.getElementById('tc-hero-num'), sub = document.getElementById('tc-hero-sub'), mes = document.getElementById('tc-hero-mes');
   if (!num) return;
@@ -3636,8 +3632,8 @@ function tcFilter(q) {
   _tcView = !q ? base : base.filter(x => (_tcFecha(x.ds) + ' ' + x.turno + ' ' + x.prest).toUpperCase().includes(q));
   const cnt = {}; _tcRows.forEach(x => { const k = x.ds.slice(0, 7); cnt[k] = (cnt[k] || 0) + 1; });
   const mb = document.getElementById('tc-detail-meses');
-  if (mb) mb.innerHTML = '<span class="tc-mes' + (_tcMes ? '' : ' on') + '" onclick="_tcMes=\'\';tcFilter(document.getElementById(\'tc-detail-search\').value)"><b>Todos</b><span>' + _tcRows.length.toLocaleString() + '</span></span>' +
-    _tcMeses.map(k => '<span class="tc-mes' + (_tcMes === k ? ' on' : '') + '" onclick="_tcMes=\'' + k + '\';tcFilter(document.getElementById(\'tc-detail-search\').value)"><b>' + _tcMesTxt(k) + '</b><span>' + (cnt[k] || 0).toLocaleString() + '</span></span>').join('');
+  if (mb) mb.innerHTML = '<span class="tc-mes' + (_tcMes ? '' : ' on') + '" data-act="tcmes" data-k=""><b>Todos</b><span>' + _tcRows.length.toLocaleString() + '</span></span>' +
+    _tcMeses.map(k => '<span class="tc-mes' + (_tcMes === k ? ' on' : '') + '" data-act="tcmes" data-k="' + _aEsc(k) + '"><b>' + _tcMesTxt(k) + '</b><span>' + (cnt[k] || 0).toLocaleString() + '</span></span>').join('');
   const porTurno = {};
   _tcRows.forEach(x => { porTurno[x.turno] = (porTurno[x.turno] || 0) + 1; });
   const body = document.getElementById('tc-detail-body');
@@ -4557,7 +4553,7 @@ function renderComparativoMensual() {
         const bg = isSel ? `linear-gradient(135deg, ${CMP_OP_COLORS[op]}25, rgba(10,15,20,.8))` : 'rgba(10,15,20,.5)';
         const border = isSel ? `2px solid ${CMP_OP_COLORS[op]}` : '1px solid rgba(30,58,138,.3)';
         const shadow = isSel ? `0 0 0 1px ${CMP_OP_COLORS[op]}55, 0 4px 20px ${CMP_OP_COLORS[op]}30` : 'none';
-        return `<div class="cmp-kpi-card" data-op="${op}" onclick="toggleOperadorSeleccionado('${op}')" style="cursor:pointer; background:${bg}; border:${border}; border-radius:8px; padding:10px 12px; box-shadow:${shadow}; transition:all .2s; position:relative;">
+        return `<div class="cmp-kpi-card" data-op="${op}" data-act="togop" data-o="${_aEsc(op)}" style="cursor:pointer; background:${bg}; border:${border}; border-radius:8px; padding:10px 12px; box-shadow:${shadow}; transition:all .2s; position:relative;">
           ${isSel ? `<div style="position:absolute; top:6px; right:8px; font-size:10px; color:${CMP_OP_COLORS[op]};">●</div>` : ''}
           <div style="font-size:10px; letter-spacing:1.5px; color:${CMP_OP_COLORS[op]}; font-weight:600;">${op}</div>
           <div style="font-size:20px; font-weight:700; color:#e2e8f0; margin:2px 0;">${v2.toLocaleString('es-AR')}</div>
@@ -4812,7 +4808,7 @@ function renderInformeRendimiento(months, byMonthOp) {
 
   const titulo     = isGeneral ? 'Informe General de Rendimiento' : 'Informe de Rendimiento';
   const subtitulo  = isGeneral ? 'TODOS LOS OPERADORES' : op;
-  const closeBtn   = isGeneral ? '' : `<button class="btn-reset" onclick="toggleOperadorSeleccionado('${op}')">← Ver general</button>`;
+  const closeBtn   = isGeneral ? '' : `<button class="btn-reset" data-act="togop" data-o="${_aEsc(op)}">← Ver general</button>`;
 
   body.innerHTML = `
     <div style="display:flex; flex-wrap:wrap; gap:12px; align-items:center; justify-content:space-between; margin-bottom:20px; padding-bottom:16px; border-bottom:1px solid rgba(30,58,138,.3);">
@@ -4822,8 +4818,8 @@ function renderInformeRendimiento(months, byMonthOp) {
         <div style="font-size:12px; color:#94A3B8; margin-top:2px;">${monthLabel(months[0])} — ${monthLabel(months[months.length-1])} · ${months.length} mes${months.length!==1?'es':''}${isOtros && otrosDetalle ? ' · ' + otrosDetalle.length + ' operadores externos' : ''}</div>
       </div>
       <div style="display:flex; gap:8px;">
-        <button class="btn-csv" onclick="exportarInformeOperador(false)">⬇ Exportar Excel</button>
-        <button class="btn-csv" onclick="exportarInformeOperador(true)" title="Descargar y compartir por email/WhatsApp">📤 Compartir</button>
+        <button class="btn-csv" data-act="expinf" data-sh="0">⬇ Exportar Excel</button>
+        <button class="btn-csv" data-act="expinf" data-sh="1" title="Descargar y compartir por email/WhatsApp">📤 Compartir</button>
         ${closeBtn}
       </div>
     </div>
@@ -5588,24 +5584,24 @@ function populateExportMenu() {
   });
 
   // Helper: construye una fila con 2 botones (Descargar / Compartir)
-  const rowHtml = (label, count, onClickDl, onClickSh, extraClass = '') => `
+  const rowHtml = (label, count, attrDl, attrSh, extraClass = '') => `
     <div class="export-menu-row ${extraClass}">
-      <button class="em-part em-dl" onclick="${onClickDl}; document.getElementById('export-menu').classList.remove('open');">
+      <button class="em-part em-dl" data-act="expx" ${attrDl}>
         <span class="em-label">${label}</span>${count !== null ? `<span class="em-count">${count}</span>` : ''}
       </button>
-      <button class="em-part em-sh" title="Descargar y compartir por email/WhatsApp" onclick="${onClickSh}; document.getElementById('export-menu').classList.remove('open');">📤</button>
+      <button class="em-part em-sh" title="Descargar y compartir por email/WhatsApp" data-act="expx" ${attrSh}>📤</button>
     </div>`;
 
   let html = '';
-  html += rowHtml('⬇ Exportar TODO', modalRows.length, 'exportExcel(undefined, false)', 'exportExcel(undefined, true)', 'em-all');
+  html += rowHtml('⬇ Exportar TODO', modalRows.length, 'data-f="all" data-sh="0"', 'data-f="all" data-sh="1"', 'em-all');
 
   // Por operador
   html += `<div class="export-menu-sep">Por operador</div>`;
   OPERADORES_EXPORT.forEach(op => {
     const count = opMap[op] || 0;
-    if (count > 0) html += rowHtml(op, count, `exportExcelByOperador('${op}', false)`, `exportExcelByOperador('${op}', true)`);
+    if (count > 0) html += rowHtml(op, count, `data-f="op" data-o="${_aEsc(op)}" data-sh="0"`, `data-f="op" data-o="${_aEsc(op)}" data-sh="1"`);
   });
-  if (otrosCount > 0) html += rowHtml('OTROS', otrosCount, `exportExcelByOperador('OTROS', false)`, `exportExcelByOperador('OTROS', true)`);
+  if (otrosCount > 0) html += rowHtml('OTROS', otrosCount, `data-f="op" data-o="OTROS" data-sh="0"`, `data-f="op" data-o="OTROS" data-sh="1"`);
 
   menu.innerHTML = html;
 }
@@ -6088,7 +6084,6 @@ async function repararTodo() {
    esta pantalla consulta cada 2 s y manda órdenes por bot_comandos.
 ══════════════════════════════════ */
 const BP = { bot:'derivante', id:null, prevId:null, timer:null, filtro:'todos', corrida:null, turnos:[], incluirOjo:false, esperaDesde:0, confirmando:false, aviso:'', loginEnviado:null, dec:{}, corr:{}, decBusy:0, detalle:null };
-const bpJs = s => bpEsc(String(s == null ? '' : s).replace(/\\/g, '\\\\').replace(/'/g, "\\'"));  // para usar dentro de onclick="fn('...')"
 const bpEsc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const BP_FIN = ['terminada','error','cancelada'];
 /* Un solo cálculo del porcentaje para el tablero y la tarjeta: el que manda el bot y, si es un bot viejo
@@ -6300,20 +6295,20 @@ function bpDetRender() {
     ov.dataset.k = k;
     const lbl = e === 'ERR_MAN' ? 'ERROR ✗' : (d === 'ok' && e === 'LISTO' ? 'LISTO ✓' : (e === 'BROWSER_CERRADO' ? 'ERROR' : e));
     const f = (t, v) => v ? `<dt>${t}</dt><dd>${bpEsc(v)}</dd>` : '';
-    ov.innerHTML = `<div class="bp-det" onclick="event.stopPropagation()">
+    ov.innerHTML = `<div class="bp-det" data-act="nop" data-stop="1">
       <div class="bp-det-h"><b>Turno ${bpEsc(x.turno_n)}</b><span class="bp-st ${e === 'ERR_MAN' ? 'ERROR' : bpEsc(e)}">${bpEsc(lbl)}</span></div>
       <dl>${f('Matrícula(s) leída(s)', x.matricula) || '<dt>Matrícula(s)</dt><dd class="bp-dim">no se leyó ninguna</dd>'}
         ${f('Nombre leído del sello', x.nombre_leido)}${f('Confianza de la lectura', x.confianza)}
         ${f('Derivante en el HIS', x.derivante_his)}${f('Detalle', x.detalle)}${f('⚠ OJO', x.ojo)}${f('Notas de la IA sobre el sello', x.notas)}</dl>
       ${bloq ? '' : `<div class="bp-det-in"><label for="bp-corr-in">¿La matrícula está mal leída? Escribí la correcta:</label>
-        <input id="bp-corr-in" inputmode="numeric" maxlength="8" placeholder="ej. 10218" value="${bpEsc(BP.corr[String(x.turno_n)] || '')}" onkeydown="if(event.key==='Enter')bpCorregir('${bpJs(x.turno_n)}')">
-        <button class="bp-btn go" onclick="bpCorregir('${bpJs(x.turno_n)}')">💾 Guardar y aprobar</button>
-        ${BP.corr[String(x.turno_n)] ? `<button class="bp-btn" onclick="bpQuitarCorreccion('${bpJs(x.turno_n)}')">Quitar corrección</button>` : ''}
+        <input id="bp-corr-in" inputmode="numeric" maxlength="8" placeholder="ej. 10218" value="${bpEsc(BP.corr[String(x.turno_n)] || '')}" data-kd="bpcorr" data-t="${bpEsc(x.turno_n)}">
+        <button class="bp-btn go" data-act="bpcorr" data-stop="1" data-t="${bpEsc(x.turno_n)}">💾 Guardar y aprobar</button>
+        ${BP.corr[String(x.turno_n)] ? `<button class="bp-btn" data-act="bpquitar" data-stop="1" data-t="${bpEsc(x.turno_n)}">Quitar corrección</button>` : ''}
         <div class="bp-dim" style="flex-basis:100%;font-size:11.5px">El bot busca esa matrícula en el HIS (no crea derivantes) y la recuerda: si vuelve a ver esa misma matrícula mal leída o ese mismo médico, la corrige solo y la deja en OJO. Se aplica en «Aplicar» (o en la próxima corrida). Correcciones guardadas: ${Object.keys(BP.corr).length}.</div></div>`}
       <div class="bp-det-b">
-        ${bloq ? '' : `<button class="bp-btn go" ${bpPuedeOk(x) || d === 'ok' ? '' : 'disabled'} onclick="bpDecidir('${bpJs(x.turno_n)}','ok')">${d === 'ok' ? '✓ Aprobado (quitar)' : '✓ Aprobar: listo para aplicar'}</button>
-        <button class="bp-btn stop" onclick="bpDecidir('${bpJs(x.turno_n)}','error')">${d === 'error' ? '✗ En errores (quitar)' : '✗ Mandar a errores'}</button>`}
-        <button class="bp-btn" onclick="bpDetCerrar()">Cerrar</button></div></div>`;
+        ${bloq ? '' : `<button class="bp-btn go" ${bpPuedeOk(x) || d === 'ok' ? '' : 'disabled'} data-act="bpdecm" data-stop="1" data-d="ok" data-t="${bpEsc(x.turno_n)}">${d === 'ok' ? '✓ Aprobado (quitar)' : '✓ Aprobar: listo para aplicar'}</button>
+        <button class="bp-btn stop" data-act="bpdecm" data-stop="1" data-d="error" data-t="${bpEsc(x.turno_n)}">${d === 'error' ? '✗ En errores (quitar)' : '✗ Mandar a errores'}</button>`}
+        <button class="bp-btn" data-act="bpdetcerrar" data-stop="1">Cerrar</button></div></div>`;
   }
   ov.classList.add('open');
 }
@@ -6338,7 +6333,7 @@ function bpLoginRender(c) {
   if (box.dataset.k !== k) {
     box.dataset.k = k;
     let u = ''; try { u = localStorage.getItem('bp_usuario_his') || ''; } catch (e) {}
-    box.innerHTML = `<form class="bp-login" onsubmit="bpLogin(event)">
+    box.innerHTML = `<form class="bp-login" data-sub="bplogin">
       <div class="bp-login-t">🔐 Ingresá al HIS</div>
       <div class="bp-login-s">Usuario y contraseña del HIS de FUESMEN. Viajan cifrados al bot de esta PC y no se guardan.</div>
       ${bloq ? '' : `<div class="bp-login-row">
@@ -6346,7 +6341,7 @@ function bpLoginRender(c) {
         <input id="bp-p" type="password" placeholder="Contraseña" autocomplete="current-password" maxlength="20">
         <button class="bp-btn go" id="bp-entrar" type="submit">Ingresar</button></div>`}
       <div class="bp-login-m" id="bp-login-m"></div>
-      <div class="bp-login-alt"><button type="button" class="bp-chip" onclick="bpComando('abrir_ventana')">Abrir ventana del HIS</button><button type="button" class="bp-chip" onclick="bpCancelar()">Cancelar</button></div>
+      <div class="bp-login-alt"><button type="button" class="bp-chip" data-act="bpcmd" data-c="abrir_ventana">Abrir ventana del HIS</button><button type="button" class="bp-chip" data-act="bpcancel">Cancelar</button></div>
     </form>`;
     const f = document.getElementById(u ? 'bp-p' : 'bp-u'); if (f) setTimeout(() => f.focus(), 60);
   }
@@ -6423,30 +6418,30 @@ function bpRender() {
   const etapaTxt = c.etapa || ({ iniciando:'Iniciando', esperando_login:'Esperando tu login', leyendo:'Leyendo', listo_para_aplicar:'Lectura terminada', aplicando:'Aplicando en el HIS', terminada:'Terminado', error:'Error', cancelada:'Cancelada' })[c.estado] || c.estado;
   const muerto = !BP_FIN.includes(c.estado) && !['esperando_login','listo_para_aplicar'].includes(c.estado) && c.actualizada && (Date.now() - new Date(c.actualizada).getTime() > 120000);
   let banner = '';
-  if (c.estado === 'esperando_login' && !c.clave_publica) banner = `<div class="bp-banner"><div class="grow"><b>Falta tu login.</b> Se abrió la ventana del HIS: ingresá usuario y contraseña ahí. Cuando entres, el tablero sigue solo (o apretá el botón).</div><button class="bp-btn go" onclick="bpComando('login_ok')">Ya me logueé</button><button class="bp-btn stop" onclick="bpCancelar()">Cancelar</button></div>`;
-  else if (c.estado === 'listo_para_aplicar' && BP.confirmando) banner = `<div class="bp-banner"><div class="grow"><b>¿Confirmás?</b> Se van a cargar <b>${listosAp}</b> derivantes en el HIS. Esto sí modifica las órdenes.</div><button class="bp-btn go" onclick="bpConfirmarAplicar()">Sí, cargar ${listosAp}</button><button class="bp-btn" onclick="bpVolver()">Volver</button></div>`;
+  if (c.estado === 'esperando_login' && !c.clave_publica) banner = `<div class="bp-banner"><div class="grow"><b>Falta tu login.</b> Se abrió la ventana del HIS: ingresá usuario y contraseña ahí. Cuando entres, el tablero sigue solo (o apretá el botón).</div><button class="bp-btn go" data-act="bpcmd" data-c="login_ok">Ya me logueé</button><button class="bp-btn stop" data-act="bpcancel">Cancelar</button></div>`;
+  else if (c.estado === 'listo_para_aplicar' && BP.confirmando) banner = `<div class="bp-banner"><div class="grow"><b>¿Confirmás?</b> Se van a cargar <b>${listosAp}</b> derivantes en el HIS. Esto sí modifica las órdenes.</div><button class="bp-btn go" data-act="bpconf">Sí, cargar ${listosAp}</button><button class="bp-btn" data-act="bpvolver">Volver</button></div>`;
   else if (c.estado === 'listo_para_aplicar') banner = `<div class="bp-banner ok"><div class="grow"><b>Lectura terminada: no se modificó nada en el HIS.</b> Revisá la tabla: con ✓ aprobás una fila (se carga al aplicar) y con ✗ la mandás a errores. ${listosAp} derivantes están listos para cargar${nOjo ? `. Hay ${nOjo} marcados con <b>OJO</b> (identificados por nombre o con matrícula corregida): quedan afuera salvo que los incluyas.` : '.'}
-    ${nOjo ? `<label class="bp-opt" style="margin-top:8px"><input type="checkbox" ${BP.incluirOjo ? 'checked' : ''} onchange="bpOjo(this.checked)"> Incluir los ${nOjo} marcados OJO (los verifiqué a mano)</label>` : ''}</div>
-    <button class="bp-btn go" ${listosAp ? '' : 'disabled'} onclick="bpAplicar()">Aplicar ${listosAp}</button><button class="bp-btn stop" onclick="bpCancelar()">Descartar</button></div>`;
+    ${nOjo ? `<label class="bp-opt" style="margin-top:8px"><input type="checkbox" ${BP.incluirOjo ? 'checked' : ''} data-chg="bpojo"> Incluir los ${nOjo} marcados OJO (los verifiqué a mano)</label>` : ''}</div>
+    <button class="bp-btn go" ${listosAp ? '' : 'disabled'} data-act="bpaplicar">Aplicar ${listosAp}</button><button class="bp-btn stop" data-act="bpcancel">Descartar</button></div>`;
   else if (c.estado === 'error') banner = `<div class="bp-banner bad"><div class="grow"><b>El bot se detuvo con un error.</b> ${bpEsc(c.mensaje)}</div></div>`;
   else if (c.estado === 'cancelada') banner = `<div class="bp-banner bad"><div class="grow"><b>Corrida cancelada.</b> ${bpEsc(c.mensaje)}</div></div>`;
   else if (c.estado === 'terminada') banner = `<div class="bp-banner ok"><div class="grow"><b>Corrida terminada.</b> ${ok} turnos con derivante cargado · ${rev} a revisar a mano.${pendOk ? ` Tenés <b>${pendOk}</b> aprobados con ✓ que todavía no se cargaron: apretá <b>Reparar con el bot</b> y se aplican en esa corrida (solo lee lo que ya está leído, tarda poco).` : ''}</div></div>`;
   else if (muerto) banner = `<div class="bp-banner bad"><div class="grow"><b>El bot no da señales hace más de 2 minutos.</b> Puede haberse cerrado la ventana del HIS o la PC se durmió.</div></div>`;
-  else if (['leyendo','aplicando','iniciando'].includes(c.estado)) banner = `<div class="bp-banner"><div class="grow"><b>Trabajando…</b> podés cerrar este panel: el bot sigue y lo reabrís desde la tarjeta.${c.estado === 'leyendo' ? ' Si no querés esperar, <b>Procesar lo leído</b> corta la lectura y sigue con lo que ya está listo (lo demás queda para la próxima corrida; después igual confirmás antes de aplicar).' : ''}</div>${c.estado === 'leyendo' ? `<button class="bp-btn go" onclick="bpAdelantar()">Procesar lo leído</button>` : ''}<button class="bp-btn stop" onclick="bpCancelar()">Detener</button></div>`;
-  const chip = (k, l) => `<button class="bp-chip ${BP.filtro === k ? 'on' : ''}" onclick="bpFiltro('${k}')">${l}</button>`;
+  else if (['leyendo','aplicando','iniciando'].includes(c.estado)) banner = `<div class="bp-banner"><div class="grow"><b>Trabajando…</b> podés cerrar este panel: el bot sigue y lo reabrís desde la tarjeta.${c.estado === 'leyendo' ? ' Si no querés esperar, <b>Procesar lo leído</b> corta la lectura y sigue con lo que ya está listo (lo demás queda para la próxima corrida; después igual confirmás antes de aplicar).' : ''}</div>${c.estado === 'leyendo' ? `<button class="bp-btn go" data-act="bpadel">Procesar lo leído</button>` : ''}<button class="bp-btn stop" data-act="bpcancel">Detener</button></div>`;
+  const chip = (k, l) => `<button class="bp-chip ${BP.filtro === k ? 'on' : ''}" data-act="bpfil" data-k="${bpEsc(k)}">${l}</button>`;
   const f = BP.filtro;
   const sello = x => (x.matricula ? 2 : 0) + (x.nombre_leido ? 1 : 0);   // los que tienen el sello leído, arriba
   const vis = T.filter(x => { const e = bpEf(x); return f === 'todos' || (f === 'ok' && (e === 'OK' || e === 'YA_OK')) || (f === 'listo' && e === 'LISTO')
     || (f === 'rev' && e === 'REVISION') || (f === 'ojo' && x.ojo) || (f === 'err' && (e === 'ERROR' || e === 'BROWSER_CERRADO' || e === 'ERR_MAN')); });
   if (f === 'rev') vis.sort((a, b) => sello(b) - sello(a) || (a.orden || 0) - (b.orden || 0));
   const filas = vis.map(x => {
-    const e = bpEf(x), d = BP.dec[String(x.turno_n)] || '', bloq = x.estado === 'OK' || x.estado === 'YA_OK', tn = bpEsc(x.turno_n), tnj = bpJs(x.turno_n);
+    const e = bpEf(x), d = BP.dec[String(x.turno_n)] || '', bloq = x.estado === 'OK' || x.estado === 'YA_OK', tn = bpEsc(x.turno_n);
     const lbl = e === 'ERR_MAN' ? 'ERROR ✗' : (d === 'ok' && e === 'LISTO' ? 'LISTO ✓' : (e === 'BROWSER_CERRADO' ? 'ERROR' : e));
-    const acc = bloq ? '' : `<button class="bp-dec ok ${d === 'ok' ? 'on' : ''}" title="Está bien: pasar a listos para aplicar" ${bpPuedeOk(x) || d === 'ok' ? '' : 'disabled'} onclick="bpDecidir('${tnj}','ok',event)">✓</button><button class="bp-dec no ${d === 'error' ? 'on' : ''}" title="No está bien: mandar a errores" onclick="bpDecidir('${tnj}','error',event)">✗</button>`;
+    const acc = bloq ? '' : `<button class="bp-dec ok ${d === 'ok' ? 'on' : ''}" title="Está bien: pasar a listos para aplicar" ${bpPuedeOk(x) || d === 'ok' ? '' : 'disabled'} data-act="bpdec" data-stop="1" data-d="ok" data-t="${tn}">✓</button><button class="bp-dec no ${d === 'error' ? 'on' : ''}" title="No está bien: mandar a errores" data-act="bpdec" data-stop="1" data-d="error" data-t="${tn}">✗</button>`;
     return `<tr><td class="bp-tn" title="Clic: copia el N° de turno y lo busca en el HIS"><b>${tn}</b></td><td><span class="bp-st ${e === 'ERR_MAN' ? 'ERROR' : bpEsc(e)}">${bpEsc(lbl)}</span></td>
     <td>${bpEsc(x.matricula) || '<span class="bp-dim">—</span>'}${BP.corr[String(x.turno_n)] ? `<div class="bp-ojo" style="color:var(--cyan)">✎ ${bpEsc(BP.corr[String(x.turno_n)])}</div>` : ''}</td><td>${bpEsc(x.nombre_leido) || '<span class="bp-dim">—</span>'}${x.confianza ? ` <span class="bp-dim">(${bpEsc(x.confianza)})</span>` : ''}</td>
     <td>${bpEsc(x.derivante_his) || '<span class="bp-dim">—</span>'}</td>
-    <td class="bp-det-c" onclick="bpDetalle('${tnj}')" title="Clic para ver la descripción completa"><div class="bp-clamp">${bpEsc(x.detalle)}</div>${x.ojo ? `<span class="bp-ojo">⚠ OJO: ${bpEsc(x.ojo)}</span>` : ''}</td><td class="bp-acc">${acc}</td></tr>`;
+    <td class="bp-det-c" data-act="bpdet" data-t="${tn}" title="Clic para ver la descripción completa"><div class="bp-clamp">${bpEsc(x.detalle)}</div>${x.ojo ? `<span class="bp-ojo">⚠ OJO: ${bpEsc(x.ojo)}</span>` : ''}</td><td class="bp-acc">${acc}</td></tr>`;
   }).join('');
   const msgTop = (c.estado === 'esperando_login' && c.clave_publica) ? '' : bpEsc(c.mensaje || '');
   const html = `${aviso}
@@ -6500,14 +6495,14 @@ function btRender(c, aviso) {
   const etapaTxt = c.etapa || ({ iniciando:'Iniciando', esperando_login:'Esperando tu login', aplicando:'Arreglando', terminada:'Terminado', error:'Error', cancelada:'Cancelada' })[c.estado] || c.estado;
   const muerto = !BP_FIN.includes(c.estado) && c.estado !== 'esperando_login' && c.actualizada && (Date.now() - new Date(c.actualizada).getTime() > 120000);
   let banner = '';
-  if (c.estado === 'esperando_login' && !c.clave_publica) banner = `<div class="bp-banner"><div class="grow"><b>Falta tu login.</b> Se abrió la ventana del HIS: ingresá usuario y contraseña ahí. Cuando entres, el tablero sigue solo (o apretá el botón).</div><button class="bp-btn go" onclick="bpComando('login_ok')">Ya me logueé</button><button class="bp-btn stop" onclick="bpCancelar()">Cancelar</button></div>`;
+  if (c.estado === 'esperando_login' && !c.clave_publica) banner = `<div class="bp-banner"><div class="grow"><b>Falta tu login.</b> Se abrió la ventana del HIS: ingresá usuario y contraseña ahí. Cuando entres, el tablero sigue solo (o apretá el botón).</div><button class="bp-btn go" data-act="bpcmd" data-c="login_ok">Ya me logueé</button><button class="bp-btn stop" data-act="bpcancel">Cancelar</button></div>`;
   else if (c.estado === 'error') banner = `<div class="bp-banner bad"><div class="grow"><b>El bot se detuvo con un error.</b> ${bpEsc(c.mensaje)}</div></div>`;
   else if (c.estado === 'cancelada') banner = `<div class="bp-banner bad"><div class="grow"><b>Corrida cancelada.</b> ${bpEsc(c.mensaje)}</div></div>`;
   else if (c.estado === 'terminada') banner = `<div class="bp-banner ok"><div class="grow"><b>Terminado.</b> ${ok} turnos arreglados · ${err} con error${otros ? ` · ${otros} sin cambios (ya estaban bien u omitidos)` : ''}. Los errores quedan en el historial de cada bot y se reintentan en la próxima corrida.</div></div>`;
-  else if (muerto) banner = `<div class="bp-banner bad"><div class="grow"><b>El bot no da señales hace más de 2 minutos.</b> Puede haberse cerrado la ventana del HIS o la PC se durmió.</div><button class="bp-btn stop" onclick="bpCancelar()">Detener</button></div>`;
-  else if (['aplicando', 'iniciando'].includes(c.estado)) banner = `<div class="bp-banner"><div class="grow"><b>Trabajando en segundo plano…</b> podés cerrar este panel: el bot sigue y lo reabrís desde el botón de arriba. Cada turno se guarda apenas se arregla; si lo detenés, lo hecho queda.</div><button class="bp-btn stop" onclick="bpCancelar()">Detener</button></div>`;
+  else if (muerto) banner = `<div class="bp-banner bad"><div class="grow"><b>El bot no da señales hace más de 2 minutos.</b> Puede haberse cerrado la ventana del HIS o la PC se durmió.</div><button class="bp-btn stop" data-act="bpcancel">Detener</button></div>`;
+  else if (['aplicando', 'iniciando'].includes(c.estado)) banner = `<div class="bp-banner"><div class="grow"><b>Trabajando en segundo plano…</b> podés cerrar este panel: el bot sigue y lo reabrís desde el botón de arriba. Cada turno se guarda apenas se arregla; si lo detenés, lo hecho queda.</div><button class="bp-btn stop" data-act="bpcancel">Detener</button></div>`;
   const f = BP.filtro;
-  const chip = (k, l) => `<button class="bp-chip ${f === k ? 'on' : ''}" onclick="bpFiltro('${k}')">${l}</button>`;
+  const chip = (k, l) => `<button class="bp-chip ${f === k ? 'on' : ''}" data-act="bpfil" data-k="${bpEsc(k)}">${l}</button>`;
   const lab = {}; bots.forEach(b => { lab[b.tag] = b.label; });
   const parte = x => { const i = String(x.turno_n).indexOf(':'); return i < 0 ? ['', String(x.turno_n)] : [String(x.turno_n).slice(0, i), String(x.turno_n).slice(i + 1)]; };
   const esErr = x => ['ERROR', 'NO_ENCONTRADO', 'BROWSER_CERRADO'].includes(x.estado);
@@ -6516,7 +6511,7 @@ function btRender(c, aviso) {
   const tarjetas = bots.map(b => {
     const pb = b.pend ? Math.round(100 * (b.hechos || 0) / b.pend) : (b.estado === 'sin_pendientes' || b.estado === 'listo' ? 100 : 0);
     const det = b.pend ? `${b.hechos || 0} de ${b.pend} · ${b.ok || 0} arreglados · ${b.err || 0} ${(b.err || 0) === 1 ? 'error' : 'errores'}` : (b.msg || '');
-    return `<div class="bt-bot ${bpEsc(b.estado)} ${f === b.tag ? 'on' : ''}" onclick="bpFiltro(BP.filtro==='${bpJs(b.tag)}'?'todos':'${bpJs(b.tag)}')" title="Clic: ver solo los turnos de este bot">
+    return `<div class="bt-bot ${bpEsc(b.estado)} ${f === b.tag ? 'on' : ''}" data-act="bpbot" data-g="${bpEsc(b.tag)}" title="Clic: ver solo los turnos de este bot">
       <div class="bt-bot-h"><span>${bpEsc(b.label)}</span><span class="bt-bot-s">${bpEsc(BT_ST[b.estado] || b.estado)}</span></div>
       <div class="bt-bot-b"><i style="width:${pb}%"></i></div><div class="bt-bot-n">${bpEsc(det)}${b.pend && b.msg ? ' · ' + bpEsc(b.msg) : ''}</div></div>`;
   }).join('');
@@ -6659,6 +6654,57 @@ function fallbackCopiar(texto, ok) {
 function emptyState(icon, text) {
   return `<div class="empty-state"><div class="e-icon">${icon}</div><div class="e-text">${text}</div></div>`;
 }
+
+/* ── M1: acciones de los controles armados como texto (antes onclick/onchange/onkeydown/onsubmit inline; CSP sin 'unsafe-inline') ── */
+function _aEsc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]; }); }
+const ACCIONES_ADM_CLICK = {
+  nop: function () {},
+  atmes: function (el) { atMes(el.hasAttribute('data-k') ? el.getAttribute('data-k') : null); },
+  tcopen: function (el) { tcOpen(el.getAttribute('data-k')); },
+  tcmes: function (el) { _tcMes = el.getAttribute('data-k') || ''; tcFilter(document.getElementById('tc-detail-search').value); },
+  togop: function (el) { toggleOperadorSeleccionado(el.getAttribute('data-o')); },
+  expinf: function (el) { exportarInformeOperador(el.getAttribute('data-sh') === '1'); },
+  expx: function (el) {
+    const sh = el.getAttribute('data-sh') === '1';
+    if (el.getAttribute('data-f') === 'all') exportExcel(undefined, sh);
+    else exportExcelByOperador(el.getAttribute('data-o'), sh);
+    document.getElementById('export-menu').classList.remove('open');
+  },
+  bpcmd: function (el) { bpComando(el.getAttribute('data-c')); },
+  bpcancel: function () { bpCancelar(); },
+  bpconf: function () { bpConfirmarAplicar(); },
+  bpvolver: function () { bpVolver(); },
+  bpaplicar: function () { bpAplicar(); },
+  bpadel: function () { bpAdelantar(); },
+  bpfil: function (el) { bpFiltro(el.getAttribute('data-k')); },
+  bpbot: function (el) { const g = el.getAttribute('data-g'); bpFiltro(BP.filtro === g ? 'todos' : g); },
+  bpdet: function (el) { bpDetalle(el.getAttribute('data-t')); },
+  bpdec: function (el, e) { bpDecidir(el.getAttribute('data-t'), el.getAttribute('data-d'), e); },
+  bpdecm: function (el) { bpDecidir(el.getAttribute('data-t'), el.getAttribute('data-d')); },
+  bpcorr: function (el) { bpCorregir(el.getAttribute('data-t')); },
+  bpquitar: function (el) { bpQuitarCorreccion(el.getAttribute('data-t')); },
+  bpdetcerrar: function () { bpDetCerrar(); },
+  usrdesbloq: function (el) { abrirDesbloqueoPin(el.dataset.id); },
+  usredit: function (el) { editarUsuarioPanel(el.dataset.id); },
+  usrreset: function (el) { abrirResetPin(el.dataset.id); },
+  usrvinc: function (el) { abrirVincularAuth(el.dataset.id); }
+};
+const ACCIONES_ADM_CHANGE = { bpojo: function (el) { bpOjo(el.checked); } };
+const ACCIONES_ADM_KEYDOWN = { bpcorr: function (el, e) { if (e.key === 'Enter') bpCorregir(el.getAttribute('data-t')); } };
+const ACCIONES_ADM_SUBMIT = { bplogin: function (el, e) { bpLogin(e); } };
+function _accionAdm(e, capturando) {
+  const el = e.target.closest && e.target.closest('[data-act]');
+  if (!el || el.hasAttribute('data-stop') !== capturando) return;
+  const f = ACCIONES_ADM_CLICK[el.getAttribute('data-act')];
+  if (!f) return;
+  if (capturando) e.stopPropagation();
+  f(el, e);
+}
+document.addEventListener('click', function (e) { _accionAdm(e, true); }, true);
+document.addEventListener('click', function (e) { _accionAdm(e, false); });
+document.addEventListener('change', function (e) { const el = e.target.closest && e.target.closest('[data-chg]'); const f = el && ACCIONES_ADM_CHANGE[el.getAttribute('data-chg')]; if (f) f(el, e); });
+document.addEventListener('keydown', function (e) { const el = e.target.closest && e.target.closest('[data-kd]'); const f = el && ACCIONES_ADM_KEYDOWN[el.getAttribute('data-kd')]; if (f) f(el, e); });
+document.addEventListener('submit', function (e) { const el = e.target.closest && e.target.closest('[data-sub]'); const f = el && ACCIONES_ADM_SUBMIT[el.getAttribute('data-sub')]; if (f) f(el, e); });
 </script>
 <!-- Toast de notificaciones (para showToast de spcd-utils.js) -->
 <div class="toast" id="toast"></div>
@@ -7019,10 +7065,10 @@ function renderTablaUsuarios(usuarios) {
       <td>${loginIcon}</td>
       <td>${activoChip}</td>
       <td style="white-space:nowrap;">
-        ${blVigente ? `<button data-id="${escapeHtml(u.id)}" onclick="abrirDesbloqueoPin(this.dataset.id)" title="Desbloquear PIN" style="background:rgba(251,191,36,.15); border:1px solid rgba(251,191,36,.5); color:#FBBF24; padding:4px 8px; border-radius:4px; cursor:pointer; font-size:11px; margin-right:4px;">Desbloquear</button>` : ''}
-        <button data-id="${escapeHtml(u.id)}" onclick="editarUsuarioPanel(this.dataset.id)" title="Editar" style="background:rgba(59,130,246,.15); border:1px solid rgba(59,130,246,.4); color:var(--blue); padding:4px 8px; border-radius:4px; cursor:pointer; font-size:11px; margin-right:4px;">✏️</button>
-        <button data-id="${escapeHtml(u.id)}" onclick="abrirResetPin(this.dataset.id)" title="Generar un PIN nuevo" style="background:rgba(251,191,36,.15); border:1px solid rgba(251,191,36,.4); color:#FBBF24; padding:4px 8px; border-radius:4px; cursor:pointer; font-size:11px; margin-right:4px;">🔑 Resetear PIN</button>
-        ${!u.auth_user_id && u.email ? `<button data-id="${escapeHtml(u.id)}" onclick="abrirVincularAuth(this.dataset.id)" title="Vincular con su cuenta de acceso" style="background:rgba(167,139,250,.15); border:1px solid rgba(167,139,250,.4); color:#A78BFA; padding:4px 8px; border-radius:4px; cursor:pointer; font-size:11px;">🔗 Vincular email</button>` : ''}
+        ${blVigente ? `<button data-id="${escapeHtml(u.id)}" data-act="usrdesbloq" title="Desbloquear PIN" style="background:rgba(251,191,36,.15); border:1px solid rgba(251,191,36,.5); color:#FBBF24; padding:4px 8px; border-radius:4px; cursor:pointer; font-size:11px; margin-right:4px;">Desbloquear</button>` : ''}
+        <button data-id="${escapeHtml(u.id)}" data-act="usredit" title="Editar" style="background:rgba(59,130,246,.15); border:1px solid rgba(59,130,246,.4); color:var(--blue); padding:4px 8px; border-radius:4px; cursor:pointer; font-size:11px; margin-right:4px;">✏️</button>
+        <button data-id="${escapeHtml(u.id)}" data-act="usrreset" title="Generar un PIN nuevo" style="background:rgba(251,191,36,.15); border:1px solid rgba(251,191,36,.4); color:#FBBF24; padding:4px 8px; border-radius:4px; cursor:pointer; font-size:11px; margin-right:4px;">🔑 Resetear PIN</button>
+        ${!u.auth_user_id && u.email ? `<button data-id="${escapeHtml(u.id)}" data-act="usrvinc" title="Vincular con su cuenta de acceso" style="background:rgba(167,139,250,.15); border:1px solid rgba(167,139,250,.4); color:#A78BFA; padding:4px 8px; border-radius:4px; cursor:pointer; font-size:11px;">🔗 Vincular email</button>` : ''}
       </td>
     </tr>`;
   }).join('');
