@@ -351,6 +351,13 @@
     .at-cuenta tr.at-cuenta-row:hover td:first-child { text-decoration:underline; }
     .at-cuenta .sel { background:rgba(45,212,191,.14); }
     .at-cuenta tr.suma td { border-top:1px solid rgba(45,212,191,.5); font-weight:700; }
+    /* ── Ausentes · Todos los trámites · participación por aseguradora (mismo panel que el historial de Completos, en verde-agua) ── */
+    .at-exclusive .au-hist { border-color:rgba(45,212,191,.3); background:linear-gradient(180deg, rgba(45,212,191,.07), rgba(45,212,191,.01)); }
+    .at-exclusive .au-hist-tt { color:var(--at); }
+    .at-exclusive .au-hist-lider { border-color:rgba(45,212,191,.45); background:rgba(45,212,191,.12); color:#99F6E4; }
+    .at-exclusive .au-hist-tabla td.max { background:rgba(45,212,191,.14); }
+    .at-exclusive .au-hist-tabla tr.acum td { border-top-color:rgba(45,212,191,.5); }
+    .at-exclusive .au-hist-clic:hover, .at-exclusive .au-hist-clic:focus-visible { background:rgba(45,212,191,.10); }
     /* Detalle (modal) del sector nuevo */
     #at-detail-overlay .ti-detail-body td.ti-col-aseg { color:#2DD4BF; }
     #at-detail-overlay .ti-detail-body tr:hover td { background:rgba(45,212,191,.07); }
@@ -1404,6 +1411,23 @@
     </div>
 
     <div id="at-meta" style="color:var(--muted);font-size:11px;margin-top:2px"></div>
+
+    <!-- Participación por aseguradora: se calcula con el Excel cargado (todos los meses), igual que el historial de Completos pero sin Supabase -->
+    <div class="au-hist at-hist fade-in" id="at-hist">
+      <div class="au-hist-head">
+        <div>
+          <div class="au-hist-tt">Participación por aseguradora · ausentes con trámite completo o incompleto</div>
+          <div class="au-hist-st" id="at-hist-sub">Subí el Excel para ver la participación</div>
+        </div>
+        <div class="au-hist-acciones">
+          <span class="au-hist-lider" id="at-hist-lider" style="display:none"></span>
+        </div>
+      </div>
+      <div class="au-hist-rank" id="at-hist-rank"><div class="au-hist-vacio">Se arma solo: subí el Excel de ausentes en el recuadro de arriba.</div></div>
+      <div class="au-hist-meses" id="at-hist-meses"></div>
+      <div class="au-hist-note">Hacé clic en un cuadro para ver sus turnos (el detalle respeta el mes elegido arriba). Participación = turnos únicos (por N° Turno) de cada aseguradora ÷ total de ausentes. Mide cuántos turnos tiene cada aseguradora: no es la tasa de ausentismo.
+        Este panel suma todos los meses del Excel cargado, sin importar el filtro de mes, y "Quitar" el Excel lo vacía (no guarda historial).</div>
+    </div>
 
     <!-- FINAMED · detalle por cuenta y mes (se arma con el Excel; respeta el mes elegido arriba) -->
     <div class="at-cuenta" id="at-cuenta" style="display:none"></div>
@@ -3070,6 +3094,62 @@ atDrop.renderCuenta = function(){
   cont.onclick=(e)=>{ const tr=e.target.closest('tr[data-i]'); if(!tr) return; const o=this._cuentaArr[+tr.dataset.i]; if(o) this.openDetailCuenta(o.name); };
 };
 
+/* Participación por aseguradora: barras con % + tabla mes x aseguradora con % (todos los meses del Excel, sin filtro de mes).
+   Mismo formato que el "Historial acumulado" de Completos; acá sale del Excel cargado (no hay tabla en Supabase para este sector).
+   Cuenta turnos únicos por N° Turno dentro de cada aseguradora, igual que las tarjetas. */
+atDrop.renderHist = function(){
+  const $=id=>document.getElementById(id);
+  const rank=$('at-hist-rank'), cm=$('at-hist-meses'), sub=$('at-hist-sub'), lid=$('at-hist-lider');
+  if(!rank||!cm||!sub||!lid) return;
+  const B=this.BUCKETS, LAB=this.LABEL, COL=this.COLOR, S=this.S.bind(this);
+  const pct=(n,t)=> t>0 ? (n/t*100).toLocaleString('es-AR',{minimumFractionDigits:1,maximumFractionDigits:1})+'%' : '—';
+  const aus=this._allAus||[];
+  if(!this.active || !aus.length){
+    sub.textContent='Subí el Excel para ver la participación'; lid.style.display='none'; cm.innerHTML='';
+    rank.innerHTML='<div class="au-hist-vacio">Se arma solo: subí el Excel de ausentes en el recuadro de arriba.</div>';
+    return;
+  }
+  const KC=this.dedupColName||this.dedupCol()||this.colTurno;
+  const seen={}, tot={}, mes={}, seenAll=new Set(); let T=0, sinFecha=0, fMin=null, fMax=null;
+  B.forEach(k=>{ seen[k]=new Set(); tot[k]=0; });
+  aus.forEach(r=>{
+    const k=this.bucket(r[this.colAseg]), tn=S(r[KC]).toUpperCase();
+    if(tn){ if(!seenAll.has(tn)){ seenAll.add(tn); T++; } if(seen[k].has(tn)) return; seen[k].add(tn); } else { T++; }
+    tot[k]++;
+    const mk=this.colFecha?this._keyOf(r[this.colFecha]):null;
+    if(mk){ (mes[mk]=mes[mk]||{}); mes[mk][k]=(mes[mk][k]||0)+1; } else sinFecha++;
+  });
+  const meses=Object.keys(mes).sort();
+  const MES=['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
+  const mLbl=m=>{ const p=m.split('-'); return MES[(+p[1])-1]+' '+p[0]; };
+  const orden=B.slice().sort((a,b)=>tot[b]-tot[a]||(LAB[a]||a).localeCompare(LAB[b]||b));
+  const l=orden[0], mx=tot[l]||1;
+  sub.textContent=tiNum(T)+' turnos ausentes en el Excel · '+meses.length+(meses.length===1?' mes':' meses')+(sinFecha?' · '+tiNum(sinFecha)+' sin fecha válida':'');
+  lid.innerHTML='Mayor participación: <b>'+tiEsc(LAB[l]||l)+'</b> · '+pct(tot[l],T); lid.style.display='';
+  rank.innerHTML=orden.map(k=>
+    '<div class="au-hist-row au-hist-clic" data-k="'+k+'" role="button" tabindex="0" title="Ver los turnos de '+tiEsc(LAB[k]||k)+'"><span class="nom">'+tiEsc(LAB[k]||k)+'</span>'+
+    '<span class="au-hist-bar"><i style="width:'+(tot[k]/mx*100).toFixed(1)+'%;background:'+(COL[k]||'var(--at)')+'"></i></span>'+
+    '<span class="au-hist-val" style="color:'+(COL[k]||'var(--at)')+'">'+tiNum(tot[k])+'<small>'+pct(tot[k],T)+'</small></span></div>'
+  ).join('');
+  if(!meses.length){ cm.innerHTML='<div class="au-hist-vacio">No leí fechas válidas de "'+tiEsc(this.colFecha||'Fecha Turno')+'": no puedo armar la tabla por mes.</div>'; return; }
+  const celda=(n,t,max)=>'<td'+(max?' class="max"':'')+'>'+tiNum(n)+'<small>'+pct(n,t)+'</small></td>';
+  cm.innerHTML='<table class="au-hist-tabla"><thead><tr><th>Mes</th>'+orden.map(k=>'<th>'+tiEsc(LAB[k]||k)+'</th>').join('')+'<th>Total</th></tr></thead><tbody>'+
+    meses.map(m=>{
+      const f=mes[m], t=B.reduce((s,k)=>s+(f[k]||0),0), mxm=Math.max.apply(null,B.map(k=>f[k]||0));
+      return '<tr><td>'+mLbl(m)+'</td>'+orden.map(k=>celda(f[k]||0,t,mxm>0&&(f[k]||0)===mxm)).join('')+'<td>'+tiNum(t)+'</td></tr>';
+    }).join('')+
+    '<tr class="acum"><td>Acumulado</td>'+orden.map(k=>celda(tot[k],T,k===l)).join('')+'<td>'+tiNum(T)+'</td></tr></tbody></table>';
+};
+document.addEventListener('click', e=>{
+  const row=e.target.closest && e.target.closest('#at-hist-rank .au-hist-clic');
+  if(row && typeof atDrop!=='undefined' && atDrop.active) atDrop.openDetail(row.dataset.k);
+});
+document.addEventListener('keydown', e=>{
+  if(e.key!=='Enter' && e.key!==' ') return;
+  const a=document.activeElement, row=a&&a.closest&&a.closest('#at-hist-rank .au-hist-clic');
+  if(row && typeof atDrop!=='undefined' && atDrop.active){ e.preventDefault(); atDrop.openDetail(row.dataset.k); }
+}, true);
+
 atDrop.openDetailCuenta = function(name){
   if(!this.active||!this.colCuenta) return;
   const S=this.S.bind(this);
@@ -3099,6 +3179,7 @@ atDrop.compute = function(){
   const sub=document.getElementById(this.P('total-sub')); if(sub && ml) sub.textContent+=' · '+ml;
   const meta=document.getElementById(this.P('meta')); if(meta && ml) meta.textContent='Mostrando solo '+ml+' · '+meta.textContent;
   this.renderCuenta();
+  this.renderHist();
 };
 
 atDrop.read = async function(file){
@@ -3110,6 +3191,7 @@ atDrop.clear = function(){
   this.mes=null; this._allAus=[]; this._mesKeys=[];
   Object.getPrototypeOf(this).clear.call(this);
   ['total-meses','cuenta','meta'].forEach(k=>{ const e=document.getElementById(this.P(k)); if(e){ e.innerHTML=''; if(k==='cuenta') e.style.display='none'; } });
+  this.renderHist();
 };
 
 function atCardClick(key){
