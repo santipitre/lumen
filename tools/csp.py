@@ -79,7 +79,7 @@ def contenido_pagina(p):
     partes = [html]
     for s in _scripts_locales(html):
         f = (p.parent / s).resolve()
-        if f.exists():
+        if f.exists() and not _es_libreria(f):   # las librerías de vendor/ traen URLs de CDN en strings muertos (jsPDF -> pdfobject): no cuentan como evidencia
             partes.append(_texto(f))
     return "\n".join(partes).lower()
 
