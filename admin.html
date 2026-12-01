@@ -14,7 +14,7 @@
 })();
 </script>
   <meta charset="UTF-8"/>
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Bpesu8Rg58PkXi/OcaTZ0fnClUZ/fhHNV8PMvssN7Jk=' 'sha256-qPRFVvcb/o/2CoJDi2xqC20VFEjsvjKjoWUXy3nFSGQ=' 'sha256-Hp/Dl28fOmlDMEFy4+oNqnwbMqmZ5O9v6agPwRYMSuQ=' 'sha256-opKKHEr5MPs3COno4WcjxTkHlvnauEM2HwZp5W/kVPw='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; media-src 'self' blob: data:; connect-src 'self' https://erjdncsnomwymjiaslpx.supabase.co wss://erjdncsnomwymjiaslpx.supabase.co; worker-src 'self' blob:; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'"/><style id="lumen-antiframe">html{display:none!important}</style><script>try{if(top!==self){void top.location.href}document.getElementById("lumen-antiframe").remove()}catch(e){}</script>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Bpesu8Rg58PkXi/OcaTZ0fnClUZ/fhHNV8PMvssN7Jk=' 'sha256-TNjNm54yYGZswV9ob016f1SPfx3rQjMqiHefLlsMqQk=' 'sha256-Hp/Dl28fOmlDMEFy4+oNqnwbMqmZ5O9v6agPwRYMSuQ=' 'sha256-opKKHEr5MPs3COno4WcjxTkHlvnauEM2HwZp5W/kVPw='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; media-src 'self' blob: data:; connect-src 'self' https://erjdncsnomwymjiaslpx.supabase.co wss://erjdncsnomwymjiaslpx.supabase.co; worker-src 'self' blob:; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'"/><style id="lumen-antiframe">html{display:none!important}</style><script>try{if(top!==self){void top.location.href}document.getElementById("lumen-antiframe").remove()}catch(e){}</script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"/>
   <title>Administrativo · Lumen by SPITRELLA</title>
   <meta name="apple-mobile-web-app-capable" content="yes"/>
@@ -2909,45 +2909,40 @@ function auAbrirAuto(){
   auDrop.openDetailAuto();
 }
 
-/* Exporta el Excel que consume el bot y dispara lumenbot://ausentes.
-   El bot busca en Descargas el más reciente que matchee "*Lumen_AUS_*", así que
-   sirve igual para una aseguradora sola o para las tres juntas. */
+/* Ausentes · devolver la orden al paciente. Mismo sistema que "Sin Derivantes" y "Arreglar TODO":
+   un bot de fondo (lumen-panel-todo.py --solo ausentes, lanzado OCULTO por lumenausentes://run, sin PowerShell) que
+   pide el usuario/contraseña del HIS en el tablero y después trabaja solo. Exporta el Excel que consume el bot
+   (el bot busca en Descargas el más reciente "*Lumen_AUS_*": sirve para una aseguradora sola o las tres juntas). */
 async function auReparar(){
   if(typeof auDrop==='undefined' || !auDrop.active) return;
   const key=auDrop.detailKey;
   if(key!=='AUTO' && auDrop.AUTOMATIZADOS.indexOf(key)<0) return;
   const cfg=REPARAR_CFG.ausentes;
-  const overlay=document.getElementById('reparar-overlay');
-  const countTxt=document.getElementById('reparar-count-txt');
-  const titleEl=document.getElementById('reparar-title');
-  const cmdEl=document.getElementById('reparar-cmd');
-  if(titleEl) titleEl.textContent=cfg.titulo;
-  if(cmdEl)   cmdEl.textContent=cfg.cmd;
-  if(countTxt) countTxt.textContent='Generando Excel…';
-  if(overlay)  overlay.classList.add('open');
-  try{
-    // Al bot solo le van los que todavía no devolvió (el detalle conjunto ya viene filtrado).
-    if(key!=='AUTO'){
-      const pend=auDrop.pendientes(auDrop.detailAll);
-      if(!pend.length){
-        if(countTxt) countTxt.textContent='Todos los turnos de este cuadro ya están devueltos.';
-        return;
-      }
-      if(pend.length!==auDrop.detailAll.length){
-        const S=auDrop.S.bind(auDrop), KC=auDrop.dedupColName||auDrop.dedupCol()||auDrop.colTurno;
-        const v=new Set(); let b=0;
-        pend.forEach(r=>{ const t=S(r[KC]).toUpperCase(); if(t) v.add(t); else b++; });
-        // Vuelve a colapsar: al bot le va UNA fila por N Turno.
-        auDrop.setDetailRows(pend, v.size+b);
-        auDrop.renderDetail(auDrop.detailAll);
-      }
+  const avisar=(m,t)=>{ if(typeof spcdAlert==='function') spcdAlert(m,{type:t||'error',title:'Ausentes'}); else console.warn(m); };
+  // Al bot solo le van los que todavía no devolvió (el detalle conjunto ya viene filtrado).
+  if(key!=='AUTO'){
+    const pend=auDrop.pendientes(auDrop.detailAll);
+    if(!pend.length){ avisar('Todos los turnos de este cuadro ya están devueltos.','success'); return; }
+    if(pend.length!==auDrop.detailAll.length){
+      const S=auDrop.S.bind(auDrop), KC=auDrop.dedupColName||auDrop.dedupCol()||auDrop.colTurno;
+      const v=new Set(); let b=0;
+      pend.forEach(r=>{ const t=S(r[KC]).toUpperCase(); if(t) v.add(t); else b++; });
+      // Vuelve a colapsar: al bot le va UNA fila por N Turno.
+      auDrop.setDetailRows(pend, v.size+b);
+      auDrop.renderDetail(auDrop.detailAll);
     }
+  }
+  // El protocolo se dispara PRIMERO, todavía dentro del clic: Chrome bloquea en silencio los protocolos externos
+  // que se lanzan después de un await. El bot espera unos segundos a que aparezca el Excel recién exportado.
+  try{ window.location.href=cfg.protocolo; }catch(e){ console.warn('protocolo no disponible:',e); }
+  try{
+    const pAbrir=bpAbrir(true,'todo');
     await auDrop.exportCurrent();
-    if(countTxt) countTxt.textContent=tiNum(auDrop.detailTurnos)+' turno(s) exportado(s) · el bot devuelve TODAS las órdenes de cada turno con el motivo "AUSENTE, NO SE REALIZA ESTUDIO".';
-    try{ window.location.href=cfg.protocolo; }catch(e){ console.warn('protocolo lumenbot no disponible:',e); }
+    try{ auDrop.closeDetail(); }catch(e){}
+    await pAbrir;
   }catch(err){
-    console.error('[auReparar] export',err);
-    if(countTxt) countTxt.textContent='No se pudo generar el Excel.';
+    console.error('[auReparar] tablero',err);
+    avisar('No se pudo preparar el bot: '+(err&&err.message?err.message:err));
   }
 }
 
@@ -5132,8 +5127,9 @@ const REPARAR_CFG = {
   },
   ausentes: {
     titulo:    '🔧 Ausentes · devolver la orden al paciente',
-    protocolo: 'lumenbot://ausentes',
-    cmd:       'cd "C:\\Users\\pitre\\Repos\\Automatización tareas adm\\fuesmen_bot"; .\\.venv\\Scripts\\python.exe lumen-fix-ausentes.py'
+    protocolo: 'lumenausentes://run',
+    panel:     true,
+    cmd:       'cd "C:\\Users\\pitre\\Repos\\Automatización tareas adm\\fuesmen_bot"; python lumen-panel-todo.py --solo ausentes'
   }
 };
 
