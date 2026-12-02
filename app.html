@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-sx3cMjcwyFkS45fuZMfv5UXFMjS3Wd83Z+T2htVZTbA=' 'sha256-Q2L3ysW1gK/CF7dBR8+wbVtRuH3QXvWqtiu8C8yYg9o=' 'sha256-llEogrSjeFj/VKo+PtqFWyIwhN2sm7pIvrBIjYT6S/A=' 'sha256-bgTfzNRDCqlhvwpuirfiqNw6Db2PbhjdIT3LIMlHjVI=' 'sha256-opKKHEr5MPs3COno4WcjxTkHlvnauEM2HwZp5W/kVPw='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; media-src 'self' blob: data:; connect-src 'self' https://erjdncsnomwymjiaslpx.supabase.co wss://erjdncsnomwymjiaslpx.supabase.co; worker-src 'self' blob:; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'"/><style id="lumen-antiframe">html{display:none!important}</style><script>try{if(top!==self){void top.location.href}document.getElementById("lumen-antiframe").remove()}catch(e){}</script>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-sx3cMjcwyFkS45fuZMfv5UXFMjS3Wd83Z+T2htVZTbA=' 'sha256-aCM1X9kNk1Gem8Wqr3gY+cofG6j78w3cvu/prPFyObs=' 'sha256-llEogrSjeFj/VKo+PtqFWyIwhN2sm7pIvrBIjYT6S/A=' 'sha256-bgTfzNRDCqlhvwpuirfiqNw6Db2PbhjdIT3LIMlHjVI=' 'sha256-opKKHEr5MPs3COno4WcjxTkHlvnauEM2HwZp5W/kVPw='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; media-src 'self' blob: data:; connect-src 'self' https://erjdncsnomwymjiaslpx.supabase.co wss://erjdncsnomwymjiaslpx.supabase.co; worker-src 'self' blob:; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'"/><style id="lumen-antiframe">html{display:none!important}</style><script>try{if(top!==self){void top.location.href}document.getElementById("lumen-antiframe").remove()}catch(e){}</script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"/>
   <title>Lumen by SPITRELLA</title>
 
@@ -1742,7 +1742,7 @@ const MENU_DEF = [
   { k: 'medico', cls: 'medico', ic: 'medico', nombre: 'M&eacute;dico', desc: 'Informes &middot; Staff &middot; Informantes &middot; Cronogramas',
     frase: 'El panel m&eacute;dico, el staff, los informantes y los cronogramas m&eacute;dicos.', secs: [
     { t: 'Panel', items: [
-      { n: 'Panel m&eacute;dico', d: 'Sem&aacute;foro &middot; Resumen &middot; Pendientes &middot; M&eacute;dicos &middot; Prestaciones &middot; Demora &middot; Estudios sin informe', ic: 'medico', cls: 'medico', rol: 'Médico', url: 'medico.html', perm: 'medico', ver: c => !!c.m.medico }
+      { n: 'Panel m&eacute;dico', d: 'Informes pendientes por servicio &middot; Sem&aacute;foro por horas &middot; Prioritarios &middot; Actualizar desde Visual M&eacute;dica', ic: 'medico', cls: 'medico', rol: 'Médico', url: 'medico.html', perm: 'medico', ver: c => !!c.m.medico }
     ] },
     { t: 'Equipo', items: [
       { n: 'Staff m&eacute;dico', zi: 'users', d: 'M&eacute;dicos del servicio y servicios en los que informan', ic: 'img_medicos', cls: 'imagenes', rol: 'Médicos', url: 'imagenes.html?m=medico#medicos', ver: c => c.pest.indexOf('medicos') >= 0 }

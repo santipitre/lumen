@@ -13,480 +13,100 @@
   }
 })();
 </script>
-  <meta charset="UTF-8"/>
+<meta charset="UTF-8"/>
 <meta name="robots" content="noindex, nofollow">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Bpesu8Rg58PkXi/OcaTZ0fnClUZ/fhHNV8PMvssN7Jk=' 'sha256-zMjNQg1xqmMkRWRKnLWXvpMU6+Bu6tz76teearzSBDw=' 'sha256-I04x7gSgNg4rhL0tVcZhdWwCw2Thy/t/Dg76wz72uMI=' 'sha256-opKKHEr5MPs3COno4WcjxTkHlvnauEM2HwZp5W/kVPw='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; media-src 'self' blob: data:; connect-src 'self' https://erjdncsnomwymjiaslpx.supabase.co wss://erjdncsnomwymjiaslpx.supabase.co; worker-src 'self' blob:; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'"/><style id="lumen-antiframe">html{display:none!important}</style><script>try{if(top!==self){void top.location.href}document.getElementById("lumen-antiframe").remove()}catch(e){}</script>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"/>
-  <title>Médico · Lumen by SPITRELLA</title>
-  <meta name="apple-mobile-web-app-capable" content="yes"/>
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
-  <meta name="theme-color" content="#0F172A"/>
-  <link rel="manifest" href="manifest.json"/>
-  <link rel="icon" type="image/png" sizes="96x96" href="favicon-96x96.png?v=2026051701"/>
-  <link rel="icon" type="image/svg+xml" href="favicon.svg?v=2026051701"/>
-  <link rel="shortcut icon" href="favicon.ico?v=2026051701"/>
-  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=2026051701"/>
-  <link rel="stylesheet" href="spcd-theme.css?v=0dcf523e"/>
-  <link rel="stylesheet" href="spcd-components.css?v=6fa579d0"/>
-  <link rel="stylesheet" href="spcd-dialog.css?v=abc604b8"/>
-  <link rel="stylesheet" href="medico.css?v=71971d64"/>
-  <meta name="lumen-zafiro" content="oscuro"/>
-  <link rel="stylesheet" href="lumen-zafiro.css?v=02faf2b3"/>
-  <link rel="stylesheet" href="lumen-zafiro-modulos.css?v=82769b05"/>
-  <script src="lumen-zafiro.js?v=5bb8d397"></script>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Bpesu8Rg58PkXi/OcaTZ0fnClUZ/fhHNV8PMvssN7Jk=' 'sha256-opKKHEr5MPs3COno4WcjxTkHlvnauEM2HwZp5W/kVPw='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; media-src 'self' blob: data:; connect-src 'self' https://erjdncsnomwymjiaslpx.supabase.co wss://erjdncsnomwymjiaslpx.supabase.co; worker-src 'self' blob:; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'"/><style id="lumen-antiframe">html{display:none!important}</style><script>try{if(top!==self){void top.location.href}document.getElementById("lumen-antiframe").remove()}catch(e){}</script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Panel médico · Lumen by SPITRELLA</title>
+<meta name="theme-color" content="#0a1020"/>
+<link rel="manifest" href="manifest.json"/>
+<link rel="icon" type="image/png" sizes="96x96" href="favicon-96x96.png?v=2026051701"/>
+<link rel="icon" type="image/svg+xml" href="favicon.svg?v=2026051701"/>
+<link rel="shortcut icon" href="favicon.ico?v=2026051701"/>
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=2026051701"/>
+<link rel="stylesheet" href="panel-medico.css?v=51dd8f12"/>
 </head>
 <body>
-
-<!-- TOPBAR -->
-<div class="topbar">
-  <a href="app.html" class="topbar-logo" style="text-decoration:none; display:inline-flex; align-items:center; gap:8px; font-family:'Inter',sans-serif; font-weight:500; letter-spacing:-0.028em; color:var(--pyralis-text);"><svg class="firefly-svg" width="28" height="28" viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg" aria-label="Lumen by SPITRELLA" style="flex-shrink:0;"><rect x="3" y="3" width="54" height="54" rx="13" fill="#0A0F14" stroke="#1F2937" stroke-width="0.8"/><path d="M16 14 L16 46 L44 46" fill="none" stroke="#F1F5F9" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="38" cy="22" r="9" fill="none" stroke="#F59E0B" stroke-width="0.6" opacity="0.4"/><circle cx="38" cy="22" r="4" fill="#F59E0B"/><circle cx="38" cy="22" r="1.8" fill="#FEF3C7"/></svg><span style="font-size:18px;">L<span class="firefly-o">u</span>men</span></a>
-  <div class="topbar-sep"></div>
-  <div class="topbar-crumbs">
-    <a href="app.html" title="Volver al inicio">Inicio</a><span>›</span>
-    <a href="app.html?screen=roles" id="bc-sede" title="Volver a selección de módulo">Sede</a><span>›</span>
-    <span class="crumb-active">MÉDICO</span>
-  </div>
-  <div class="topbar-right">
-    <div class="sede-chip" id="top-sede">—</div>
-    <button class="btn-back-top" style="cursor:pointer; font-family:inherit;" data-lh="1">← Atrás</button>
-    <button class="btn-back-top" id="btn-cerrar-sesion" type="button" style="cursor:pointer; font-family:inherit;" data-lh="2">Cerrar sesión</button>
-    <style>
-/* Celular: la barra superior ya desbordaba (el botón «Atrás» quedaba fuera de la pantalla); se ocultan las etiquetas para que «Cerrar sesión» se vea. */
-@media (max-width: 640px) { .topbar .topbar-crumbs, .topbar .sede-chip, .topbar .user-chip, .topbar .topbar-sep { display: none !important; } }
-</style>
-<script>
-/* Cerrar sesión: borra la sesión local y la de Supabase Auth (solo este navegador; tope de 3 s) y vuelve a app.html. */
-async function spcdCerrarSesion() {
-  try { localStorage.removeItem('spcd_session'); localStorage.removeItem('spcd_operativo_session'); } catch (e) {}
-  try {
-    if (window.sbAuth && window.sbAuth.auth) {
-      await Promise.race([window.sbAuth.auth.signOut({ scope: 'local' }), new Promise(function (r) { setTimeout(r, 3000); })]);
-    }
-  } catch (e) { /* sin sesión auth, OK */ }
-  window.location.href = 'app.html';
-}
-</script>
-  </div>
-</div>
-
-<div class="main">
-
-  <!-- ESTADO DATOS -->
-  <div id="upload-zone">
-    <svg viewBox="0 0 200 230" width="120" height="138" xmlns="http://www.w3.org/2000/svg" style="margin-bottom:8px">
-      <rect x="10" y="10" width="180" height="160" rx="24" fill="#0a1628" stroke="#1e3a8a" stroke-width="2"/>
-      <path d="M72 38 L72 70 Q72 95 100 95 Q128 95 128 70 L128 38" fill="none" stroke="#3B82F6" stroke-width="4" stroke-linecap="round"/>
-      <path d="M72 38 Q72 30 66 28" fill="none" stroke="#3B82F6" stroke-width="4" stroke-linecap="round"/>
-      <path d="M128 38 Q128 30 134 28" fill="none" stroke="#3B82F6" stroke-width="4" stroke-linecap="round"/>
-      <path d="M100 95 Q100 108 115 115" fill="none" stroke="#3B82F6" stroke-width="3.5" stroke-linecap="round"/>
-      <circle cx="122" cy="122" r="12" fill="none" stroke="#3B82F6" stroke-width="3"/>
-      <circle cx="122" cy="122" r="5" fill="#1E3A8A" stroke="#22DBAE" stroke-width="1.5"/>
-      <text x="100" y="200" text-anchor="middle" font-family="Rajdhani,sans-serif" font-size="15" font-weight="700" fill="#22DBAE" letter-spacing="2">MÓDULO</text>
-      <text x="100" y="222" text-anchor="middle" font-family="Rajdhani,sans-serif" font-size="15" font-weight="700" fill="#22DBAE" letter-spacing="2">MÉDICO</text>
-    </svg>
-    <div class="upload-sub" id="upload-sub-text">Cargando datos...</div>
-    <div id="data-status"></div>
-  </div>
-
-  <!-- ALERTA INFORMES PENDIENTES -->
-  <div id="alert-pendientes" style="display:none">
-    <div class="alert-icon">🚨</div>
-    <div class="alert-text">
-      <div class="alert-title">INFORMES PENDIENTES DE CARGA</div>
-      <div class="alert-sub" id="alert-sub">Estudios realizados sin informe registrado en el sistema</div>
-    </div>
-    <div class="alert-val" id="alert-val">0</div>
-  </div>
-
-  <!-- FILTROS -->
-  <div class="filters-bar" id="filters-bar">
-    <div class="filter-group">
-      <span class="filter-label">Fecha desde</span>
-      <input type="date" id="f-desde" class="filter-input"/>
-    </div>
-    <div class="filter-group">
-      <span class="filter-label">Fecha hasta</span>
-      <input type="date" id="f-hasta" class="filter-input"/>
-    </div>
-    <div class="filter-group">
-      <span class="filter-label">Médico Informante</span>
-      <select id="f-medico" class="filter-select"><option value="">Todos</option></select>
-    </div>
-    <div class="filter-group">
-      <span class="filter-label">Modalidad</span>
-      <select id="f-modalidad" class="filter-select"><option value="">Todas</option></select>
-    </div>
-    <div class="filter-group">
-      <span class="filter-label">Tipo de turno</span>
-      <select id="f-tipo-turno" class="filter-select">
-        <option value="">Todos</option>
-        <option value="AMB">Ambulatorio</option>
-        <option value="INT">Internado</option>
-        <option value="URG">Guardia</option>
-      </select>
-    </div>
-    <div class="filter-nota" id="f-tipo-turno-nota" style="display:none"></div>
-    <div class="filter-group">
-      <span class="filter-label">Estado Informe</span>
-      <select id="f-informe" class="filter-select">
-        <option value="">Todos</option>
-        <option value="CON">Con informe</option>
-        <option value="SIN">Sin informe</option>
-      </select>
-    </div>
-    <div class="filter-group">
-      <span class="filter-label">Prestación</span>
-      <select id="f-prest" class="filter-select"><option value="">Todas</option></select>
-    </div>
-    <button class="btn-apply" data-lh="3">Aplicar</button>
-    <button class="btn-reset" data-lh="4">Limpiar</button>
-  </div>
-
-  <!-- KPIs -->
-  <div class="kpi-grid fade-in" id="kpi-vista">
-    <div class="kpi-card green" data-lh="5">
-      <div class="kpi-icon">✅</div>
-      <div class="kpi-label">Informes Realizados</div>
-      <div class="kpi-val" id="kpi-realizados">—</div>
-      <div class="kpi-sub" id="kpi-real-sub">con informe registrado</div>
-      <div class="kpi-hint">ver detalle →</div>
-    </div>
-    <div class="kpi-card red" data-lh="6">
-      <div class="kpi-icon">📋</div>
-      <div class="kpi-label">Informes Pendientes</div>
-      <div class="kpi-val" id="kpi-pendientes">—</div>
-      <div class="kpi-sub" id="kpi-pend-sub">sin informe cargado</div>
-      <div class="kpi-hint">ver detalle →</div>
-    </div>
-    <div class="kpi-card amber" data-lh="7">
-      <div class="kpi-icon">⏱</div>
-      <div class="kpi-label">Demora mediana (días)</div>
-      <div class="kpi-val" id="kpi-tiempo">—</div>
-      <div class="kpi-sub" id="kpi-tiempo-sub">días desde realización</div>
-      <div class="nota-demora" id="kpi-tiempo-nota"></div>
-      <div class="kpi-hint" id="kpi-inconsistentes-link" style="display:none" data-lh="8">⚠ ver inconsistentes →</div>
-      <div class="kpi-hint">ver detalle →</div>
-    </div>
-    <div class="kpi-card purple" data-lh="9">
-      <div class="kpi-icon">👨‍⚕️</div>
-      <div class="kpi-label">Médicos Informantes</div>
-      <div class="kpi-val" id="kpi-medicos">—</div>
-      <div class="kpi-sub" id="kpi-med-sub">activos en el período</div>
-      <div class="kpi-hint">ver detalle →</div>
+<nav class="nav" aria-label="Navegación">
+  <span class="crumbs"><a href="app.html">Inicio</a> › <a href="app.html?screen=roles" id="navSede">Sede</a> › <b>PANEL MÉDICO</b></span>
+  <span class="sp"></span>
+  <button class="btn ghost" id="navAtras" type="button">← Atrás</button>
+  <button class="btn ghost" id="navSalir" type="button">Cerrar sesión</button>
+</nav>
+<header>
+  <div class="brand">
+    <div class="dot"></div>
+    <div>
+      <h1>Informes pendientes por servicio</h1>
+      <div class="sub">Lumen · Diagnóstico por Imágenes · Hospital Italiano de Mendoza · fuente: Visual Médica</div>
     </div>
   </div>
-
-  <!-- C15: línea de resumen de filtros (textoFiltros) -->
-  <div class="filtros-resumen" id="filtros-resumen"></div>
-
-  <!-- TABS -->
-  <div class="tabs">
-    <button class="tab-btn" id="tab-btn-semaforo" data-lh="10" data-tab="tab-semaforo">Semáforo</button>
-    <button class="tab-btn active" id="tab-btn-resumen" data-lh="11" data-tab="tab-resumen">Resumen</button>
-    <button class="tab-btn" data-lh="12" data-tab="tab-pendientes">Pendientes</button>
-    <button class="tab-btn" id="tab-btn-medicos" data-lh="13" data-tab="tab-medicos">Médicos</button>
-    <button class="tab-btn" id="tab-btn-prestaciones" data-lh="14" data-tab="tab-prestaciones">Prestaciones</button>
-    <button class="tab-btn" id="tab-btn-demora" data-lh="15" data-tab="tab-demora">Demora</button>
+  <div class="tools">
+    <div class="upd" id="updInfo"></div>
+    <button class="btn" id="btnUpd" type="button">⟳ Actualizar</button>
+    <button class="btn ghost" id="btnAll" type="button">⬇ Exportar todo (Excel)</button>
   </div>
+</header>
+<div id="banner"></div>
+<div class="chips" id="chips"></div>
+<main>
+  <section class="kpis" id="kpis"></section>
+  <section>
+    <h2>Por servicio <button class="xbtn" data-exp="resumen" type="button">⬇ Excel</button></h2>
+    <div class="servs" id="servs"></div>
+  </section>
+  <section class="grid2">
+    <div class="card">
+      <h2>Semáforo por servicio <button class="xbtn" data-exp="sem" type="button">⬇ Excel</button></h2>
+      <div id="semTbl"></div>
+      <div class="rules">
+        <span><b>⚑ Prioritarios</b> (ART · URG · INT): <span class="sem V"><i></i>≤ 24 h</span> <span class="sem A"><i></i>24–36 h</span> <span class="sem R"><i></i>&gt; 36 h</span></span>
+        <span><b>No prioritarios</b>: <span class="sem V"><i></i>≤ 48 h</span> <span class="sem A"><i></i>48–72 h</span> <span class="sem R"><i></i>&gt; 72 h</span></span>
+        <span>Horas = ahora − fecha del estudio.</span>
+      </div>
+    </div>
+    <div class="card">
+      <h2><span id="prioTitle">⚑ Prioritarios</span> <button class="xbtn" data-exp="prio" type="button">⬇ Excel</button></h2>
+      <div id="prioTbl"></div>
+    </div>
+  </section>
+  <section class="card">
+    <h2>Detalle <button class="xbtn" data-exp="detalle" type="button">⬇ Excel (vista filtrada)</button></h2>
+    <div class="ctrl">
+      <select id="fServ"></select>
+      <select id="fEst"><option value="">Todos los estados</option><option value="S">Sin informe</option><option value="P">Preliminar</option><option value="B">Bloqueado</option></select>
+      <select id="fSem"><option value="">Todos los semáforos</option><option value="R">Rojo</option><option value="A">Ámbar</option><option value="V">Verde</option></select>
+      <label class="ck"><input type="checkbox" id="fPrio"> Solo prioritarios</label>
+      <label class="ck"><input type="checkbox" id="fAcc"> Ocultar sin N° de acceso</label>
+      <input type="text" id="fTxt" placeholder="Buscar descripción o acceso…">
+      <span class="cnt" id="cnt"></span>
+    </div>
+    <div class="tw"><table id="tbl" class="rowc"><thead><tr>
+      <th class="sort" data-k="ts">Fecha</th><th class="sort" data-k="acc">N° acceso (sin 2 últ.)</th><th class="sort" data-k="desc">Descripción</th>
+      <th class="sort" data-k="serv">Servicio</th><th class="sort" data-k="est">Estado</th><th class="sort" data-k="prio">Prioridad</th>
+      <th class="sort num" data-k="h">Antigüedad</th></tr></thead><tbody></tbody></table></div>
+  </section>
+  <section class="card">
+    <details>
+      <summary>Notas de lectura</summary>
+      <ul>
+        <li><b>Filtros de la lectura</b>: fecha desde 45 días atrás hasta hoy, todas las modalidades, Centro H.ITALIANO, informes Sin informar + Informe Preliminar + Informe audio.</li>
+        <li><b>Servicio</b> se deriva de la Modalidad del visor (CR → Rayos X, CT → Tomografía, MR → Resonancia). US se separa en Ecodoppler (descripción empieza con DOPP) y Ecografía. Cámara gamma (NM) está excluida.</li>
+        <li><b>Estado</b> según Acciones: “Informe Bloqueado” → Bloqueado; “Informe Preliminar” → Preliminar (informado sin firmar); si no aparece “Informe Finalizado” → Sin informe.</li>
+        <li><b>Prioridad</b>: solo por prefijo ART / URG / INT en la descripción.</li>
+        <li><b>N° de acceso</b> sin los dos últimos dígitos. Los registros sin acceso numérico (algunos “protocolos rápidos / biblioteca”) quedan marcados; el tilde “Ocultar sin N° de acceso” los saca del detalle.</li>
+        <li>No se leen ni guardan nombres, documentos, fechas de nacimiento ni teléfonos.</li>
+        <li id="notaExcl"></li>
+      </ul>
+    </details>
+  </section>
+</main>
 
-  <!-- TAB: SEMÁFORO (FR5.1, fase 4) -->
-  <div class="tab-pane" id="tab-semaforo">
-    <div class="sla-aviso" id="sla-aviso" style="display:none"></div>
-    <div class="sem-grid fade-in" id="semaforo-grid">
-      <div class="empty-state"><div class="e-icon">🚦</div><div class="e-text">Cargá un Excel para ver</div></div>
-    </div>
-    <div class="nota-demora" id="semaforo-nota"></div>
-  </div>
 
-  <!-- TAB: RESUMEN -->
-  <div class="tab-pane active" id="tab-resumen">
-    <div class="charts-row fade-in">
-      <div class="chart-card" id="chart-dias-vista">
-        <div class="chart-title">Informes por Día</div>
-        <canvas id="chart-dias"></canvas>
-      </div>
-      <div class="chart-card" id="chart-donut-vista">
-        <div class="chart-title">Con / Sin Informe</div>
-        <canvas id="chart-donut"></canvas>
-      </div>
-    </div>
-    <div class="charts-row-2 fade-in">
-      <div class="chart-card" id="rank-medicos-vista">
-        <div class="chart-title">Top Médicos Informantes · Volumen (sin ponderar)</div>
-        <div class="rank-list" id="rank-medicos">
-          <div class="empty-state"><div class="e-icon">👨‍⚕️</div><div class="e-text">Sin datos</div></div>
-        </div>
-        <div class="med-nota" id="rank-medicos-nota"></div>
-      </div>
-      <div class="chart-card" id="rank-tiempos-vista">
-        <div class="chart-title">Demora por médico</div>
-        <div class="rank-list" id="rank-tiempos"></div>
-        <div class="nota-demora" id="rank-tiempos-nota"></div>
-      </div>
-    </div>
-  </div>
-
-  <!-- TAB: PENDIENTES -->
-  <div class="tab-pane" id="tab-pendientes">
-    <div class="sla-aviso" id="sla-aviso-pend" style="display:none"></div>
-    <div class="table-card fade-in">
-      <div class="table-header">
-        <div class="table-header-title">Estudios Sin Informe</div>
-        <div class="filter-group">
-          <span class="filter-label">Modalidad</span>
-          <select id="f-pend-modalidad" class="filter-select" data-lh="16">
-            <option value="">Todas</option>
-            <option value="RAYOS X">RAYOS X</option>
-            <option value="ECOGRAFÍA / DOPPLER">ECOGRAFÍA / DOPPLER</option>
-            <option value="TOMOGRAFÍA">TOMOGRAFÍA</option>
-            <option value="RESONANCIA MAGNÉTICA">RESONANCIA MAGNÉTICA</option>
-            <option value="CÁMARA GAMMA">CÁMARA GAMMA</option>
-            <option value="OTROS">OTROS</option>
-          </select>
-        </div>
-        <div class="filter-group">
-          <span class="filter-label">Semáforo</span>
-          <select id="f-pend-semaforo" class="filter-select" data-lh="17">
-            <option value="">Todos</option>
-            <option value="rojo">Rojo</option>
-            <option value="amarillo">Amarillo</option>
-            <option value="verde">Verde</option>
-            <option value="sin umbral">Sin umbral</option>
-            <option value="sin SLA">Sin SLA</option>
-          </select>
-        </div>
-        <div class="table-count" id="count-pend">— registros</div>
-      </div>
-      <div class="table-wrap">
-        <table>
-          <thead><tr>
-            <th>Fecha Estudio</th>
-            <th>Turno N°</th>
-            <th>Paciente</th>
-            <th>Prestación</th>
-            <th>Médico Derivante</th>
-            <th id="th-informante-sugerido">Informante Sugerido</th>
-            <th>Días Transcurridos</th>
-            <th>Semáforo</th>
-          </tr></thead>
-          <tbody id="tbody-pendientes">
-            <tr><td colspan="8"><div class="empty-state"><div class="e-icon">✅</div><div class="e-text">Sin pendientes</div></div></td></tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
-  </div>
-
-  <!-- TAB: MÉDICOS -->
-  <div class="tab-pane" id="tab-medicos">
-    <div style="display:flex; justify-content:flex-end; margin-bottom:10px;">
-      <button class="btn-export" data-lh="18">⬇ Exportar Excel</button>
-    </div>
-    <div id="medicos-aviso-pend"></div>
-    <div class="nota-demora" id="medicos-nota"></div>
-    <div id="medicos-vista">
-      <div class="empty-state"><div class="e-icon">👨‍⚕️</div><div class="e-text">Cargá un Excel para ver</div></div>
-    </div>
-  </div>
-
-  <!-- TAB: PRESTACIONES (C9, fase 5; export C16, fase 6: el botón va FUERA de #prestaciones-vista, que renderProtegido pisa) -->
-  <div class="tab-pane" id="tab-prestaciones">
-    <div style="display:flex; justify-content:flex-end; margin-bottom:10px;">
-      <button class="btn-export" id="btn-export-prestaciones" data-lh="19">⬇ Exportar Excel</button>
-    </div>
-    <div id="prestaciones-vista">
-      <div class="empty-state"><div class="e-icon">🩻</div><div class="e-text">Cargá un Excel para ver</div></div>
-    </div>
-  </div>
-
-  <!-- TAB: DEMORA (fase 5): mapa de calor (C7) y tendencia semanal (C14), cada uno en su propio panel -->
-  <div class="tab-pane" id="tab-demora">
-    <div style="display:flex; justify-content:flex-end; margin-bottom:10px;">
-      <button class="btn-export" id="btn-export-mapa-calor" data-lh="20">⬇ Exportar mapa de calor</button>
-    </div>
-    <div id="mapa-calor-vista">
-      <div class="empty-state"><div class="e-icon">🔥</div><div class="e-text">Cargá un Excel para ver</div></div>
-    </div>
-    <div style="display:flex; justify-content:flex-end; margin:10px 0;">
-      <button class="btn-export" id="btn-export-tendencia" data-lh="21">⬇ Exportar tendencia</button>
-    </div>
-    <div id="tendencia-vista">
-      <div class="empty-state"><div class="e-icon">📈</div><div class="e-text">Cargá un Excel para ver</div></div>
-    </div>
-  </div>
-
-</div><!-- /main -->
-
-<!-- REALIZADOS PAGE -->
-<div class="real-page" id="realizados-page">
-  <div class="real-page-inner">
-    <div class="real-header">
-      <div>
-        <div class="real-title">INFORMES REALIZADOS</div>
-        <div class="real-subtitle" id="real-subtitle">Estudios con informe (I/F) por Médico Informante</div>
-        <div class="nota-demora" id="real-nota"></div>
-      </div>
-      <button class="btn-back-real" data-lh="22">← Volver</button>
-    </div>
-
-    <div class="real-summary">
-      <div class="real-sum-card">
-        <div class="real-sum-label">Total Informados</div>
-        <div class="real-sum-val" id="real-total">—</div>
-      </div>
-      <div class="real-sum-card">
-        <div class="real-sum-label">Médicos Activos</div>
-        <div class="real-sum-val" id="real-medicos">—</div>
-      </div>
-      <div class="real-sum-card">
-        <div class="real-sum-label">Demora mediana general</div>
-        <div class="real-sum-val amber" id="real-tiempo">—</div>
-      </div>
-      <div class="real-sum-card">
-        <div class="real-sum-label">P90 general</div>
-        <div class="real-sum-val" id="real-p90">—</div>
-      </div>
-    </div>
-
-    <div class="real-table-wrap">
-      <div class="real-table-header">
-        <div class="real-table-title">Detalle por Médico Informante</div>
-        <button class="btn-export" data-lh="23" data-export="realizados">⬇ Exportar Excel</button>
-        <button class="btn-export" style="margin-left:6px;" title="Descargar y compartir por email/WhatsApp" data-lh="24" data-export="realizados">📤 Compartir</button>
-      </div>
-      <div style="overflow-x:auto; max-height:65vh; overflow-y:auto;">
-        <table class="real-table">
-          <thead><tr>
-            <th>#</th>
-            <th>Médico Informante</th>
-            <th style="text-align:center">Informes</th>
-            <th>Participación</th>
-          </tr></thead>
-          <tbody id="real-tbody"></tbody>
-        </table>
-      </div>
-    </div>
-  </div>
-</div>
-
-<!-- TIEMPO PAGE -->
-<div class="real-page" id="tiempo-page">
-  <div class="real-page-inner">
-    <div class="real-header">
-      <div>
-        <div class="real-title" style="color:var(--amber)">DEMORA MEDIANA DE INFORME</div>
-        <div class="real-subtitle" id="tiempo-subtitle">Demora mediana de informe por modalidad</div>
-        <div class="nota-demora" id="tiempo-nota"></div>
-      </div>
-      <button class="btn-back-real" data-lh="25">← Volver</button>
-    </div>
-
-    <div class="real-summary">
-      <div class="real-sum-card">
-        <div class="real-sum-label">Demora mediana general</div>
-        <div class="real-sum-val amber" id="tiempo-avg">—</div>
-      </div>
-      <div class="real-sum-card">
-        <div class="real-sum-label">P90 general</div>
-        <div class="real-sum-val" id="tiempo-p90">—</div>
-      </div>
-      <div class="real-sum-card">
-        <div class="real-sum-label">Modalidades con informes</div>
-        <div class="real-sum-val" id="tiempo-modalidades">—</div>
-      </div>
-      <div class="real-sum-card">
-        <div class="real-sum-label">Total Informes Analizados</div>
-        <div class="real-sum-val" id="tiempo-total">—</div>
-      </div>
-    </div>
-
-    <div class="real-table-wrap">
-      <div class="real-table-header">
-        <div class="real-table-title">Detalle por modalidad</div>
-        <button class="btn-export" data-lh="26">⬇ Exportar Excel</button>
-        <button class="btn-export" style="margin-left:6px;" title="Descargar y compartir por email/WhatsApp" data-lh="27">📤 Compartir</button>
-      </div>
-      <div style="overflow-x:auto; max-height:65vh; overflow-y:auto;">
-        <table class="real-table">
-          <thead><tr>
-            <th>Modalidad</th>
-            <th style="text-align:center">Demora mediana (días)</th>
-            <th style="text-align:center">P90 (días)</th>
-            <th style="text-align:center">Informes analizados</th>
-          </tr></thead>
-          <tbody id="tiempo-tbody"></tbody>
-        </table>
-      </div>
-    </div>
-  </div>
-</div>
-
-<!-- MODAL -->
-<div class="modal-overlay" id="modal-overlay" data-lh="28">
-  <div class="modal-drawer">
-    <div class="modal-head">
-      <div class="modal-bar" id="modal-bar"></div>
-      <div style="flex:1">
-        <div class="modal-head-title" id="modal-title">Detalle</div>
-        <div class="modal-head-count" id="modal-count"></div>
-      </div>
-      <button class="modal-close" data-lh="29">✕</button>
-    </div>
-    <div class="modal-toolbar">
-      <input class="modal-search" id="modal-search" type="text" placeholder="🔍  Buscar por paciente, médico, prestación…" data-lh="30"/>
-      <div class="export-wrap" id="modal-export">
-        <button class="btn-export" data-lh="31">⬇ Exportar Excel</button>
-        <div class="export-menu" id="export-menu"></div>
-      </div>
-    </div>
-    <div class="modal-nota" id="modal-nota" style="display:none"></div>
-    <div class="modal-body">
-      <table class="modal-table">
-        <thead id="modal-thead"></thead>
-        <tbody id="modal-tbody"></tbody>
-      </table>
-    </div>
-    <div class="modal-footer">
-      <span id="modal-footer-count"></span>
-      <span>Presioná <kbd style="background:var(--glass);padding:1px 6px;border-radius:3px;border:1px solid var(--border)">Esc</kbd> para cerrar</span>
-    </div>
-  </div>
-</div>
-
-<script src="lumen-h-medico.js?v=86f51110"></script>
-<script src="vendor/xlsx.full.min.js?v=cc015130" integrity="sha384-EnyY0/GSHQGSxSgMwaIPzSESbqoOLSexfnSMN2AP+39Ckmn92stwABZynq1JyzdT" crossorigin="anonymous"></script>
-<script src="vendor/exceljs.min.js?v=7e49da68" integrity="sha384-Pqp51FUN2/qzfxZxBCtF0stpc9ONI6MYZpVqmo8m20SoaQCzf+arZvACkLkirlPz" crossorigin="anonymous"></script>
-<script src="vendor/chart.umd.min.js?v=e9b0f875" integrity="sha384-DhxhYObIMeMNGyAG7iK11OHzBIKyEIeRL0ad1iFPAOwZB8iirUlTT0O/WJJUk8+o" crossorigin="anonymous"></script>
-<script src="spcd-utils.js?v=ab2ad34c"></script>
-<script src="spcd-dialog.js?v=839b3ff0"></script>
-<!-- Fase 7b: lectura de medico_sla con la sesión de Auth. SDK con versión exacta (la misma que usa la página de plazos); si no carga, rigen los plazos del código. -->
 <script src="vendor/supabase.js?v=8816af04" integrity="sha384-A97u3Qnt9GZHURO9YJZRe7VQgGUeFzcv6I1oIGnUTxQrCxnpQMwR0/G8F2zt9abZ" crossorigin="anonymous"></script>
 <script src="spcd-supabase.js?v=03ee9f60"></script>
-
-<script src="medico.js?v=c92033a7"></script>
-<script src="medico-metricas.js?v=d31573db"></script>
-<!-- Toast de notificaciones (para showToast de spcd-utils.js) -->
-<div class="toast" id="toast"></div>
-
-<script src="spcd-bg.js?v=13886e5f"></script>
-<script src="spcd-share.js?v=bdc21ec2"></script>
-<script src="spcd-excel-template.js?v=a280d8a1"></script>
-<script src="chatbot.js?v=6ea9047b"></script>
+<script src="panel-medico-xlsx.js?v=ac5a8e6c"></script>
+<script src="panel-medico.js?v=07d375ec"></script>
 <script src="spcd-sesion-barra.js?v=5025c14c"></script>
-<script src="spcd-historial.js?v=33e9cfbd"></script>
-<script>
-/* historial de pestañas (06/11/2026): la flecha atrás vuelve a la pestaña anterior */
-(function () {
-  if (!window.SpcdHistorial || typeof switchTab !== 'function') return;
-  var orig = switchTab;
-  var ids = Array.prototype.map.call(document.querySelectorAll('.tab-btn[data-tab]'), function (b) { return b.getAttribute('data-tab'); });
-  function boton(id) { return document.querySelector('.tab-btn[data-tab="' + id + '"]'); }
-  window.switchTab = switchTab = function (id, btn) { try { return orig.apply(this, arguments); } finally { SpcdHistorial.cambio(id); } };
-  SpcdHistorial.pestanas({
-    validas: ids,
-    actual: function () { var a = document.querySelector('.tab-pane.active'); return a ? a.id : null; },
-    aplicar: function (id) { var b = boton(id); if (b && document.getElementById(id)) orig(id, b); }
-  });
-})();
-</script>
 </body>
+</html>

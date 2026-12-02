@@ -1,0 +1,298 @@
+/* Panel médico · informes pendientes por servicio (Visual Médica → Lumen)
+   Lógica de estado/semáforo + interfaz. Sin handlers inline (CSP estricta). Los datos NO viajan en el repo:
+   llegan por el botón Actualizar (userscript puente) y quedan en el localStorage de este navegador. */
+(function () {
+'use strict';
+const LS_KEY = 'lumen_inf_pendientes_v1';
+const MODMAP = {C:'CR', U:'US', T:'CT', M:'MR', N:'NM'};
+const BASE_SERVS = ['Rayos X','Ecografía','Ecodoppler','Tomografía','Resonancia'];
+const SERV_LABEL = {'Rayos X':'Rayos X','Ecografía':'Ecografía','Ecodoppler':'Ecodoppler','Tomografía':'Tomografía','Resonancia':'Resonancia magnética','Otros':'Otros'};
+const ESTADOS = {S:'SIN INFORME', P:'PRELIMINAR', B:'BLOQUEADO'};
+const SEMN = {V:'Verde', A:'Ámbar', R:'Rojo'};
+const LIM = { prio:[24,36], normal:[48,72] };      // horas: verde ≤ a, ámbar ≤ b, rojo > b
+
+function servicioDe(mod, desc){
+  if (mod === 'CR') return 'Rayos X';
+  if (mod === 'CT') return 'Tomografía';
+  if (mod === 'MR') return 'Resonancia';
+  if (mod === 'US') return /^DOPP/i.test(desc) ? 'Ecodoppler' : 'Ecografía';
+  return 'Otros';
+}
+function prefijoPrioridad(desc){
+  const m = /^\s*(ART|URG|INT)(?![A-ZÁÉÍÓÚÑ])/i.exec(desc);
+  return m ? m[1].toUpperCase() : '';
+}
+const p2 = x => String(x).padStart(2,'0');
+function fmtCorta(ts){ const d = new Date(ts); return p2(d.getDate())+'-'+p2(d.getMonth()+1)+'-'+p2(d.getFullYear()%100)+' '+p2(d.getHours())+':'+p2(d.getMinutes()); }
+function fmtTs(ts, seg){
+  const d = new Date(ts);
+  return p2(d.getDate())+'-'+p2(d.getMonth()+1)+'-'+d.getFullYear()+' '+p2(d.getHours())+':'+p2(d.getMinutes())+(seg ? ':'+p2(d.getSeconds()) : '');
+}
+function fmtEdad(h){
+  if (h < 24) return Math.floor(h) + ' h';
+  return Math.floor(h/24) + ' d ' + Math.floor(h%24) + ' h';
+}
+
+/* Convierte filas crudas del visor → filas de trabajo. Excluye Cámara gamma (NM). */
+function build(raw){
+  let excl = 0; const rows = [];
+  raw.forEach((x, i) => {
+    if (x.mod === 'NM') { excl++; return; }
+    const m = /^(\d{2})-(\d{2})-(\d{4}) (\d{2}):(\d{2})/.exec(x.f || '');
+    if (!m) return;
+    const ts = new Date(+m[3], +m[2]-1, +m[1], +m[4], +m[5]).getTime();
+    const acts = x.acts || '';
+    const est = /Bloqueado/i.test(acts) ? 'B' : /Preliminar/i.test(acts) ? 'P' : 'S';
+    const accFull = x.acc || '', numerico = /^\d{9,}$/.test(accFull);
+    const desc = x.desc || '';
+    rows.push({ i, ts, fecha: fmtCorta(ts), mod: x.mod, desc, est, accFull, numerico,
+      acc: numerico ? accFull.slice(0,-2) : '', prio: prefijoPrioridad(desc),
+      protocolo: /protocolos rápidos|biblioteca/i.test(desc), serv: servicioDe(x.mod, desc),
+      orden: numerico ? accFull.slice(0,-2) : 'x'+i, h: 0, sem: 'V', semN: 0 });
+  });
+  rows.sort((a,b) => a.ts - b.ts);
+  return { rows, excl };
+}
+/* Semáforo por horas desde la fecha del estudio */
+function semaforo(r, now){
+  r.h = Math.max(0, (now - r.ts) / 36e5);
+  const L = r.prio ? LIM.prio : LIM.normal;
+  r.sem = r.h <= L[0] ? 'V' : r.h <= L[1] ? 'A' : 'R';
+  r.semN = r.sem === 'R' ? 3 : r.sem === 'A' ? 2 : 1;
+  return r.sem;
+}
+function serviciosPresentes(rows){
+  const s = BASE_SERVS.slice();
+  if (rows.some(r => r.serv === 'Otros')) s.push('Otros');
+  return s;
+}
+function resumen(rows, now){
+  rows.forEach(r => semaforo(r, now));
+  const servs = serviciosPresentes(rows);
+  const o = { total: rows.length, est:{S:0,P:0,B:0}, prio:0, sem:{V:0,A:0,R:0}, sinAcc:0, ordenes:0, servs, porServ:{} };
+  const ord = new Set();
+  servs.forEach(s => { o.porServ[s] = { total:0, S:0, P:0, B:0, prio:0, V:0, A:0, R:0, pV:0, pA:0, pR:0, nV:0, nA:0, nR:0, maxH:0 }; });
+  rows.forEach(r => {
+    o.est[r.est]++; o.sem[r.sem]++; ord.add(r.orden);
+    if (r.prio) o.prio++;
+    if (!r.numerico) o.sinAcc++;
+    const p = o.porServ[r.serv];
+    p.total++; p[r.est]++; p[r.sem]++; if (r.prio) p.prio++;
+    p[(r.prio ? 'p' : 'n') + r.sem]++;
+    p.maxH = Math.max(p.maxH, r.h);
+  });
+  o.ordenes = ord.size;
+  return o;
+}
+
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $ = (sel, el = document) => el.querySelector(sel);
+
+const S = { raw: [], rows: [], excl: 0, res: null, updatedAt: null, origen: 'inicial' };
+const UI = { sortK: 'ts', sortD: 1, busy: false, bridge: false, timer: null };
+
+/* ───── persistencia local (liviana, con try/catch) ───── */
+function guardar(){ try { localStorage.setItem(LS_KEY, JSON.stringify({ ts: S.updatedAt, rows: S.raw })); } catch (e) { /* sin storage */ } }
+function cargarGuardado(){
+  try {
+    const g = JSON.parse(localStorage.getItem(LS_KEY) || 'null');
+    if (g && Array.isArray(g.rows) && g.ts) { S.raw = g.rows; S.updatedAt = g.ts; S.origen = 'visor'; }
+  } catch (e) { /* ignorar */ }
+}
+
+/* ───── armado de datos y pintado ───── */
+function recalcular(){
+  const b = build(S.raw); S.rows = b.rows; S.excl = b.excl;
+  S.res = resumen(S.rows, Date.now());
+}
+function desdeStr(){ const d = new Date(); d.setDate(d.getDate() - 45); return p2(d.getDate())+'-'+p2(d.getMonth()+1)+'-'+d.getFullYear(); }
+
+function banner(tipo, html){
+  $('#banner').innerHTML = html ? '<div class="bn '+tipo+'"><div>'+html+'</div></div>' : '';
+}
+function paintInfo(){
+  $('#updInfo').innerHTML = S.updatedAt
+    ? 'Última actualización: <b>'+fmtTs(S.updatedAt, true)+'</b>'
+    : 'Sin datos todavía<br>Presioná <b>Actualizar</b> para leer el visor';
+  $('#chips').innerHTML = [['Fecha', desdeStr()+' → hoy (45 días)'],['Modalidad','todas'],['Centro','H. ITALIANO'],['Informes','Sin informar · Preliminar · Audio']]
+    .map(([k,v]) => '<span class="chip">'+k+': <b>'+esc(v)+'</b></span>').join('');
+  $('#notaExcl').textContent = 'Cámara gamma está excluida del dashboard' + (S.excl ? ' ('+S.excl+' registro'+(S.excl>1?'s':'')+' leído'+(S.excl>1?'s':'')+' y descartado'+(S.excl>1?'s':'')+').' : '.');
+}
+function paintResumen(){
+  const R = S.res;
+  const kpi = (cls,l,n,h) => '<div class="card kpi '+cls+'"><div class="l">'+l+'</div><div class="n">'+n+'</div><div class="h">'+h+'</div></div>';
+  $('#kpis').innerHTML = [
+    kpi('', 'Registros pendientes', R.total, R.ordenes+' órdenes (acceso sin 2 últ. dígitos)'),
+    kpi('R', '● Rojo', R.sem.R, 'fuera de plazo'),
+    kpi('A', '● Ámbar', R.sem.A, 'en riesgo'),
+    kpi('V', '● Verde', R.sem.V, 'dentro de plazo'),
+    kpi('g', '⚑ Prioritarios', R.prio, 'ART · URG · INT'),
+    kpi('s', 'Sin informe', R.est.S, 'ni preliminar ni finalizado'),
+    kpi('p', 'Preliminar', R.est.P, 'informado, sin firmar'),
+    kpi('b', 'Bloqueado', R.est.B, 'informe bloqueado')
+  ].join('');
+
+  $('#servs').innerHTML = R.servs.map(s => {
+    const p = R.porServ[s], t = p.total || 1;
+    const seg = (k,c) => p[k] ? '<i class="'+c+'" style="width:'+(p[k]/t*100).toFixed(2)+'%" title="'+ESTADOS[k]+': '+p[k]+'"></i>' : '';
+    const tag = (k) => '<span class="tag '+k+(p[k]?'':' zero')+'">● '+SEMN[k]+' '+p[k]+'</span>';
+    return '<div class="card serv"><div class="top"><span class="nm">'+SERV_LABEL[s]+'</span><span class="tot">'+p.total+'</span></div>'
+      + '<div class="bar">'+seg('S','s-bg')+seg('P','p-bg')+seg('B','b-bg')+'</div>'
+      + '<div class="leg"><span><i class="sw s-bg"></i>Sin informe <b>'+p.S+'</b></span><span><i class="sw p-bg"></i>Prelim. <b>'+p.P+'</b></span><span><i class="sw b-bg"></i>Bloq. <b>'+p.B+'</b></span></div>'
+      + '<div class="extra">'+tag('R')+tag('A')+tag('V')+'</div>'
+      + '<div class="extra"><span class="tag prio'+(p.prio?'':' zero')+'">⚑ '+p.prio+' prioritarios</span><span class="tag">máx '+(p.total?fmtEdad(p.maxH):'—')+'</span></div></div>';
+  }).join('');
+
+  const cell = (n,k,g,first) => '<td class="c'+k+' '+g+(first?' first':'')+'">'+(n||'·')+'</td>';
+  const tot = {pV:0,pA:0,pR:0,nV:0,nA:0,nR:0,total:0};
+  let h = '<table class="heat"><thead><tr><th rowspan="2">Servicio</th><th colspan="3" class="grp gp">⚑ PRIORITARIOS<small>ART · URG · INT — límite 24 h / 36 h</small></th><th colspan="3" class="grp gn">NO PRIORITARIOS<small>resto — límite 48 h / 72 h</small></th><th rowspan="2" class="num">Total</th></tr>'
+    + '<tr><th class="c sp gp first">Verde</th><th class="c gp">Ámbar</th><th class="c gp">Rojo</th><th class="c sp gn first">Verde</th><th class="c gn">Ámbar</th><th class="c gn">Rojo</th></tr></thead><tbody>';
+  R.servs.forEach(s => { const p = R.porServ[s]; Object.keys(tot).forEach(k => tot[k] += p[k]);
+    h += '<tr><td>'+SERV_LABEL[s]+'</td>'+cell(p.pV,'V','gp',1)+cell(p.pA,'A','gp')+cell(p.pR,'R','gp')+cell(p.nV,'V','gn',1)+cell(p.nA,'A','gn')+cell(p.nR,'R','gn')+'<td class="num"><b>'+p.total+'</b></td></tr>'; });
+  h += '<tr class="tot"><td>Total</td>'+cell(tot.pV,'V','gp',1)+cell(tot.pA,'A','gp')+cell(tot.pR,'R','gp')+cell(tot.nV,'V','gn',1)+cell(tot.nA,'A','gn')+cell(tot.nR,'R','gn')+'<td class="num">'+tot.total+'</td></tr></tbody></table>';
+  $('#semTbl').innerHTML = h;
+}
+const semHtml = r => '<span class="sem '+r.sem+'"><i></i>'+SEMN[r.sem]+'</span>';
+function paintPrio(){
+  const pr = S.rows.filter(r => r.prio).sort((a,b) => a.ts - b.ts);
+  $('#prioTitle').textContent = '⚑ Prioritarios (ART · URG · INT) — ' + pr.length;
+  $('#prioTbl').innerHTML = '<div class="tw fit"><table class="rowc fit"><thead><tr><th>Fecha</th><th>N° acceso</th><th>Descripción</th><th>Estado</th><th class="num">Antigüedad</th></tr></thead><tbody>'
+    + (pr.length ? pr.map(r => '<tr class="r'+r.sem+'"><td class="dt">'+r.fecha+'</td><td>'+esc(r.acc||'—')+'</td><td class="desc"><span class="flag">⚑</span> '+esc(r.desc)+'</td><td><span class="badge e-'+r.est+'">'+ESTADOS[r.est]+'</span></td><td class="num ed">'+fmtEdad(r.h)+'</td></tr>').join('')
+      : '<tr><td colspan="5" class="mut">Sin estudios prioritarios.</td></tr>') + '</tbody></table></div>';
+}
+function filtrados(){
+  const fs = $('#fServ').value, fe = $('#fEst').value, fm = $('#fSem').value, fp = $('#fPrio').checked, fa = $('#fAcc').checked, ft = $('#fTxt').value.trim().toLowerCase();
+  const rows = S.rows.filter(r => (!fs || r.serv === fs) && (!fe || r.est === fe) && (!fm || r.sem === fm) && (!fp || r.prio) && (!fa || r.numerico)
+    && (!ft || r.desc.toLowerCase().includes(ft) || r.acc.includes(ft) || r.accFull.includes(ft)));
+  const k = UI.sortK, d = UI.sortD;
+  rows.sort((a,b) => { const x = a[k], y = b[k]; return (x < y ? -1 : x > y ? 1 : a.ts - b.ts) * d; });
+  return rows;
+}
+function paintDetalle(){
+  const rows = filtrados();
+  $('#cnt').textContent = rows.length+' de '+S.rows.length+' registros';
+  $('#tbl tbody').innerHTML = rows.map(r => '<tr class="r'+r.sem+(r.numerico?'':' noacc')+'"><td class="dt">'+r.fecha+'</td>'
+    + '<td>'+(r.acc?esc(r.acc):'<span class="mut">—</span>')+(r.numerico?'':(r.accFull?'<span class="pill">alfanum.</span>':'<span class="pill">sin acceso</span>'))+'</td>'
+    + '<td class="desc">'+(r.prio?'<span class="flag">⚑ </span>':'')+(r.desc?esc(r.desc):'<span class="mut">(sin descripción)</span>')+'</td>'
+    + '<td>'+SERV_LABEL[r.serv]+'</td><td><span class="badge e-'+r.est+'">'+ESTADOS[r.est]+'</span></td><td>'+(r.prio?'<span class="flag">⚑ '+r.prio+'</span>':'<span class="mut">—</span>')+'</td>'
+    + '<td class="num ed">'+fmtEdad(r.h)+'</td></tr>').join('');
+}
+function paintAll(){ paintInfo(); paintResumen(); paintPrio(); paintDetalle(); }
+function refrescarSemaforo(){ S.res = resumen(S.rows, Date.now()); paintResumen(); paintPrio(); paintDetalle(); }
+
+/* ───── exportación (cada cuadro, con sus columnas) ───── */
+const SEMX = r => ({ v: SEMN[r.sem], s: r.sem === 'V' ? 2 : r.sem === 'A' ? 3 : 4 });
+function filaDetalle(r){ return [r.fecha, r.acc, r.desc, SERV_LABEL[r.serv], ESTADOS[r.est].charAt(0)+ESTADOS[r.est].slice(1).toLowerCase(), r.prio || '', SEMX(r), fmtEdad(r.h), Math.round(r.h*10)/10]; }
+const COLS_DET = [{h:'Fecha',w:17},{h:'N° acceso (sin 2 últ. dígitos)',w:20},{h:'Descripción',w:60},{h:'Servicio',w:20},{h:'Estado',w:15},{h:'Prioridad',w:11},{h:'Semáforo',w:11},{h:'Antigüedad',w:13},{h:'Horas',w:9}];
+const TABLAS = {
+  resumen(){
+    const R = S.res; const rows = R.servs.map(s => { const p = R.porServ[s]; return [SERV_LABEL[s], p.total, p.S, p.P, p.B, p.prio, p.V, p.A, p.R, Math.round(p.maxH*10)/10]; });
+    rows.push(['Total', R.total, R.est.S, R.est.P, R.est.B, R.prio, R.sem.V, R.sem.A, R.sem.R, Math.round(Math.max(0,...S.rows.map(r=>r.h))*10)/10]);
+    return { name:'Resumen por servicio', cols:[{h:'Servicio',w:22},{h:'Total',w:9},{h:'Sin informe',w:13},{h:'Preliminar',w:12},{h:'Bloqueado',w:12},{h:'Prioritarios',w:12},{h:'Verde',w:9},{h:'Ámbar',w:9},{h:'Rojo',w:9},{h:'Antigüedad máx (h)',w:18}], rows };
+  },
+  sem(){
+    const R = S.res; const t = {pV:0,pA:0,pR:0,nV:0,nA:0,nR:0,total:0};
+    const rows = R.servs.map(s => { const p = R.porServ[s]; Object.keys(t).forEach(k => t[k] += p[k]); return [SERV_LABEL[s], p.pV, p.pA, p.pR, p.nV, p.nA, p.nR, p.total]; });
+    rows.push(['Total', t.pV, t.pA, t.pR, t.nV, t.nA, t.nR, t.total]);
+    return { name:'Semáforo por servicio', cols:[{h:'Servicio',w:22},{h:'Prioritarios · Verde (≤24 h)',w:26},{h:'Prioritarios · Ámbar (24–36 h)',w:28},{h:'Prioritarios · Rojo (>36 h)',w:25},{h:'No prioritarios · Verde (≤48 h)',w:28},{h:'No prioritarios · Ámbar (48–72 h)',w:30},{h:'No prioritarios · Rojo (>72 h)',w:27},{h:'Total',w:9}], rows };
+  },
+  prio(){ return { name:'Prioritarios', cols:COLS_DET, rows:S.rows.filter(r => r.prio).sort((a,b)=>a.ts-b.ts).map(filaDetalle) }; },
+  detalle(){ return { name:'Detalle', cols:COLS_DET, rows:filtrados().map(filaDetalle) }; },
+  detalleTodo(){ return { name:'Detalle', cols:COLS_DET, rows:S.rows.slice().sort((a,b)=>a.ts-b.ts).map(filaDetalle) }; }
+};
+function descargar(bytes, nombre){
+  const url = URL.createObjectURL(new Blob([bytes], { type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
+  const a = document.createElement('a'); a.href = url; a.download = nombre; document.body.appendChild(a); a.click();
+  setTimeout(() => { URL.revokeObjectURL(url); a.remove(); }, 1000);
+}
+function sello(){ const d = new Date(); return d.getFullYear()+p2(d.getMonth()+1)+p2(d.getDate())+'_'+p2(d.getHours())+p2(d.getMinutes()); }
+function exportar(clave){
+  const hojas = clave === 'todo' ? [TABLAS.resumen(), TABLAS.sem(), TABLAS.prio(), TABLAS.detalleTodo()] : [TABLAS[clave]()];
+  const nombre = 'panel-medico_' + (clave === 'todo' ? 'todo' : clave) + '_' + sello() + '.xlsx';
+  descargar(PMXLSX.build(hojas), nombre);
+}
+
+/* ───── puente con el userscript (Actualizar) ───── */
+const post = (m) => window.postMessage(Object.assign({ lumenInf: true, from: 'dashboard' }, m), '*');
+const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+function setBusy(texto){
+  UI.busy = true;
+  const b = $('#btnUpd'); b.disabled = true; b.innerHTML = '<span class="spin"></span> Actualizando…';
+  if (texto) $('#updInfo').innerHTML = esc(texto);
+  clearTimeout(UI.timer);
+  UI.timer = setTimeout(() => { if (UI.busy) { clearBusy(); banner('err', '<b>La actualización tardó demasiado y se canceló.</b> Probá de nuevo.'); paintInfo(); } }, 12 * 60 * 1000);
+}
+function clearBusy(){
+  UI.busy = false; clearTimeout(UI.timer);
+  const b = $('#btnUpd'); b.disabled = false; b.innerHTML = '⟳ Actualizar';
+}
+async function actualizar(){
+  if (UI.busy) return;
+  banner('', '');
+  setBusy('Conectando con el puente…');
+  post({ type:'hello' });
+  await sleep(1200);
+  if (!UI.bridge) {
+    clearBusy(); paintInfo();
+    banner('warn', '<b>No se detecta el userscript “Lumen · Puente Informes pendientes”.</b> Instalalo en Tampermonkey y recargá esta página (el panel tiene que abrirse desde santipitre.github.io/lumen/medico.html).');
+    return;
+  }
+  post({ type:'actualizar', desde: desdeStr() });
+}
+window.addEventListener('message', (e) => {
+  const d = e.data;
+  if (e.source !== window || !d || d.lumenInf !== true || d.from !== 'userscript') return;
+  switch (d.type) {
+    case 'hello': UI.bridge = true; break;
+    case 'estado': if (UI.busy) { $('#updInfo').textContent = d.texto; } break;
+    case 'progreso': if (UI.busy) { $('#updInfo').textContent = 'Leyendo página '+d.pag+' · '+d.leidos+(d.total?' de '+d.total:'')+' registros…'; banner('', ''); } break;
+    case 'login':
+      if (UI.busy) { $('#updInfo').textContent = 'Esperando inicio de sesión…'; }
+      banner('warn', '<b>Visual Médica pide iniciar sesión.</b> Se abrió una pestaña con el visor: iniciá sesión ahí y esta actualización sigue sola (tenés 10 minutos).');
+      break;
+    case 'datos': {
+      S.raw = d.rows; S.updatedAt = d.ts || Date.now(); S.origen = 'visor';
+      guardar(); recalcular(); clearBusy(); paintAll();
+      banner(d.aviso ? 'warn' : 'ok', d.aviso ? '<b>Actualizado con una advertencia:</b> '+esc(d.aviso) : '<b>Actualizado:</b> '+S.res.total+' registros pendientes ('+fmtTs(S.updatedAt, true)+').');
+      break;
+    }
+    case 'error': clearBusy(); paintInfo(); banner('err', '<b>No se pudo actualizar:</b> '+esc(d.mensaje || 'error desconocido')); break;
+    default: break;
+  }
+});
+
+/* ───── arranque ───── */
+function irAtras(){
+  /* igual que spcdVolverAtras: atrás solo si se llegó desde Lumen; si no, al selector de módulos */
+  try { const ref = document.referrer || ''; if (ref && ref.indexOf(location.origin) === 0 && history.length > 1) { history.back(); return; } } catch (e) { /* sigue */ }
+  location.href = 'app.html?screen=roles';
+}
+async function cerrarSesion(){
+  try { localStorage.removeItem('spcd_session'); localStorage.removeItem('spcd_operativo_session'); } catch (e) { /* sin storage */ }
+  try { if (window.sbAuth && window.sbAuth.auth) await Promise.race([window.sbAuth.auth.signOut({ scope: 'local' }), new Promise(r => setTimeout(r, 3000))]); } catch (e) { /* sin sesión auth */ }
+  location.href = 'app.html';
+}
+function init(){
+  cargarGuardado();
+  recalcular();
+  $('#navAtras').addEventListener('click', irAtras);
+  $('#navSalir').addEventListener('click', cerrarSesion);
+  try { const sd = localStorage.getItem('spcd_sede'); if (sd) $('#navSede').textContent = sd; } catch (e) { /* queda 'Sede' */ }
+  $('#fServ').innerHTML = '<option value="">Todos los servicios</option>' + S.res.servs.map(s => '<option value="'+s+'">'+SERV_LABEL[s]+'</option>').join('');
+  ['fServ','fEst','fSem','fPrio','fAcc'].forEach(id => $('#'+id).addEventListener('change', paintDetalle));
+  $('#fTxt').addEventListener('input', paintDetalle);
+  document.querySelectorAll('th.sort').forEach(th => th.addEventListener('click', () => {
+    const k = th.dataset.k;
+    if (UI.sortK === k) UI.sortD = -UI.sortD; else { UI.sortK = k; UI.sortD = 1; }
+    paintDetalle();
+  }));
+  document.querySelectorAll('[data-exp]').forEach(b => b.addEventListener('click', () => exportar(b.dataset.exp)));
+  $('#btnAll').addEventListener('click', () => exportar('todo'));
+  $('#btnUpd').addEventListener('click', actualizar);
+  paintAll();
+  if (!S.updatedAt) banner('warn', '<b>Todavía no hay datos.</b> Presioná <b>⟳ Actualizar</b>: el panel lee Visual Médica en segundo plano (requiere el userscript “Lumen · Puente Informes pendientes”).');
+  setInterval(refrescarSemaforo, 60 * 1000);      // los colores avanzan solos con el reloj
+  post({ type:'hello' });
+}
+init();
+})();
