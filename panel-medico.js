@@ -1,6 +1,6 @@
 /* Panel médico · informes pendientes por servicio (Visual Médica → Lumen)
    Lógica de estado/semáforo + interfaz. Sin handlers inline (CSP estricta). Los datos NO viajan en el repo:
-   llegan por el botón Actualizar (userscript puente) y quedan en el localStorage de este navegador. */
+   llegan por el botón Actualizar (bot de Python de la PC, vía Supabase) y quedan en el localStorage de este navegador. */
 (function () {
 'use strict';
 const LS_KEY = 'lumen_inf_pendientes_v1';
@@ -89,7 +89,7 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>'
 const $ = (sel, el = document) => el.querySelector(sel);
 
 const S = { raw: [], rows: [], excl: 0, res: null, updatedAt: null, origen: 'inicial' };
-const UI = { sortK: 'ts', sortD: 1, busy: false, bridge: false, timer: null };
+const UI = { sortK: 'ts', sortD: 1, busy: false, timer: null };
 
 /* ───── persistencia local (liviana, con try/catch) ───── */
 function guardar(){ try { localStorage.setItem(LS_KEY, JSON.stringify({ ts: S.updatedAt, rows: S.raw })); } catch (e) { /* sin storage */ } }
@@ -212,54 +212,196 @@ function exportar(clave){
   descargar(PMXLSX.build(hojas), nombre);
 }
 
-/* ───── puente con el userscript (Actualizar) ───── */
-const post = (m) => window.postMessage(Object.assign({ lumenInf: true, from: 'dashboard' }, m), '*');
-const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+/* ───── bot de Python (mismo sistema que “Sin Derivantes”) ─────
+   Actualizar lanza el bot local (lumeninformes://) y el panel sigue su avance por Supabase
+   (bot_corridas / bot_comandos, bot = 'informes'). Si falta la sesión del visor, el login se pide acá mismo. */
+const BOT = 'informes', BOT_PROTO = 'lumeninformes://actualizar';
+const BOT_FIN = ['terminada', 'error', 'cancelada'];
+const BOT_COLS = 'id,estado,mensaje,etapa,progreso,total,procesados,clave_publica,login_intentos,creada,actualizada';
+const BP = { id: null, prevId: null, timer: null, desde: 0, enTick: false, loginEnviado: null };
+const hayCanal = () => typeof sbQuery === 'function' && typeof getSBHeaders === 'function' && !!window.sbAuth;
+async function haySesionSb(){
+  try { const r = await window.sbAuth.auth.getSession(); return !!(r && r.data && r.data.session); } catch (e) { return false; }
+}
+async function ultimaCorrida(cols){
+  const r = await sbQuery('bot_corridas', 'bot=eq.' + BOT + '&order=creada.desc&limit=1&select=' + cols);
+  return (r && r[0]) || null;
+}
+const corridaViva = (c) => !!c && BOT_FIN.indexOf(c.estado) < 0 && !!c.actualizada && (Date.now() - new Date(c.actualizada).getTime() < 90000);
+
 function setBusy(texto){
   UI.busy = true;
   const b = $('#btnUpd'); b.disabled = true; b.innerHTML = '<span class="spin"></span> Actualizando…';
   if (texto) $('#updInfo').innerHTML = esc(texto);
   clearTimeout(UI.timer);
-  UI.timer = setTimeout(() => { if (UI.busy) { clearBusy(); banner('err', '<b>La actualización tardó demasiado y se canceló.</b> Probá de nuevo.'); paintInfo(); } }, 12 * 60 * 1000);
+  UI.timer = setTimeout(() => { if (UI.busy) { botFin(); paintInfo(); banner('err', '<b>La actualización tardó demasiado y se canceló.</b> Probá de nuevo.'); } }, 20 * 60 * 1000);
 }
 function clearBusy(){
   UI.busy = false; clearTimeout(UI.timer);
   const b = $('#btnUpd'); b.disabled = false; b.innerHTML = '⟳ Actualizar';
 }
+function botFin(){
+  clearInterval(BP.timer); BP.timer = null; BP.id = null; BP.prevId = null;
+  loginBox(null); clearBusy();
+}
+function lanzarBot(){
+  try { window.location.href = BOT_PROTO; } catch (e) { console.warn('protocolo lumeninformes no disponible:', e); }
+}
 async function actualizar(){
   if (UI.busy) return;
-  banner('', '');
-  setBusy('Conectando con el puente…');
-  post({ type:'hello' });
-  await sleep(1200);
-  if (!UI.bridge) {
+  banner('', ''); loginBox(null);
+  setBusy('Buscando el bot…');
+  if (!hayCanal() || !(await haySesionSb())) {
     clearBusy(); paintInfo();
-    banner('warn', '<b>No se detecta el userscript “Lumen · Puente Informes pendientes”.</b> Instalalo en Tampermonkey y recargá esta página (el panel tiene que abrirse desde santipitre.github.io/lumen/medico.html).');
+    banner('warn', '<b>Tu sesión de Lumen no está conectada al servidor.</b> Cerrá sesión, volvé a entrar a Lumen y abrí el Panel médico de nuevo (el bot se maneja desde una sesión con permisos de administración).');
     return;
   }
-  post({ type:'actualizar', desde: desdeStr() });
-}
-window.addEventListener('message', (e) => {
-  const d = e.data;
-  if (e.source !== window || !d || d.lumenInf !== true || d.from !== 'userscript') return;
-  switch (d.type) {
-    case 'hello': UI.bridge = true; break;
-    case 'estado': if (UI.busy) { $('#updInfo').textContent = d.texto; } break;
-    case 'progreso': if (UI.busy) { $('#updInfo').textContent = 'Leyendo página '+d.pag+' · '+d.leidos+(d.total?' de '+d.total:'')+' registros…'; banner('', ''); } break;
-    case 'login':
-      if (UI.busy) { $('#updInfo').textContent = 'Esperando inicio de sesión…'; }
-      banner('warn', '<b>Visual Médica pide iniciar sesión.</b> Se abrió una pestaña con el visor: iniciá sesión ahí y esta actualización sigue sola (tenés 10 minutos).');
-      break;
-    case 'datos': {
-      S.raw = d.rows; S.updatedAt = d.ts || Date.now(); S.origen = 'visor';
-      guardar(); recalcular(); clearBusy(); paintAll();
-      banner(d.aviso ? 'warn' : 'ok', d.aviso ? '<b>Actualizado con una advertencia:</b> '+esc(d.aviso) : '<b>Actualizado:</b> '+S.res.total+' registros pendientes ('+fmtTs(S.updatedAt, true)+').');
-      break;
-    }
-    case 'error': clearBusy(); paintInfo(); banner('err', '<b>No se pudo actualizar:</b> '+esc(d.mensaje || 'error desconocido')); break;
-    default: break;
+  let u = null;
+  try { u = await ultimaCorrida(BOT_COLS); }
+  catch (e) {
+    clearBusy(); paintInfo();
+    banner('err', '<b>No pude consultar el canal del bot.</b> ' + esc(e && e.message || e));
+    return;
   }
-});
+  BP.loginEnviado = null;
+  if (corridaViva(u)) {                        // ya hay una corrida andando: se sigue esa, no se lanza otra
+    BP.id = u.id; BP.prevId = null;
+    $('#updInfo').textContent = 'Retomando la corrida en curso…';
+  } else {
+    BP.id = null; BP.prevId = u ? u.id : null; BP.desde = Date.now();
+    $('#updInfo').textContent = 'Iniciando el bot…';
+    lanzarBot();
+  }
+  clearInterval(BP.timer); BP.timer = setInterval(botTick, 2000); botTick();
+}
+async function botTick(){
+  if (BP.enTick) return;
+  BP.enTick = true;
+  try {
+    if (!BP.id) {
+      const u = await ultimaCorrida(BOT_COLS);
+      if (u && u.id !== BP.prevId) { BP.id = u.id; BP.prevId = null; }
+      else {
+        if ((Date.now() - BP.desde) > 45000) {
+          botFin(); paintInfo();
+          banner('err', '<b>El bot no arrancó.</b> Si Chrome preguntó «¿Abrir LumenBot?», aceptalo (tildá “Permitir siempre”). Si es la primera vez en esta PC, hay que correr una vez <code>Instalar-Lumenpanel.ps1</code> (registra <code>lumeninformes://</code>). <button class="btn ghost" type="button" data-act="reintentar">Reintentar</button>');
+        }
+        return;
+      }
+    }
+    const r = await sbQuery('bot_corridas', 'id=eq.' + BP.id + '&select=' + BOT_COLS);
+    const c = r && r[0]; if (!c) return;
+    if (c.estado === 'terminada') { const id = c.id; botFin(); await traerDatos(id); return; }
+    if (c.estado === 'error') { botFin(); paintInfo(); banner('err', '<b>El bot no pudo actualizar:</b> ' + esc(c.mensaje || 'error desconocido')); return; }
+    if (c.estado === 'cancelada') { botFin(); paintInfo(); banner('warn', 'Actualización cancelada.'); return; }
+    if (c.estado !== 'esperando_login' && c.actualizada && (Date.now() - new Date(c.actualizada).getTime()) > 120000) {
+      botFin(); paintInfo(); banner('err', '<b>El bot dejó de responder</b> (sin señales hace más de 2 minutos). Volvé a apretar Actualizar.'); return;
+    }
+    botPinta(c);
+  } catch (e) { console.warn('[panel-medico] bot', e); }
+  finally { BP.enTick = false; }
+}
+function botPinta(c){
+  const pct = c.progreso != null ? Math.max(0, Math.min(100, c.progreso)) : null;
+  const esperaLogin = c.estado === 'esperando_login';
+  const txt = esperaLogin ? 'Esperando tu inicio de sesión…' : ((c.etapa || 'Trabajando…') + (pct != null ? ' · ' + pct + ' %' : ''));
+  $('#updInfo').innerHTML = esc(txt) + (!esperaLogin && c.mensaje ? '<br><span class="mut">' + esc(c.mensaje) + '</span>' : '')
+    + (!esperaLogin && pct != null ? '<div class="pbar"><i style="width:' + pct + '%"></i></div>' : '');
+  loginBox(c);
+}
+async function traerDatos(id){
+  let inf = null;
+  try { const r = await sbQuery('bot_corridas', 'id=eq.' + id + '&select=resumen'); inf = r && r[0] && r[0].resumen && r[0].resumen.informes; }
+  catch (e) { console.warn('[panel-medico] datos', e); }
+  if (!inf || !Array.isArray(inf.rows)) { paintInfo(); banner('err', '<b>El bot terminó pero no dejó datos.</b> Probá de nuevo.'); return; }
+  aplicarDatos(inf, true);
+}
+function aplicarDatos(inf, avisar){
+  S.raw = inf.rows; S.updatedAt = inf.ts || Date.now(); S.origen = 'bot';
+  guardar(); recalcular(); paintAll();
+  if (avisar) banner(inf.aviso ? 'warn' : 'ok', inf.aviso ? '<b>Actualizado con una advertencia:</b> ' + esc(inf.aviso) : '<b>Actualizado:</b> ' + S.res.total + ' registros pendientes (' + fmtTs(S.updatedAt, true) + ').');
+}
+/* Al abrir: si hay una lectura más nueva que la guardada en este navegador, se toma; y si hay una corrida andando, se retoma. */
+async function sincronizarConBot(){
+  try {
+    if (!hayCanal() || !(await haySesionSb())) return;
+    const r = await sbQuery('bot_corridas', 'bot=eq.' + BOT + '&estado=eq.terminada&order=creada.desc&limit=1&select=resumen');
+    const inf = r && r[0] && r[0].resumen && r[0].resumen.informes;
+    if (inf && Array.isArray(inf.rows) && inf.ts && inf.ts > (S.updatedAt || 0)) { aplicarDatos(inf, false); banner('', ''); }
+    const u = await ultimaCorrida(BOT_COLS);
+    if (!UI.busy && corridaViva(u)) {
+      BP.id = u.id; BP.prevId = null; BP.desde = Date.now();
+      setBusy('Retomando la corrida en curso…');
+      clearInterval(BP.timer); BP.timer = setInterval(botTick, 2000); botTick();
+    }
+  } catch (e) { /* sin canal: queda lo guardado en este navegador */ }
+}
+
+/* Login del visor dentro del panel: la contraseña se cifra acá con la clave pública que publicó el bot
+   (RSA-OAEP). Solo el Chromium del bot, en esta PC, puede descifrarla; nunca se guarda en ningún lado. */
+function loginBox(c){
+  const box = $('#botLogin');
+  const ver = !!c && c.estado === 'esperando_login' && !!c.clave_publica;
+  if (!ver) { if (box.dataset.k) { box.innerHTML = ''; box.dataset.k = ''; } return; }
+  const bloq = (c.login_intentos || 0) >= 2, k = c.id + '|' + c.clave_publica.slice(-16) + '|' + bloq;
+  if (box.dataset.k !== k) {
+    box.dataset.k = k;
+    let u = ''; try { u = localStorage.getItem('bp_usuario_visor') || ''; } catch (e) { /* sin storage */ }
+    box.innerHTML = '<form class="blogin" id="blForm">'
+      + '<div class="t">🔐 Ingresá a Visual Médica</div>'
+      + '<div class="s">Usuario y contraseña del visor. Viajan cifrados al bot de esta PC y no se guardan.</div>'
+      + (bloq ? '' : '<div class="row"><input id="blU" placeholder="Usuario" autocomplete="username" maxlength="25" value="' + esc(u) + '">'
+        + '<input id="blP" type="password" placeholder="Contraseña" autocomplete="current-password" maxlength="40">'
+        + '<button class="btn" id="blGo" type="submit">Ingresar</button></div>')
+      + '<div class="m" id="blMsg"></div>'
+      + '<div class="alt"><button class="btn ghost" type="button" id="blWin">Abrir ventana del visor</button>'
+      + '<button class="btn ghost" type="button" id="blCan">Cancelar</button></div></form>';
+    $('#blForm').addEventListener('submit', botLogin);
+    $('#blWin').addEventListener('click', () => botComando('abrir_ventana'));
+    $('#blCan').addEventListener('click', () => botComando('cancelar'));
+    const f = $(u ? '#blP' : '#blU'); if (f) setTimeout(() => f.focus(), 60);
+  }
+  $('#blMsg').textContent = c.mensaje || '';
+  const b = $('#blGo');
+  if (b && b.disabled && BP.loginEnviado !== null && c.mensaje !== BP.loginEnviado && !/Ingresando/i.test(c.mensaje || '')) {
+    b.disabled = false; b.textContent = 'Ingresar'; BP.loginEnviado = null;
+    const pp = $('#blP'); if (pp) pp.focus();
+  }
+}
+async function botComando(comando, payload){
+  if (!BP.id) return false;
+  try {
+    const h = await getSBHeaders(); h['Prefer'] = 'return=minimal';
+    const r = await fetch(SUPABASE_URL + '/rest/v1/bot_comandos', { method: 'POST', headers: h,
+      body: JSON.stringify({ corrida_id: BP.id, comando: comando, payload: payload || null }) });
+    if (!r.ok) { banner('err', 'No se pudo enviar la orden al bot (error ' + r.status + '). Puede que tu usuario no tenga permiso de administración.'); return false; }
+  } catch (e) { banner('err', 'No se pudo enviar la orden al bot: ' + esc(e && e.message || e)); return false; }
+  botTick(); return true;
+}
+async function botLogin(ev){
+  ev.preventDefault();
+  const box = $('#botLogin'), k = box.dataset.k;
+  let c = null;
+  try { const r = await sbQuery('bot_corridas', 'id=eq.' + BP.id + '&select=' + BOT_COLS); c = r && r[0]; } catch (e) { console.warn('[panel-medico] login/estado', e); }
+  if (!c || !c.clave_publica) { console.warn('[panel-medico] login: sin clave publica', BP.id, c); return; }
+  const uEl = $('#blU'), pEl = $('#blP'), b = $('#blGo');
+  const u = (uEl.value || '').trim(), pw = pEl.value || '';
+  if (!u || !pw) { (u ? pEl : uEl).focus(); return; }
+  b.disabled = true; b.textContent = 'Ingresando…';
+  try { localStorage.setItem('bp_usuario_visor', u); } catch (e) { /* sin storage */ }
+  try {
+    const der = Uint8Array.from(atob(c.clave_publica), ch => ch.charCodeAt(0));
+    const key = await crypto.subtle.importKey('spki', der, { name: 'RSA-OAEP', hash: 'SHA-256' }, false, ['encrypt']);
+    const ct = await crypto.subtle.encrypt({ name: 'RSA-OAEP' }, key, new TextEncoder().encode(pw));
+    pEl.value = '';
+    BP.loginEnviado = c.mensaje || '';
+    const ok = await botComando('login', { usuario: u, clave: btoa(String.fromCharCode(...new Uint8Array(ct))) });
+    if (!ok) { b.disabled = false; b.textContent = 'Ingresar'; BP.loginEnviado = null; }
+  } catch (e) {
+    b.disabled = false; b.textContent = 'Ingresar'; BP.loginEnviado = null;
+    banner('err', 'No pude cifrar la contraseña: ' + esc(e && e.message || e));
+  }
+}
 
 /* ───── arranque ───── */
 function irAtras(){
@@ -290,9 +432,10 @@ function init(){
   $('#btnAll').addEventListener('click', () => exportar('todo'));
   $('#btnUpd').addEventListener('click', actualizar);
   paintAll();
-  if (!S.updatedAt) banner('warn', '<b>Todavía no hay datos.</b> Presioná <b>⟳ Actualizar</b>: el panel lee Visual Médica en segundo plano (requiere el userscript “Lumen · Puente Informes pendientes”).');
+  $('#banner').addEventListener('click', (e) => { const t = e.target.closest('[data-act]'); if (t && t.dataset.act === 'reintentar') actualizar(); });
+  if (!S.updatedAt) banner('warn', '<b>Todavía no hay datos.</b> Presioná <b>⟳ Actualizar</b>: el bot lee Visual Médica en segundo plano (si el visor pide ingreso, lo hacés acá mismo).');
   setInterval(refrescarSemaforo, 60 * 1000);      // los colores avanzan solos con el reloj
-  post({ type:'hello' });
+  sincronizarConBot();
 }
 init();
 })();
