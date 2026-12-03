@@ -23,7 +23,7 @@
 </script>
   <meta charset="UTF-8"/>
 <meta name="robots" content="noindex, nofollow">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net 'sha256-lyH0J7q9lX0z4yh9nQIuznKtFKhAbUKSzmHGBeQH9IM=' 'sha256-EbYDaP6iY/ctfBMdxiHdoHoCSgl9m11r7hZE0OS8avM=' 'sha256-opKKHEr5MPs3COno4WcjxTkHlvnauEM2HwZp5W/kVPw=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; media-src 'self' blob: data:; connect-src 'self' https://erjdncsnomwymjiaslpx.supabase.co wss://erjdncsnomwymjiaslpx.supabase.co https://cdn.jsdelivr.net; worker-src 'self' blob:; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'"/><style id="lumen-antiframe">html{display:none!important}</style><script>try{if(top!==self){void top.location.href}document.getElementById("lumen-antiframe").remove()}catch(e){}</script>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net 'sha256-lyH0J7q9lX0z4yh9nQIuznKtFKhAbUKSzmHGBeQH9IM=' 'sha256-TTDjsXhGVI/V2+ObA8p+SGns3vXktSZo4BlVS3FX02w=' 'sha256-opKKHEr5MPs3COno4WcjxTkHlvnauEM2HwZp5W/kVPw=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; media-src 'self' blob: data:; connect-src 'self' https://erjdncsnomwymjiaslpx.supabase.co wss://erjdncsnomwymjiaslpx.supabase.co https://cdn.jsdelivr.net; worker-src 'self' blob:; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'"/><style id="lumen-antiframe">html{display:none!important}</style><script>try{if(top!==self){void top.location.href}document.getElementById("lumen-antiframe").remove()}catch(e){}</script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"/>
   <title>Operativo · Lumen by SPITRELLA</title>
   <meta name="apple-mobile-web-app-capable" content="yes"/>
@@ -4755,7 +4755,7 @@ function buildLinkPedidos() {
 async function mostrarLinkPedidos() {
   const link = buildLinkPedidos();
   const mensajeWa = encodeURIComponent(
-    `\u{1F4E6} *Lumen by SPITRELLA \u2014 Solicitud de insumos*\n\nIngres\u00e1 con tu usuario y PIN para crear un pedido:\n${link}\n\nSi es tu primer ingreso, el PIN inicial es (omitido) y te lo va a pedir cambiar.`
+    `\u{1F4E6} *Lumen by SPITRELLA \u2014 Solicitud de insumos*\n\nIngres\u00e1 con tu usuario y PIN para crear un pedido:\n${link}\n\nSi es tu primer ingreso, pedile el PIN al administrador.`
   );
   const whatsappLink = `https://wa.me/?text=${mensajeWa}`;
 
