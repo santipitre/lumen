@@ -4,6 +4,7 @@
 (function () {
 'use strict';
 const LS_KEY = 'lumen_inf_pendientes_v1';
+const LS_REV = 'lumen_inf_revision_v1';
 const MODMAP = {C:'CR', U:'US', T:'CT', M:'MR', N:'NM'};
 const BASE_SERVS = ['Rayos X','Ecografía','Ecodoppler','Tomografía','Resonancia'];
 const SERV_LABEL = {'Rayos X':'Rayos X','Ecografía':'Ecografía','Ecodoppler':'Ecodoppler','Tomografía':'Tomografía','Resonancia':'Resonancia magnética','Otros':'Otros'};
@@ -88,7 +89,7 @@ function resumen(rows, now){
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $ = (sel, el = document) => el.querySelector(sel);
 
-const S = { raw: [], rows: [], excl: 0, res: null, updatedAt: null, origen: 'inicial' };
+const S = { raw: [], rows: [], excl: 0, res: null, updatedAt: null, origen: 'inicial', rev: {}, firmas: {} };
 const UI = { sortK: 'ts', sortD: 1, busy: false, timer: null };
 
 /* ───── persistencia local (liviana, con try/catch) ───── */
@@ -100,10 +101,35 @@ function cargarGuardado(){
   } catch (e) { /* ignorar */ }
 }
 
+function guardarRev(){ try { localStorage.setItem(LS_REV, JSON.stringify(S.rev)); } catch (e) { /* sin storage */ } }
+function cargarRevGuardada(){
+  try { const g = JSON.parse(localStorage.getItem(LS_REV) || 'null'); if (g && typeof g === 'object') S.rev = g; } catch (e) { /* ignorar */ }
+}
+
+/* ───── revisión: marca por orden (N° de acceso sin 2 últ. dígitos) ─────
+   revSt: pend (sin revisar) · SIN_INFORME / ERROR_CARGA (revisado) · cambio (cambió de estado desde que se revisó) · na (sin acceso numérico) */
+const REV_TXT = { SIN_INFORME: 'SIN INFORME', ERROR_CARGA: 'ERROR DE CARGA' };
+function aplicarRev(){
+  const F = {};
+  S.rows.forEach(r => { if (r.numerico) (F[r.acc] = F[r.acc] || new Set()).add(r.est); });
+  S.firmas = {};
+  Object.keys(F).forEach(a => { S.firmas[a] = Array.from(F[a]).sort().join('|'); });
+  S.rows.forEach(r => {
+    r.rev = null;
+    if (!r.numerico) { r.revSt = 'na'; r.firma = ''; return; }
+    r.firma = S.firmas[r.acc];
+    const v = S.rev[r.acc];
+    if (!v) { r.revSt = 'pend'; return; }
+    r.rev = v; r.revSt = (v.firma || '') === r.firma ? v.resultado : 'cambio';
+  });
+}
+function estadosTxt(firma){ return String(firma || '').split('|').filter(Boolean).map(k => ESTADOS[k] || k).join(' + ') || '—'; }
+
 /* ───── armado de datos y pintado ───── */
 function recalcular(){
   const b = build(S.raw); S.rows = b.rows; S.excl = b.excl;
   S.res = resumen(S.rows, Date.now());
+  aplicarRev();
 }
 function desdeStr(){ const d = new Date(); d.setDate(d.getDate() - 45); return p2(d.getDate())+'-'+p2(d.getMonth()+1)+'-'+d.getFullYear(); }
 
@@ -161,8 +187,9 @@ function paintPrio(){
       : '<tr><td colspan="5" class="mut">Sin estudios prioritarios.</td></tr>') + '</tbody></table></div>';
 }
 function filtrados(){
-  const fs = $('#fServ').value, fe = $('#fEst').value, fm = $('#fSem').value, fp = $('#fPrio').checked, fa = $('#fAcc').checked, ft = $('#fTxt').value.trim().toLowerCase();
-  const rows = S.rows.filter(r => (!fs || r.serv === fs) && (!fe || r.est === fe) && (!fm || r.sem === fm) && (!fp || r.prio) && (!fa || r.numerico)
+  const fs = $('#fServ').value, fe = $('#fEst').value, fm = $('#fSem').value, fp = $('#fPrio').checked, fa = $('#fAcc').checked, ft = $('#fTxt').value.trim().toLowerCase(), fr = $('#fRev').value;
+  const okRev = r => !fr || (fr === 'por' ? (r.revSt === 'pend' || r.revSt === 'cambio') : fr === 'hecho' ? (r.revSt === 'SIN_INFORME' || r.revSt === 'ERROR_CARGA') : r.revSt === fr);
+  const rows = S.rows.filter(r => (!fs || r.serv === fs) && (!fe || r.est === fe) && (!fm || r.sem === fm) && (!fp || r.prio) && (!fa || r.numerico) && okRev(r)
     && (!ft || r.desc.toLowerCase().includes(ft) || r.acc.includes(ft) || r.accFull.includes(ft)));
   const k = UI.sortK, d = UI.sortD;
   rows.sort((a,b) => { const x = a[k], y = b[k]; return (x < y ? -1 : x > y ? 1 : a.ts - b.ts) * d; });
@@ -175,15 +202,61 @@ function paintDetalle(){
     + '<td>'+(r.acc?esc(r.acc):'<span class="mut">—</span>')+(r.numerico?'':(r.accFull?'<span class="pill">alfanum.</span>':'<span class="pill">sin acceso</span>'))+'</td>'
     + '<td class="desc">'+(r.prio?'<span class="flag">⚑ </span>':'')+(r.desc?esc(r.desc):'<span class="mut">(sin descripción)</span>')+'</td>'
     + '<td>'+SERV_LABEL[r.serv]+'</td><td><span class="badge e-'+r.est+'">'+ESTADOS[r.est]+'</span></td><td>'+(r.prio?'<span class="flag">⚑ '+r.prio+'</span>':'<span class="mut">—</span>')+'</td>'
+    + '<td class="rev">'+revCelda(r)+'</td>'
     + '<td class="num ed">'+fmtEdad(r.h)+'</td></tr>').join('');
+  paintRevBar();
+}
+function revCelda(r){
+  const v = r.rev, cuando = v && v.revisado_en ? 'Revisado ' + fmtTs(v.revisado_en) + (v.veces > 1 ? ' (' + v.veces + ' veces)' : '') : '';
+  if (r.revSt === 'na') return '<span class="mut">—</span>';
+  if (r.revSt === 'pend') return '<span class="mut">por revisar</span>';
+  if (r.revSt === 'cambio') return '<span class="rvb rv-cambio" title="'+esc('Se revisó cuando estaba: '+estadosTxt(v.firma)+'. Ahora: '+estadosTxt(r.firma)+'. '+cuando)+'">↻ CAMBIÓ</span>'
+    + '<div class="obs">era: '+esc(estadosTxt(v.firma))+' · '+esc(REV_TXT[v.resultado] || '')+'</div>';
+  return '<span class="rvb rv-'+r.revSt+'" title="'+esc(cuando)+'">'+(r.revSt === 'SIN_INFORME' ? '✓ ' : '⚠ ')+REV_TXT[r.revSt]+'</span>'
+    + (v.observacion ? '<div class="obs" title="'+esc(v.observacion)+'">'+esc(v.observacion)+'</div>' : '');
+}
+/* resumen de la revisión (por orden) y estado de los botones PLAY / Detener */
+function conteoRev(){
+  const vistos = new Set(), c = { total: 0, SIN_INFORME: 0, ERROR_CARGA: 0, cambio: 0, pend: 0 };
+  S.rows.forEach(r => { if (!r.numerico || vistos.has(r.acc)) return; vistos.add(r.acc); c.total++; c[r.revSt]++; });
+  return c;
+}
+function paintRevBar(){
+  const play = $('#btnPlay'); if (!play) return;
+  const nCola = armarCola().length, c = conteoRev();
+  play.innerHTML = RV.activo ? '<span class="spin"></span> Revisando…' : '▶ PLAY' + (nCola ? ' (' + nCola + ')' : '');
+  play.disabled = RV.activo || UI.busy || !nCola;
+  $('#btnStop').hidden = !RV.activo;
+  if (RV.activo) return;
+  const hechos = c.SIN_INFORME + c.ERROR_CARGA;
+  $('#revInfo').innerHTML = c.total
+    ? 'Revisados <b>' + hechos + '</b> de <b>' + c.total + '</b> accesos · sin informe <b>' + c.SIN_INFORME + '</b> · error de carga <b>' + c.ERROR_CARGA + '</b>'
+      + (c.cambio ? ' · <span class="chg">cambiaron de estado <b>' + c.cambio + '</b></span>' : '') + ' · por revisar <b>' + (c.pend + c.cambio) + '</b>'
+    : '<span class="mut">Sin accesos para revisar todavía.</span>';
+}
+/* cola del circuito: lo que se ve en el Detalle (con sus filtros), solo accesos numéricos sin revisar o que cambiaron; una vez por orden */
+function armarCola(){
+  const porOrden = {};
+  S.rows.forEach(r => { if (r.numerico) (porOrden[r.acc] = porOrden[r.acc] || []).push(r); });
+  const vistos = new Set(), cola = [];
+  filtrados().forEach(r => {
+    if (!r.numerico || vistos.has(r.acc) || (r.revSt !== 'pend' && r.revSt !== 'cambio')) return;
+    vistos.add(r.acc);
+    const g = porOrden[r.acc].slice().sort((a, b) => a.ts - b.ts);
+    const pr = g.find(x => x.prio);
+    cola.push({ a: r.acc, f: g[0].fecha, d: g[0].desc.slice(0, 120), e: r.firma, p: pr ? pr.prio : '' });
+  });
+  return cola;
 }
 function paintAll(){ paintInfo(); paintResumen(); paintPrio(); paintDetalle(); }
 function refrescarSemaforo(){ S.res = resumen(S.rows, Date.now()); paintResumen(); paintPrio(); paintDetalle(); }
 
 /* ───── exportación (cada cuadro, con sus columnas) ───── */
 const SEMX = r => ({ v: SEMN[r.sem], s: r.sem === 'V' ? 2 : r.sem === 'A' ? 3 : 4 });
-function filaDetalle(r){ return [r.fecha, r.acc, r.desc, SERV_LABEL[r.serv], ESTADOS[r.est].charAt(0)+ESTADOS[r.est].slice(1).toLowerCase(), r.prio || '', SEMX(r), fmtEdad(r.h), Math.round(r.h*10)/10]; }
-const COLS_DET = [{h:'Fecha',w:17},{h:'N° acceso (sin 2 últ. dígitos)',w:20},{h:'Descripción',w:60},{h:'Servicio',w:20},{h:'Estado',w:15},{h:'Prioridad',w:11},{h:'Semáforo',w:11},{h:'Antigüedad',w:13},{h:'Horas',w:9}];
+const REV_XL = { pend: 'Por revisar', na: '', cambio: 'Cambió de estado', SIN_INFORME: 'Sin informe', ERROR_CARGA: 'Error de carga' };
+function filaDetalle(r){ return [r.fecha, r.acc, r.desc, SERV_LABEL[r.serv], ESTADOS[r.est].charAt(0)+ESTADOS[r.est].slice(1).toLowerCase(), r.prio || '', SEMX(r), fmtEdad(r.h), Math.round(r.h*10)/10,
+  REV_XL[r.revSt] || '', r.rev ? (r.rev.observacion || '') : '', r.rev && r.rev.revisado_en ? fmtTs(r.rev.revisado_en) : '']; }
+const COLS_DET = [{h:'Fecha',w:17},{h:'N° acceso (sin 2 últ. dígitos)',w:20},{h:'Descripción',w:60},{h:'Servicio',w:20},{h:'Estado',w:15},{h:'Prioridad',w:11},{h:'Semáforo',w:11},{h:'Antigüedad',w:13},{h:'Horas',w:9},{h:'Revisión',w:17},{h:'Observación',w:40},{h:'Revisado',w:17}];
 const TABLAS = {
   resumen(){
     const R = S.res; const rows = R.servs.map(s => { const p = R.porServ[s]; return [SERV_LABEL[s], p.total, p.S, p.P, p.B, p.prio, p.V, p.A, p.R, Math.round(p.maxH*10)/10]; });
@@ -223,22 +296,22 @@ const hayCanal = () => typeof sbQuery === 'function' && typeof getSBHeaders === 
 async function haySesionSb(){
   try { const r = await window.sbAuth.auth.getSession(); return !!(r && r.data && r.data.session); } catch (e) { return false; }
 }
-async function ultimaCorrida(cols){
-  const r = await sbQuery('bot_corridas', 'bot=eq.' + BOT + '&order=creada.desc&limit=1&select=' + cols);
+async function ultimaCorrida(cols, bot){
+  const r = await sbQuery('bot_corridas', 'bot=eq.' + (bot || BOT) + '&order=creada.desc&limit=1&select=' + cols);
   return (r && r[0]) || null;
 }
 const corridaViva = (c) => !!c && BOT_FIN.indexOf(c.estado) < 0 && !!c.actualizada && (Date.now() - new Date(c.actualizada).getTime() < 90000);
 
 function setBusy(texto){
   UI.busy = true;
-  const b = $('#btnUpd'); b.disabled = true; b.innerHTML = '<span class="spin"></span> Actualizando…';
+  const b = $('#btnUpd'); b.disabled = true; b.innerHTML = '<span class="spin"></span> Actualizando…'; paintRevBar();
   if (texto) $('#updInfo').innerHTML = esc(texto);
   clearTimeout(UI.timer);
   UI.timer = setTimeout(() => { if (UI.busy) { botFin(); paintInfo(); banner('err', '<b>La actualización tardó demasiado y se canceló.</b> Probá de nuevo.'); } }, 20 * 60 * 1000);
 }
 function clearBusy(){
   UI.busy = false; clearTimeout(UI.timer);
-  const b = $('#btnUpd'); b.disabled = false; b.innerHTML = '⟳ Actualizar';
+  const b = $('#btnUpd'); b.disabled = RV.activo; b.innerHTML = '⟳ Actualizar'; paintRevBar();
 }
 function botFin(){
   clearInterval(BP.timer); BP.timer = null; BP.id = null; BP.prevId = null;
@@ -248,7 +321,7 @@ function lanzarBot(){
   try { window.location.href = BOT_PROTO; } catch (e) { console.warn('protocolo lumeninformes no disponible:', e); }
 }
 async function actualizar(){
-  if (UI.busy) return;
+  if (UI.busy || RV.activo) return;
   banner('', ''); loginBox(null);
   setBusy('Buscando el bot…');
   if (!hayCanal() || !(await haySesionSb())) {
@@ -318,7 +391,7 @@ async function traerDatos(id){
 }
 function aplicarDatos(inf, avisar){
   S.raw = inf.rows; S.updatedAt = inf.ts || Date.now(); S.origen = 'bot';
-  guardar(); recalcular(); paintAll();
+  guardar(); recalcular(); paintAll(); cargarRevisiones();
   if (avisar) banner(inf.aviso ? 'warn' : 'ok', inf.aviso ? '<b>Actualizado con una advertencia:</b> ' + esc(inf.aviso) : '<b>Actualizado:</b> ' + S.res.total + ' registros pendientes (' + fmtTs(S.updatedAt, true) + ').');
 }
 /* Al abrir: si hay una lectura más nueva que la guardada en este navegador, se toma; y si hay una corrida andando, se retoma. */
@@ -334,7 +407,107 @@ async function sincronizarConBot(){
       setBusy('Retomando la corrida en curso…');
       clearInterval(BP.timer); BP.timer = setInterval(botTick, 2000); botTick();
     }
+    await cargarRevisiones();
+    const ur = await ultimaCorrida(BOT_COLS, REV_BOT);          // ¿hay un circuito de revisión andando?
+    if (!RV.activo && !UI.busy && corridaViva(ur)) {
+      RV.activo = true; RV.id = ur.id; RV.prevId = null; RV.cola = null; RV.enviado = true; RV.desde = Date.now();
+      paintRevBar(); clearInterval(RV.timer); RV.timer = setInterval(rvTick, 2000); rvTick();
+    }
   } catch (e) { /* sin canal: queda lo guardado en este navegador */ }
+}
+
+/* ───── circuito de REVISIÓN (PLAY) ─────
+   PLAY lanza el bot local (lumenrevision://): abre el visor, busca cada N° de acceso de la cola y muestra el cartel
+   SIN INFORME / ERROR DE CARGA. Cada clic se guarda en Supabase (informes_revision); acá se ve en vivo. */
+const REV_BOT = 'revision', REV_PROTO = 'lumenrevision://iniciar';
+const RV = { activo: false, id: null, prevId: null, timer: null, desde: 0, enTick: false, cola: null, enviado: false, ultimaTabla: 0 };
+async function cargarRevisiones(){
+  try {
+    if (!hayCanal() || !(await haySesionSb())) return false;
+    const ordenes = Array.from(new Set(S.rows.filter(r => r.numerico).map(r => r.acc)));
+    const cols = 'acceso,resultado,observacion,firma,fecha_estudio,descripcion,revisado_en,veces', rev = {};
+    if (ordenes.length) {
+      for (let i = 0; i < ordenes.length; i += 300) {
+        const rr = await sbQuery('informes_revision', 'acceso=in.(' + ordenes.slice(i, i + 300).join(',') + ')&select=' + cols);
+        (rr || []).forEach(x => { rev[x.acceso] = x; });
+      }
+    }
+    S.rev = rev; guardarRev(); aplicarRev(); paintDetalle();
+    return true;
+  } catch (e) { console.warn('[panel-medico] revisiones', e); return false; }
+}
+function rvFin(){
+  clearInterval(RV.timer); RV.timer = null; RV.id = null; RV.prevId = null; RV.activo = false; RV.cola = null;
+  $('#btnUpd').disabled = UI.busy; paintRevBar();
+}
+async function play(){
+  if (RV.activo || UI.busy) return;
+  banner('', '');
+  const cola = armarCola();
+  if (!cola.length) { banner('warn', 'No hay accesos <b>por revisar</b> en la vista actual del Detalle. Cambiá los filtros (por ejemplo “Revisión: Todo”) o actualizá los datos.'); return; }
+  if (!hayCanal() || !(await haySesionSb())) {
+    banner('warn', '<b>Tu sesión de Lumen no está conectada al servidor.</b> Cerrá sesión, volvé a entrar a Lumen y abrí el Panel médico de nuevo (el circuito se maneja desde una sesión con permisos de administración).');
+    return;
+  }
+  let u = null;
+  try { u = await ultimaCorrida(BOT_COLS, REV_BOT); }
+  catch (e) { banner('err', '<b>No pude consultar el canal del bot.</b> ' + esc(e && e.message || e)); return; }
+  RV.activo = true; RV.cola = cola; RV.enviado = false; RV.enTick = false;
+  $('#btnUpd').disabled = true; paintRevBar();
+  if (corridaViva(u)) {                         // ya hay un circuito abierto: se usa esa ventana
+    RV.id = u.id; RV.prevId = null;
+    $('#revInfo').textContent = 'Retomando el circuito en curso…';
+  } else {
+    RV.id = null; RV.prevId = u ? u.id : null; RV.desde = Date.now();
+    $('#revInfo').textContent = 'Abriendo el visor…';
+    try { window.location.href = REV_PROTO; } catch (e) { console.warn('protocolo lumenrevision no disponible:', e); }
+  }
+  clearInterval(RV.timer); RV.timer = setInterval(rvTick, 2000); rvTick();
+}
+async function detener(){
+  if (!RV.activo || !RV.id) return;
+  $('#btnStop').disabled = true;
+  await botComando('cancelar', null, RV.id);
+  $('#revInfo').textContent = 'Deteniendo el circuito…';
+}
+async function rvTick(){
+  if (RV.enTick) return;
+  RV.enTick = true;
+  try {
+    if (!RV.id) {
+      const u = await ultimaCorrida(BOT_COLS, REV_BOT);
+      if (u && u.id !== RV.prevId) { RV.id = u.id; RV.prevId = null; }
+      else {
+        if ((Date.now() - RV.desde) > 45000) {
+          rvFin();
+          banner('err', '<b>El bot de revisión no arrancó.</b> Si Chrome preguntó «¿Abrir LumenBot?», aceptalo (tildá “Permitir siempre”). Si es la primera vez en esta PC, hay que correr una vez <code>Instalar-Lumenpanel.ps1</code> (registra <code>lumenrevision://</code>). <button class="btn ghost" type="button" data-act="reintentar-play">Reintentar</button>');
+        }
+        return;
+      }
+    }
+    const r = await sbQuery('bot_corridas', 'id=eq.' + RV.id + '&select=' + BOT_COLS);
+    const c = r && r[0]; if (!c) return;
+    if (c.estado === 'listo_para_aplicar' && !RV.enviado && RV.cola) {        // el visor está listo: se manda la cola
+      RV.enviado = true;
+      if (!(await botComando('aplicar', { cola: RV.cola }, RV.id))) { RV.enviado = false; }
+    }
+    if (BOT_FIN.indexOf(c.estado) >= 0) {
+      rvFin();
+      banner(c.estado === 'error' ? 'err' : c.estado === 'cancelada' ? 'warn' : 'ok', (c.estado === 'error' ? '<b>El circuito falló:</b> ' : '') + esc(c.mensaje || ''));
+      await cargarRevisiones();
+      return;
+    }
+    if (c.estado !== 'esperando_login' && c.actualizada && (Date.now() - new Date(c.actualizada).getTime()) > 120000) {
+      rvFin(); banner('err', '<b>El bot de revisión dejó de responder</b> (sin señales hace más de 2 minutos). Lo ya revisado quedó guardado. Volvé a apretar PLAY.'); return;
+    }
+    const pct = c.progreso != null ? Math.max(0, Math.min(100, c.progreso)) : null;
+    $('#revInfo').innerHTML = '<b>' + esc(c.estado === 'esperando_login' ? 'Ingresá al visor en la ventana que se abrió' : (c.etapa || 'Trabajando…')) + '</b>'
+      + (c.mensaje ? '<br><span class="mut">' + esc(c.mensaje) + '</span>' : '')
+      + (pct != null && c.estado === 'aplicando' ? '<div class="pbar"><i style="width:' + pct + '%"></i></div>' : '');
+    $('#btnStop').disabled = false;
+    if (c.estado === 'aplicando' && Date.now() - RV.ultimaTabla > 3500) { RV.ultimaTabla = Date.now(); cargarRevisiones(); }   // las marcas aparecen en vivo
+  } catch (e) { console.warn('[panel-medico] revision', e); }
+  finally { RV.enTick = false; }
 }
 
 /* Login del visor dentro del panel: la contraseña se cifra acá con la clave pública que publicó el bot
@@ -368,15 +541,17 @@ function loginBox(c){
     const pp = $('#blP'); if (pp) pp.focus();
   }
 }
-async function botComando(comando, payload){
-  if (!BP.id) return false;
+async function botComando(comando, payload, corridaId){
+  const cid = corridaId || BP.id;
+  if (!cid) return false;
   try {
     const h = await getSBHeaders(); h['Prefer'] = 'return=minimal';
     const r = await fetch(SUPABASE_URL + '/rest/v1/bot_comandos', { method: 'POST', headers: h,
-      body: JSON.stringify({ corrida_id: BP.id, comando: comando, payload: payload || null }) });
+      body: JSON.stringify({ corrida_id: cid, comando: comando, payload: payload || null }) });
     if (!r.ok) { banner('err', 'No se pudo enviar la orden al bot (error ' + r.status + '). Puede que tu usuario no tenga permiso de administración.'); return false; }
   } catch (e) { banner('err', 'No se pudo enviar la orden al bot: ' + esc(e && e.message || e)); return false; }
-  botTick(); return true;
+  if (!corridaId) botTick();
+  return true;
 }
 async function botLogin(ev){
   ev.preventDefault();
@@ -416,12 +591,15 @@ async function cerrarSesion(){
 }
 function init(){
   cargarGuardado();
+  cargarRevGuardada();
   recalcular();
   $('#navAtras').addEventListener('click', irAtras);
   $('#navSalir').addEventListener('click', cerrarSesion);
   try { const sd = localStorage.getItem('spcd_sede'); if (sd) $('#navSede').textContent = sd; } catch (e) { /* queda 'Sede' */ }
   $('#fServ').innerHTML = '<option value="">Todos los servicios</option>' + S.res.servs.map(s => '<option value="'+s+'">'+SERV_LABEL[s]+'</option>').join('');
-  ['fServ','fEst','fSem','fPrio','fAcc'].forEach(id => $('#'+id).addEventListener('change', paintDetalle));
+  ['fServ','fEst','fSem','fPrio','fAcc','fRev'].forEach(id => $('#'+id).addEventListener('change', paintDetalle));
+  $('#btnPlay').addEventListener('click', play);
+  $('#btnStop').addEventListener('click', detener);
   $('#fTxt').addEventListener('input', paintDetalle);
   document.querySelectorAll('th.sort').forEach(th => th.addEventListener('click', () => {
     const k = th.dataset.k;
@@ -432,7 +610,8 @@ function init(){
   $('#btnAll').addEventListener('click', () => exportar('todo'));
   $('#btnUpd').addEventListener('click', actualizar);
   paintAll();
-  $('#banner').addEventListener('click', (e) => { const t = e.target.closest('[data-act]'); if (t && t.dataset.act === 'reintentar') actualizar(); });
+  $('#banner').addEventListener('click', (e) => { const t = e.target.closest('[data-act]'); if (!t) return;
+    if (t.dataset.act === 'reintentar') actualizar(); else if (t.dataset.act === 'reintentar-play') play(); });
   if (!S.updatedAt) banner('warn', '<b>Todavía no hay datos.</b> Presioná <b>⟳ Actualizar</b>: el bot lee Visual Médica en segundo plano (si el visor pide ingreso, lo hacés acá mismo).');
   setInterval(refrescarSemaforo, 60 * 1000);      // los colores avanzan solos con el reloj
   sincronizarConBot();

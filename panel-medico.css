@@ -147,3 +147,19 @@ body{padding-bottom:44px}
 .blogin .alt{margin-top:8px;display:flex;gap:8px;flex-wrap:wrap}
 .blogin .alt .btn{padding:5px 12px;font-size:12.5px}
 .bn code{background:#0006;padding:1px 5px;border-radius:5px}
+
+/* revisión (PLAY) */
+.revbar{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin:0 0 12px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:#0b142866}
+.btn.play{background:linear-gradient(180deg,#3fbf86,#2a9d6a);color:#04210f;letter-spacing:.5px}
+.btn.play[disabled]{filter:grayscale(.4)}
+.revinfo{flex:1;min-width:240px;color:var(--mut);font-size:12.5px}
+.revinfo b{color:var(--txt);font-variant-numeric:tabular-nums}
+.revinfo .chg{color:#c8b6ff}
+.revinfo .pbar{max-width:420px}
+td.rev{white-space:normal;min-width:150px;max-width:230px}
+.rvb{display:inline-block;white-space:nowrap;border-radius:6px;padding:1px 8px;font-size:11px;font-weight:700;letter-spacing:.4px;border:1px solid}
+.rv-SIN_INFORME{color:#5fd0e0;background:#5fd0e01f;border-color:#5fd0e066}
+.rv-ERROR_CARGA{color:#ff9f5a;background:#ff9f5a1f;border-color:#ff9f5a77}
+.rv-cambio{color:#c8b6ff;background:#a58bff22;border-color:#a58bff77}
+td.rev .obs{color:var(--mut);font-size:11.5px;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:220px}
+[hidden]{display:none!important}
