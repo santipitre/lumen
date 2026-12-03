@@ -24,7 +24,7 @@
 <link rel="icon" type="image/svg+xml" href="favicon.svg?v=2026051701"/>
 <link rel="shortcut icon" href="favicon.ico?v=2026051701"/>
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=2026051701"/>
-<link rel="stylesheet" href="panel-medico.css?v=c99e4ee8"/>
+<link rel="stylesheet" href="panel-medico.css?v=c5cd20b6"/>
 </head>
 <body>
 <nav class="nav" aria-label="Navegación">
@@ -82,7 +82,7 @@
       <select id="fServ"></select>
       <select id="fEst"><option value="">Todos los estados</option><option value="S">Sin informe</option><option value="P">Preliminar</option><option value="B">Bloqueado</option></select>
       <select id="fSem"><option value="">Todos los semáforos</option><option value="R">Rojo</option><option value="A">Ámbar</option><option value="V">Verde</option></select>
-      <select id="fRev"><option value="">Revisión: todo</option><option value="por">Por revisar</option><option value="hecho">Revisados</option><option value="SIN_INFORME">Sin informe (revisado)</option><option value="ERROR_CARGA">Error de carga</option><option value="cambio">Cambiaron de estado</option></select>
+      <select id="fRev"><option value="">Revisión: todo</option><option value="por">Por revisar</option><option value="hecho">Revisados</option><option value="SIN_INFORME">Sin informar</option><option value="PRELIMINAR">Preliminar</option><option value="BLOQUEADO">Bloqueado</option><option value="ERROR_CARGA">Error de carga</option><option value="cambio">Cambiaron de estado</option></select>
       <label class="ck"><input type="checkbox" id="fPrio"> Solo prioritarios</label>
       <label class="ck"><input type="checkbox" id="fAcc"> Ocultar sin N° de acceso</label>
       <input type="text" id="fTxt" placeholder="Buscar descripción o acceso…">
@@ -102,7 +102,7 @@
         <li><b>Estado</b> según Acciones: “Informe Bloqueado” → Bloqueado; “Informe Preliminar” → Preliminar (informado sin firmar); si no aparece “Informe Finalizado” → Sin informe.</li>
         <li><b>Prioridad</b>: solo por prefijo ART / URG / INT en la descripción.</li>
         <li><b>N° de acceso</b> sin los dos últimos dígitos. Los registros sin acceso numérico (algunos “protocolos rápidos / biblioteca”) quedan marcados; el tilde “Ocultar sin N° de acceso” los saca del detalle.</li>
-        <li><b>Revisión (▶ PLAY)</b>: recorre los accesos “por revisar” de la vista del Detalle. Por cada uno el bot abre el visor, pega el N° de acceso en Búsqueda Avanzada, busca y muestra un cartel con <b>SIN INFORME</b> o <b>ERROR DE CARGA</b> (con observación). Cada clic se guarda al instante. Al actualizar los datos las marcas se conservan; si un estudio cambió de estado desde que se revisó, aparece como <b>CAMBIÓ</b> y vuelve a la cola.</li>
+        <li><b>Revisión (▶ PLAY)</b>: recorre los accesos “por revisar” de la vista del Detalle. Por cada uno el bot busca el N° de acceso en el visor, toma el ID del paciente, lo busca (sin el N° de acceso) y resalta en amarillo la fila de ese estudio entre todos los del paciente, para ver si hay turnos duplicados. Muestra un cartel (se mueve y se redimensiona desde los lados y las esquinas) con <b>SIN INFORMAR</b>, <b>PRELIMINAR</b>, <b>BLOQUEADO</b> o <b>ERROR DE CARGA</b> (con observación). Cada clic se guarda al instante. Al actualizar los datos las marcas se conservan; si un estudio cambió de estado desde que se revisó, aparece como <b>CAMBIÓ</b> y vuelve a la cola.</li>
         <li>No se leen ni guardan nombres, documentos, fechas de nacimiento ni teléfonos.</li>
         <li id="notaExcl"></li>
       </ul>
@@ -114,7 +114,7 @@
 <script src="vendor/supabase.js?v=8816af04" integrity="sha384-A97u3Qnt9GZHURO9YJZRe7VQgGUeFzcv6I1oIGnUTxQrCxnpQMwR0/G8F2zt9abZ" crossorigin="anonymous"></script>
 <script src="spcd-supabase.js?v=03ee9f60"></script>
 <script src="panel-medico-xlsx.js?v=ac5a8e6c"></script>
-<script src="panel-medico.js?v=99fb77a6"></script>
+<script src="panel-medico.js?v=e68f5a4c"></script>
 <script src="spcd-sesion-barra.js?v=5025c14c"></script>
 </body>
 </html>

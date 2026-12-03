@@ -107,8 +107,9 @@ function cargarRevGuardada(){
 }
 
 /* ───── revisión: marca por orden (N° de acceso sin 2 últ. dígitos) ─────
-   revSt: pend (sin revisar) · SIN_INFORME / ERROR_CARGA (revisado) · cambio (cambió de estado desde que se revisó) · na (sin acceso numérico) */
-const REV_TXT = { SIN_INFORME: 'SIN INFORME', ERROR_CARGA: 'ERROR DE CARGA' };
+   revSt: pend (sin revisar) · SIN_INFORME / PRELIMINAR / BLOQUEADO / ERROR_CARGA (revisado) · cambio (cambió de estado desde que se revisó) · na (sin acceso numérico) */
+const REV_TXT = { SIN_INFORME: 'SIN INFORMAR', PRELIMINAR: 'PRELIMINAR', BLOQUEADO: 'BLOQUEADO', ERROR_CARGA: 'ERROR DE CARGA' };
+const REV_RES = ['SIN_INFORME', 'PRELIMINAR', 'BLOQUEADO', 'ERROR_CARGA'];
 function aplicarRev(){
   const F = {};
   S.rows.forEach(r => { if (r.numerico) (F[r.acc] = F[r.acc] || new Set()).add(r.est); });
@@ -188,7 +189,7 @@ function paintPrio(){
 }
 function filtrados(){
   const fs = $('#fServ').value, fe = $('#fEst').value, fm = $('#fSem').value, fp = $('#fPrio').checked, fa = $('#fAcc').checked, ft = $('#fTxt').value.trim().toLowerCase(), fr = $('#fRev').value;
-  const okRev = r => !fr || (fr === 'por' ? (r.revSt === 'pend' || r.revSt === 'cambio') : fr === 'hecho' ? (r.revSt === 'SIN_INFORME' || r.revSt === 'ERROR_CARGA') : r.revSt === fr);
+  const okRev = r => !fr || (fr === 'por' ? (r.revSt === 'pend' || r.revSt === 'cambio') : fr === 'hecho' ? REV_RES.includes(r.revSt) : r.revSt === fr);
   const rows = S.rows.filter(r => (!fs || r.serv === fs) && (!fe || r.est === fe) && (!fm || r.sem === fm) && (!fp || r.prio) && (!fa || r.numerico) && okRev(r)
     && (!ft || r.desc.toLowerCase().includes(ft) || r.acc.includes(ft) || r.accFull.includes(ft)));
   const k = UI.sortK, d = UI.sortD;
@@ -212,12 +213,12 @@ function revCelda(r){
   if (r.revSt === 'pend') return '<span class="mut">por revisar</span>';
   if (r.revSt === 'cambio') return '<span class="rvb rv-cambio" title="'+esc('Se revisó cuando estaba: '+estadosTxt(v.firma)+'. Ahora: '+estadosTxt(r.firma)+'. '+cuando)+'">↻ CAMBIÓ</span>'
     + '<div class="obs">era: '+esc(estadosTxt(v.firma))+' · '+esc(REV_TXT[v.resultado] || '')+'</div>';
-  return '<span class="rvb rv-'+r.revSt+'" title="'+esc(cuando)+'">'+(r.revSt === 'SIN_INFORME' ? '✓ ' : '⚠ ')+REV_TXT[r.revSt]+'</span>'
+  return '<span class="rvb rv-'+r.revSt+'" title="'+esc(cuando)+'">'+(r.revSt === 'ERROR_CARGA' ? '⚠ ' : '✓ ')+REV_TXT[r.revSt]+'</span>'
     + (v.observacion ? '<div class="obs" title="'+esc(v.observacion)+'">'+esc(v.observacion)+'</div>' : '');
 }
 /* resumen de la revisión (por orden) y estado de los botones PLAY / Detener */
 function conteoRev(){
-  const vistos = new Set(), c = { total: 0, SIN_INFORME: 0, ERROR_CARGA: 0, cambio: 0, pend: 0 };
+  const vistos = new Set(), c = { total: 0, SIN_INFORME: 0, PRELIMINAR: 0, BLOQUEADO: 0, ERROR_CARGA: 0, cambio: 0, pend: 0 };
   S.rows.forEach(r => { if (!r.numerico || vistos.has(r.acc)) return; vistos.add(r.acc); c.total++; c[r.revSt]++; });
   return c;
 }
@@ -228,9 +229,9 @@ function paintRevBar(){
   play.disabled = RV.activo || UI.busy || !nCola;
   $('#btnStop').hidden = !RV.activo;
   if (RV.activo) return;
-  const hechos = c.SIN_INFORME + c.ERROR_CARGA;
+  const hechos = REV_RES.reduce((n, k) => n + c[k], 0);
   $('#revInfo').innerHTML = c.total
-    ? 'Revisados <b>' + hechos + '</b> de <b>' + c.total + '</b> accesos · sin informe <b>' + c.SIN_INFORME + '</b> · error de carga <b>' + c.ERROR_CARGA + '</b>'
+    ? 'Revisados <b>' + hechos + '</b> de <b>' + c.total + '</b> accesos · sin informar <b>' + c.SIN_INFORME + '</b> · preliminar <b>' + c.PRELIMINAR + '</b> · bloqueado <b>' + c.BLOQUEADO + '</b> · error de carga <b>' + c.ERROR_CARGA + '</b>'
       + (c.cambio ? ' · <span class="chg">cambiaron de estado <b>' + c.cambio + '</b></span>' : '') + ' · por revisar <b>' + (c.pend + c.cambio) + '</b>'
     : '<span class="mut">Sin accesos para revisar todavía.</span>';
 }
@@ -253,7 +254,7 @@ function refrescarSemaforo(){ S.res = resumen(S.rows, Date.now()); paintResumen(
 
 /* ───── exportación (cada cuadro, con sus columnas) ───── */
 const SEMX = r => ({ v: SEMN[r.sem], s: r.sem === 'V' ? 2 : r.sem === 'A' ? 3 : 4 });
-const REV_XL = { pend: 'Por revisar', na: '', cambio: 'Cambió de estado', SIN_INFORME: 'Sin informe', ERROR_CARGA: 'Error de carga' };
+const REV_XL = { pend: 'Por revisar', na: '', cambio: 'Cambió de estado', SIN_INFORME: 'Sin informar', PRELIMINAR: 'Preliminar', BLOQUEADO: 'Bloqueado', ERROR_CARGA: 'Error de carga' };
 function filaDetalle(r){ return [r.fecha, r.acc, r.desc, SERV_LABEL[r.serv], ESTADOS[r.est].charAt(0)+ESTADOS[r.est].slice(1).toLowerCase(), r.prio || '', SEMX(r), fmtEdad(r.h), Math.round(r.h*10)/10,
   REV_XL[r.revSt] || '', r.rev ? (r.rev.observacion || '') : '', r.rev && r.rev.revisado_en ? fmtTs(r.rev.revisado_en) : '']; }
 const COLS_DET = [{h:'Fecha',w:17},{h:'N° acceso (sin 2 últ. dígitos)',w:20},{h:'Descripción',w:60},{h:'Servicio',w:20},{h:'Estado',w:15},{h:'Prioridad',w:11},{h:'Semáforo',w:11},{h:'Antigüedad',w:13},{h:'Horas',w:9},{h:'Revisión',w:17},{h:'Observación',w:40},{h:'Revisado',w:17}];
@@ -418,7 +419,7 @@ async function sincronizarConBot(){
 
 /* ───── circuito de REVISIÓN (PLAY) ─────
    PLAY lanza el bot local (lumenrevision://): abre el visor, busca cada N° de acceso de la cola y muestra el cartel
-   SIN INFORME / ERROR DE CARGA. Cada clic se guarda en Supabase (informes_revision); acá se ve en vivo. */
+   SIN INFORMAR / PRELIMINAR / BLOQUEADO / ERROR DE CARGA. Cada clic se guarda en Supabase (informes_revision); acá se ve en vivo. */
 const REV_BOT = 'revision', REV_PROTO = 'lumenrevision://iniciar';
 const RV = { activo: false, id: null, prevId: null, timer: null, desde: 0, enTick: false, cola: null, enviado: false, ultimaTabla: 0 };
 async function cargarRevisiones(){

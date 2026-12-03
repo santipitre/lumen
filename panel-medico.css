@@ -154,12 +154,14 @@ body{padding-bottom:44px}
 .btn.play[disabled]{filter:grayscale(.4)}
 .revinfo{flex:1;min-width:240px;color:var(--mut);font-size:12.5px}
 .revinfo b{color:var(--txt);font-variant-numeric:tabular-nums}
-.revinfo .chg{color:#c8b6ff}
+.revinfo .chg{color:#ffb070}
 .revinfo .pbar{max-width:420px}
 td.rev{white-space:normal;min-width:150px;max-width:230px}
 .rvb{display:inline-block;white-space:nowrap;border-radius:6px;padding:1px 8px;font-size:11px;font-weight:700;letter-spacing:.4px;border:1px solid}
-.rv-SIN_INFORME{color:#5fd0e0;background:#5fd0e01f;border-color:#5fd0e066}
-.rv-ERROR_CARGA{color:#ff9f5a;background:#ff9f5a1f;border-color:#ff9f5a77}
-.rv-cambio{color:#c8b6ff;background:#a58bff22;border-color:#a58bff77}
+.rv-SIN_INFORME{color:#ff8f8f;background:#e5484d26;border-color:#e5484d88}
+.rv-PRELIMINAR{color:#ffe985;background:#f5c51826;border-color:#f5c51888}
+.rv-BLOQUEADO{color:#c9b8ff;background:#8f6bf22b;border-color:#8f6bf288}
+.rv-ERROR_CARGA{color:#6fe0ee;background:#1fb5c92b;border-color:#1fb5c988}
+.rv-cambio{color:#ffb070;background:#ff9f5a22;border-color:#ff9f5a88}
 td.rev .obs{color:var(--mut);font-size:11.5px;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:220px}
 [hidden]{display:none!important}
