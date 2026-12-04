@@ -161,6 +161,7 @@ td.rev{white-space:normal;min-width:150px;max-width:230px}
 .rv-SIN_INFORME{color:#ff8f8f;background:#e5484d26;border-color:#e5484d88}
 .rv-PRELIMINAR{color:#ffe985;background:#f5c51826;border-color:#f5c51888}
 .rv-BLOQUEADO{color:#c9b8ff;background:#8f6bf22b;border-color:#8f6bf288}
+.rv-FINALIZADO{color:#8ff0bd;background:#2fb87226;border-color:#2fb87288}
 .rv-ERROR_CARGA{color:#6fe0ee;background:#1fb5c92b;border-color:#1fb5c988}
 .rv-cambio{color:#ffb070;background:#ff9f5a22;border-color:#ff9f5a88}
 .rv-ahora{color:#fff;background:#2f6bff;border-color:#8fb4ff;animation:rvpulso 1.1s ease-in-out infinite}
