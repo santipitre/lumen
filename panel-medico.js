@@ -199,15 +199,26 @@ function filtrados(){
 function paintDetalle(){
   const rows = filtrados();
   $('#cnt').textContent = rows.length+' de '+S.rows.length+' registros';
-  $('#tbl tbody').innerHTML = rows.map(r => '<tr class="r'+r.sem+(r.numerico?'':' noacc')+'"><td class="dt">'+r.fecha+'</td>'
+  $('#tbl tbody').innerHTML = rows.map(r => '<tr class="r'+r.sem+(r.numerico?'':' noacc')+(esAhora(r)?' rvnow':'')+'"><td class="dt">'+r.fecha+'</td>'
     + '<td>'+(r.acc?esc(r.acc):'<span class="mut">—</span>')+(r.numerico?'':(r.accFull?'<span class="pill">alfanum.</span>':'<span class="pill">sin acceso</span>'))+'</td>'
     + '<td class="desc">'+(r.prio?'<span class="flag">⚑ </span>':'')+(r.desc?esc(r.desc):'<span class="mut">(sin descripción)</span>')+'</td>'
     + '<td>'+SERV_LABEL[r.serv]+'</td><td><span class="badge e-'+r.est+'">'+ESTADOS[r.est]+'</span></td><td>'+(r.prio?'<span class="flag">⚑ '+r.prio+'</span>':'<span class="mut">—</span>')+'</td>'
     + '<td class="rev">'+revCelda(r)+'</td>'
     + '<td class="num ed">'+fmtEdad(r.h)+'</td></tr>').join('');
   paintRevBar();
+  if (RV.seguir) { RV.seguir = false; seguirFila(); }
+}
+/* fila que el circuito está revisando ahora (todas las filas de esa orden) */
+function esAhora(r){ return RV.activo && !!RV.actual && r.numerico && r.acc === RV.actual; }
+function seguirFila(){
+  const tr = document.querySelector('#tbl tbody tr.rvnow'), cont = tr && tr.closest('.tw'); if (!tr) return;
+  cont.scrollTop += tr.getBoundingClientRect().top - cont.getBoundingClientRect().top - cont.clientHeight / 2 + tr.offsetHeight / 2;
 }
 function revCelda(r){
+  if (esAhora(r)) { const ant = r.revSt === 'pend' ? '' : revCeldaBase(r); return '<span class="rvb rv-ahora">▶ REVISANDO</span>' + (ant ? '<div class="obs">antes: ' + ant + '</div>' : ''); }
+  return revCeldaBase(r);
+}
+function revCeldaBase(r){
   const v = r.rev, cuando = v && v.revisado_en ? 'Revisado ' + fmtTs(v.revisado_en) + (v.veces > 1 ? ' (' + v.veces + ' veces)' : '') : '';
   if (r.revSt === 'na') return '<span class="mut">—</span>';
   if (r.revSt === 'pend') return '<span class="mut">por revisar</span>';
@@ -421,7 +432,7 @@ async function sincronizarConBot(){
    PLAY lanza el bot local (lumenrevision://): abre el visor, busca cada N° de acceso de la cola y muestra el cartel
    SIN INFORMAR / PRELIMINAR / BLOQUEADO / ERROR DE CARGA. Cada clic se guarda en Supabase (informes_revision); acá se ve en vivo. */
 const REV_BOT = 'revision', REV_PROTO = 'lumenrevision://iniciar';
-const RV = { activo: false, id: null, prevId: null, timer: null, desde: 0, enTick: false, cola: null, enviado: false, ultimaTabla: 0 };
+const RV = { activo: false, id: null, prevId: null, timer: null, desde: 0, enTick: false, cola: null, enviado: false, ultimaTabla: 0, actual: '', seguir: false };
 async function cargarRevisiones(){
   try {
     if (!hayCanal() || !(await haySesionSb())) return false;
@@ -438,8 +449,8 @@ async function cargarRevisiones(){
   } catch (e) { console.warn('[panel-medico] revisiones', e); return false; }
 }
 function rvFin(){
-  clearInterval(RV.timer); RV.timer = null; RV.id = null; RV.prevId = null; RV.activo = false; RV.cola = null;
-  $('#btnUpd').disabled = UI.busy; paintRevBar();
+  clearInterval(RV.timer); RV.timer = null; RV.id = null; RV.prevId = null; RV.activo = false; RV.cola = null; RV.actual = ''; RV.seguir = false;
+  $('#btnUpd').disabled = UI.busy; paintRevBar(); paintDetalle();
 }
 async function play(){
   if (RV.activo || UI.busy) return;
@@ -501,6 +512,8 @@ async function rvTick(){
     if (c.estado !== 'esperando_login' && c.actualizada && (Date.now() - new Date(c.actualizada).getTime()) > 120000) {
       rvFin(); banner('err', '<b>El bot de revisión dejó de responder</b> (sin señales hace más de 2 minutos). Lo ya revisado quedó guardado. Volvé a apretar PLAY.'); return;
     }
+    const m = c.estado === 'aplicando' ? /acceso\s+(\d+)/.exec(c.mensaje || '') : null, ahora = m ? m[1] : '';
+    if (ahora !== RV.actual) { RV.actual = ahora; RV.seguir = !!ahora; paintDetalle(); }     // la fila que se está revisando se marca y se sigue en la tabla
     const pct = c.progreso != null ? Math.max(0, Math.min(100, c.progreso)) : null;
     $('#revInfo').innerHTML = '<b>' + esc(c.estado === 'esperando_login' ? 'Ingresá al visor en la ventana que se abrió' : (c.etapa || 'Trabajando…')) + '</b>'
       + (c.mensaje ? '<br><span class="mut">' + esc(c.mensaje) + '</span>' : '')
