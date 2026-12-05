@@ -172,3 +172,38 @@ table.rowc tr.rvnow td:last-child{box-shadow:inset -2px 0 0 #7db0ff,inset 0 2px 
 @media (prefers-reduced-motion:reduce){.rv-ahora{animation:none}}
 td.rev .obs{color:var(--mut);font-size:11.5px;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:220px}
 [hidden]{display:none!important}
+
+/* ───── pestañas y vista «Informados» ───── */
+.tabs{display:flex;gap:6px;padding:10px 28px 0;max-width:1500px;margin:0 auto;border-bottom:1px solid var(--line)}
+.tab{background:transparent;border:1px solid transparent;border-bottom:0;border-radius:10px 10px 0 0;color:var(--mut);padding:9px 20px;font:inherit;font-weight:650;cursor:pointer;margin-bottom:-1px}
+.tab:hover{color:var(--txt)}
+.tab.on{background:var(--card);border-color:var(--line);color:var(--zaf2)}
+.infbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:14px 28px 0;max-width:1500px;margin:0 auto}
+.infbar .upd{flex:1;text-align:left;min-width:260px}
+.lupa{margin-left:6px;border:1px solid var(--line);background:transparent;border-radius:6px;padding:0 5px;font-size:12px;line-height:1.5;cursor:pointer;color:var(--zaf2);opacity:.7;vertical-align:middle}
+.lupa:hover{opacity:1;background:#4f8cff22}
+.meses{display:flex;flex-wrap:wrap;gap:10px}
+.mes{border:1px solid var(--line);border-radius:12px;padding:10px 14px;min-width:230px;background:var(--bg2)}
+.mes .mt{font-weight:650;display:flex;gap:8px;align-items:center;justify-content:space-between}
+.mes .mb{color:var(--mut);font-size:12.5px;margin-top:4px}
+.mes .pbar{margin-top:8px}
+.mes .btn{padding:4px 10px;font-size:12px;margin-top:8px}
+.mes.cerrado{opacity:.85}
+.est{font-size:11px;padding:2px 8px;border-radius:999px;border:1px solid;font-weight:650}
+.est.ab{color:var(--A);border-color:#f4a34077;background:#f4a34014}
+.est.ce{color:var(--V);border-color:#46c28a77;background:#46c28a14}
+.ucards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.ucard{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--bg2);cursor:pointer;text-align:left;color:inherit;font:inherit}
+.ucard:hover{border-color:var(--zaf)}
+.ucard.on{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold) inset}
+.ucard .un{font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ucard .uc{color:var(--mut);font-size:12px}
+.ucard .un2{display:flex;align-items:baseline;gap:10px;margin-top:6px}
+.ucard .big{font-size:28px;font-weight:700;font-variant-numeric:tabular-nums}
+.ucard .lbl{color:var(--mut);font-size:12px}
+.ucard .avg{margin-top:4px;font-size:13px;font-variant-numeric:tabular-nums}
+.ucard .avg b{color:var(--gold)}
+.ucard .pbar{margin-top:8px}
+.mx td.n small,.mx th small{display:block;color:var(--mut);font-size:11px;font-weight:400}
+.mx td.n,.mx th.n{text-align:right;font-variant-numeric:tabular-nums}
+.mx tr.tot td{font-weight:700;border-top:2px solid var(--line)}

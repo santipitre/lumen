@@ -184,7 +184,7 @@ function paintPrio(){
   const pr = S.rows.filter(r => r.prio).sort((a,b) => a.ts - b.ts);
   $('#prioTitle').textContent = '⚑ Prioritarios (ART · URG · INT) — ' + pr.length;
   $('#prioTbl').innerHTML = '<div class="tw fit"><table class="rowc fit"><thead><tr><th>Fecha</th><th>N° acceso</th><th>Descripción</th><th>Estado</th><th class="num">Antigüedad</th></tr></thead><tbody>'
-    + (pr.length ? pr.map(r => '<tr class="r'+r.sem+'"><td class="dt">'+r.fecha+'</td><td>'+esc(r.acc||'—')+'</td><td class="desc"><span class="flag">⚑</span> '+esc(r.desc)+'</td><td><span class="badge e-'+r.est+'">'+ESTADOS[r.est]+'</span></td><td class="num ed">'+fmtEdad(r.h)+'</td></tr>').join('')
+    + (pr.length ? pr.map(r => '<tr class="r'+r.sem+'"><td class="dt">'+r.fecha+'</td><td>'+esc(r.acc||'—')+(r.acc?lupa(r.acc):'')+'</td><td class="desc"><span class="flag">⚑</span> '+esc(r.desc)+'</td><td><span class="badge e-'+r.est+'">'+ESTADOS[r.est]+'</span></td><td class="num ed">'+fmtEdad(r.h)+'</td></tr>').join('')
       : '<tr><td colspan="5" class="mut">Sin estudios prioritarios.</td></tr>') + '</tbody></table></div>';
 }
 function filtrados(){
@@ -200,7 +200,7 @@ function paintDetalle(){
   const rows = filtrados();
   $('#cnt').textContent = rows.length+' de '+S.rows.length+' registros';
   $('#tbl tbody').innerHTML = rows.map(r => '<tr class="r'+r.sem+(r.numerico?'':' noacc')+(esAhora(r)?' rvnow':'')+'"><td class="dt">'+r.fecha+'</td>'
-    + '<td>'+(r.acc?esc(r.acc):'<span class="mut">—</span>')+(r.numerico?'':(r.accFull?'<span class="pill">alfanum.</span>':'<span class="pill">sin acceso</span>'))+'</td>'
+    + '<td>'+(r.acc?esc(r.acc)+lupa(r.acc):'<span class="mut">—</span>')+(r.numerico?'':(r.accFull?'<span class="pill">alfanum.</span>':'<span class="pill">sin acceso</span>'))+'</td>'
     + '<td class="desc">'+(r.prio?'<span class="flag">⚑ </span>':'')+(r.desc?esc(r.desc):'<span class="mut">(sin descripción)</span>')+'</td>'
     + '<td>'+SERV_LABEL[r.serv]+'</td><td><span class="badge e-'+r.est+'">'+ESTADOS[r.est]+'</span></td><td>'+(r.prio?'<span class="flag">⚑ '+r.prio+'</span>':'<span class="mut">—</span>')+'</td>'
     + '<td class="rev">'+revCelda(r)+'</td>'
@@ -333,7 +333,7 @@ function lanzarBot(){
   try { window.location.href = BOT_PROTO; } catch (e) { console.warn('protocolo lumeninformes no disponible:', e); }
 }
 async function actualizar(){
-  if (UI.busy || RV.activo) return;
+  if (UI.busy || RV.activo || BQ.timer || ocupadoInf()) return;
   banner('', ''); loginBox(null);
   setBusy('Buscando el bot…');
   if (!hayCanal() || !(await haySesionSb())) {
@@ -421,7 +421,7 @@ async function sincronizarConBot(){
     }
     await cargarRevisiones();
     const ur = await ultimaCorrida(BOT_COLS, REV_BOT);          // ¿hay un circuito de revisión andando?
-    if (!RV.activo && !UI.busy && corridaViva(ur)) {
+    if (!RV.activo && !UI.busy && corridaViva(ur) && ur.estado !== 'listo_para_aplicar') {
       RV.activo = true; RV.id = ur.id; RV.prevId = null; RV.cola = null; RV.enviado = true; RV.desde = Date.now();
       paintRevBar(); clearInterval(RV.timer); RV.timer = setInterval(rvTick, 2000); rvTick();
     }
@@ -453,7 +453,7 @@ function rvFin(){
   $('#btnUpd').disabled = UI.busy; paintRevBar(); paintDetalle();
 }
 async function play(){
-  if (RV.activo || UI.busy) return;
+  if (RV.activo || UI.busy || BQ.timer || ocupadoInf()) return;
   banner('', '');
   const cola = armarCola();
   if (!cola.length) { banner('warn', 'No hay accesos <b>por revisar</b> en la vista actual del Detalle. Cambiá los filtros (por ejemplo “Revisión: Todo”) o actualizá los datos.'); return; }
@@ -524,9 +524,83 @@ async function rvTick(){
   finally { RV.enTick = false; }
 }
 
+/* ───── botón 🔍: buscar un N° de acceso en el visor (host01) ─────
+   Usa la ventana del bot de revisión: si ya hay una abierta esperando, le manda la orden «buscar»; si no, la abre
+   (login incluido) y recién ahí le manda la búsqueda. Con PLAY o una actualización en marcha no se mezcla. */
+const BQ = { id: null, prevId: null, acc: '', timer: null, desde: 0, enTick: false, loginEnviado: null, enviado: false, tEnvio: 0 };
+const lupa = (acc) => '<button type="button" class="lupa" data-q="' + esc(acc) + '" title="Buscar este N° de acceso en el visor (host01)">🔍</button>';
+const ocupadoInf = () => !!(window.PMINF && window.PMINF.ocupado && window.PMINF.ocupado());
+function bqFin(){
+  clearInterval(BQ.timer); BQ.timer = null; BQ.id = null; BQ.prevId = null; BQ.enviado = false; BQ.acc = ''; loginBox(null, BQ);
+}
+async function buscarAcceso(acc){
+  acc = String(acc || '').trim();
+  if (!/^\d{5,12}$/.test(acc)) return;
+  if (UI.busy || RV.activo || ocupadoInf()) { banner('warn', 'Hay un bot trabajando ahora (actualización, ▶ PLAY o lectura de informados). Esperá a que termine para buscar en el visor.'); return; }
+  if (BQ.timer) { BQ.acc = acc; BQ.enviado = false; banner('info', 'Preparando la ventana del visor… se busca el acceso <b>' + esc(acc) + '</b> apenas esté lista.'); return; }
+  if (!hayCanal() || !(await haySesionSb())) {
+    banner('warn', '<b>Tu sesión de Lumen no está conectada al servidor.</b> Cerrá sesión, volvé a entrar a Lumen y abrí el Panel médico de nuevo.'); return;
+  }
+  let u = null;
+  try { u = await ultimaCorrida(BOT_COLS, REV_BOT); }
+  catch (e) { banner('err', '<b>No pude consultar el canal del bot.</b> ' + esc(e && e.message || e)); return; }
+  if (corridaViva(u) && u.estado === 'aplicando') { banner('warn', 'Hay un circuito de revisión en marcha en la ventana del visor. Cuando termine podés buscar desde acá.'); return; }
+  BQ.acc = acc; BQ.enviado = false; BQ.enTick = false; BQ.loginEnviado = null; BQ.desde = Date.now();
+  if (corridaViva(u)) { BQ.id = u.id; BQ.prevId = null; banner('info', 'Buscando el acceso <b>' + esc(acc) + '</b> en la ventana del visor…'); }
+  else {
+    BQ.id = null; BQ.prevId = u ? u.id : null;
+    banner('info', 'Abriendo el visor para buscar el acceso <b>' + esc(acc) + '</b>…');
+    try { window.location.href = REV_PROTO; } catch (e) { console.warn('protocolo lumenrevision no disponible:', e); }
+  }
+  clearInterval(BQ.timer); BQ.timer = setInterval(bqTick, 2000); bqTick();
+}
+BQ.tick = () => bqTick();
+async function bqTick(){
+  if (BQ.enTick || !BQ.timer) return;
+  BQ.enTick = true;
+  try {
+    if (!BQ.id) {
+      const u = await ultimaCorrida(BOT_COLS, REV_BOT);
+      if (u && u.id !== BQ.prevId) { BQ.id = u.id; BQ.prevId = null; }
+      else {
+        if ((Date.now() - BQ.desde) > 45000) {
+          bqFin();
+          banner('err', '<b>El bot de revisión no arrancó.</b> Si Chrome preguntó «¿Abrir LumenBot?», aceptalo (tildá “Permitir siempre”). Si es la primera vez en esta PC, hay que correr una vez <code>Instalar-Lumenpanel.ps1</code>.');
+        }
+        return;
+      }
+    }
+    const r = await sbQuery('bot_corridas', 'id=eq.' + BQ.id + '&select=' + BOT_COLS);
+    const c = r && r[0]; if (!c) return;
+    if (BOT_FIN.indexOf(c.estado) >= 0) { bqFin(); banner('warn', 'La ventana del visor se cerró antes de poder buscar. Probá de nuevo.'); return; }
+    if (c.estado === 'aplicando') { bqFin(); banner('warn', 'Se empezó un circuito de revisión en esa ventana. Cuando termine podés buscar desde acá.'); return; }
+    if (c.estado !== 'esperando_login' && c.actualizada && (Date.now() - new Date(c.actualizada).getTime()) > 120000) {
+      bqFin(); banner('err', '<b>El bot de revisión dejó de responder.</b> Probá de nuevo.'); return;
+    }
+    loginBox(c, BQ);
+    if (c.estado === 'esperando_login') { banner('info', 'Ingresá a Visual Médica acá arriba para buscar el acceso <b>' + esc(BQ.acc) + '</b>.'); return; }
+    if (c.estado === 'listo_para_aplicar' && !BQ.enviado) {
+      BQ.enviado = true; BQ.tEnvio = Date.now();
+      if (!(await botComando('buscar', { acceso: BQ.acc }, BQ.id))) { bqFin(); return; }
+      banner('info', 'Buscando el acceso <b>' + esc(BQ.acc) + '</b> en el visor…');
+      return;
+    }
+    if (BQ.enviado) {
+      const m = c.mensaje || '';
+      if (m.indexOf('cceso ' + BQ.acc) >= 0 || m.indexOf('el acceso ' + BQ.acc) >= 0) {
+        const a = BQ.acc, bien = /buscado en el visor/.test(m);
+        bqFin();
+        banner(bien ? 'ok' : 'warn', (bien ? '<b>Listo:</b> ' : '') + esc(m) + (bien ? ' Está en la ventana del visor (host01) que abrió el bot.' : ''));
+      } else if (Date.now() - BQ.tEnvio > 90000) { bqFin(); banner('err', 'El bot no confirmó la búsqueda. Mirá la ventana del visor o probá de nuevo.'); }
+    }
+  } catch (e) { console.warn('[panel-medico] busqueda', e); }
+  finally { BQ.enTick = false; }
+}
+
 /* Login del visor dentro del panel: la contraseña se cifra acá con la clave pública que publicó el bot
    (RSA-OAEP). Solo el Chromium del bot, en esta PC, puede descifrarla; nunca se guarda en ningún lado. */
-function loginBox(c){
+function loginBox(c, ctx){
+  ctx = ctx || BP;
   const box = $('#botLogin');
   const ver = !!c && c.estado === 'esperando_login' && !!c.clave_publica;
   if (!ver) { if (box.dataset.k) { box.innerHTML = ''; box.dataset.k = ''; } return; }
@@ -543,20 +617,21 @@ function loginBox(c){
       + '<div class="m" id="blMsg"></div>'
       + '<div class="alt"><button class="btn ghost" type="button" id="blWin">Abrir ventana del visor</button>'
       + '<button class="btn ghost" type="button" id="blCan">Cancelar</button></div></form>';
-    $('#blForm').addEventListener('submit', botLogin);
-    $('#blWin').addEventListener('click', () => botComando('abrir_ventana'));
-    $('#blCan').addEventListener('click', () => botComando('cancelar'));
+    $('#blForm').addEventListener('submit', (ev) => botLogin(ev, ctx));
+    $('#blWin').addEventListener('click', () => botComando('abrir_ventana', null, null, ctx));
+    $('#blCan').addEventListener('click', () => botComando('cancelar', null, null, ctx));
     const f = $(u ? '#blP' : '#blU'); if (f) setTimeout(() => f.focus(), 60);
   }
   $('#blMsg').textContent = c.mensaje || '';
   const b = $('#blGo');
-  if (b && b.disabled && BP.loginEnviado !== null && c.mensaje !== BP.loginEnviado && !/Ingresando/i.test(c.mensaje || '')) {
-    b.disabled = false; b.textContent = 'Ingresar'; BP.loginEnviado = null;
+  if (b && b.disabled && ctx.loginEnviado !== null && c.mensaje !== ctx.loginEnviado && !/Ingresando/i.test(c.mensaje || '')) {
+    b.disabled = false; b.textContent = 'Ingresar'; ctx.loginEnviado = null;
     const pp = $('#blP'); if (pp) pp.focus();
   }
 }
-async function botComando(comando, payload, corridaId){
-  const cid = corridaId || BP.id;
+async function botComando(comando, payload, corridaId, ctx){
+  ctx = ctx || BP;
+  const cid = corridaId || ctx.id;
   if (!cid) return false;
   try {
     const h = await getSBHeaders(); h['Prefer'] = 'return=minimal';
@@ -564,15 +639,16 @@ async function botComando(comando, payload, corridaId){
       body: JSON.stringify({ corrida_id: cid, comando: comando, payload: payload || null }) });
     if (!r.ok) { banner('err', 'No se pudo enviar la orden al bot (error ' + r.status + '). Puede que tu usuario no tenga permiso de administración.'); return false; }
   } catch (e) { banner('err', 'No se pudo enviar la orden al bot: ' + esc(e && e.message || e)); return false; }
-  if (!corridaId) botTick();
+  if (!corridaId) (ctx.tick || botTick)();
   return true;
 }
-async function botLogin(ev){
+async function botLogin(ev, ctx){
   ev.preventDefault();
+  ctx = ctx || BP;
   const box = $('#botLogin'), k = box.dataset.k;
   let c = null;
-  try { const r = await sbQuery('bot_corridas', 'id=eq.' + BP.id + '&select=' + BOT_COLS); c = r && r[0]; } catch (e) { console.warn('[panel-medico] login/estado', e); }
-  if (!c || !c.clave_publica) { console.warn('[panel-medico] login: sin clave publica', BP.id, c); return; }
+  try { const r = await sbQuery('bot_corridas', 'id=eq.' + ctx.id + '&select=' + BOT_COLS); c = r && r[0]; } catch (e) { console.warn('[panel-medico] login/estado', e); }
+  if (!c || !c.clave_publica) { console.warn('[panel-medico] login: sin clave publica', ctx.id, c); return; }
   const uEl = $('#blU'), pEl = $('#blP'), b = $('#blGo');
   const u = (uEl.value || '').trim(), pw = pEl.value || '';
   if (!u || !pw) { (u ? pEl : uEl).focus(); return; }
@@ -583,11 +659,11 @@ async function botLogin(ev){
     const key = await crypto.subtle.importKey('spki', der, { name: 'RSA-OAEP', hash: 'SHA-256' }, false, ['encrypt']);
     const ct = await crypto.subtle.encrypt({ name: 'RSA-OAEP' }, key, new TextEncoder().encode(pw));
     pEl.value = '';
-    BP.loginEnviado = c.mensaje || '';
-    const ok = await botComando('login', { usuario: u, clave: btoa(String.fromCharCode(...new Uint8Array(ct))) });
-    if (!ok) { b.disabled = false; b.textContent = 'Ingresar'; BP.loginEnviado = null; }
+    ctx.loginEnviado = c.mensaje || '';
+    const ok = await botComando('login', { usuario: u, clave: btoa(String.fromCharCode(...new Uint8Array(ct))) }, null, ctx);
+    if (!ok) { b.disabled = false; b.textContent = 'Ingresar'; ctx.loginEnviado = null; }
   } catch (e) {
-    b.disabled = false; b.textContent = 'Ingresar'; BP.loginEnviado = null;
+    b.disabled = false; b.textContent = 'Ingresar'; ctx.loginEnviado = null;
     banner('err', 'No pude cifrar la contraseña: ' + esc(e && e.message || e));
   }
 }
@@ -623,6 +699,7 @@ function init(){
   document.querySelectorAll('[data-exp]').forEach(b => b.addEventListener('click', () => exportar(b.dataset.exp)));
   $('#btnAll').addEventListener('click', () => exportar('todo'));
   $('#btnUpd').addEventListener('click', actualizar);
+  $('#vistaPend').addEventListener('click', (e) => { const t = e.target.closest('.lupa'); if (t) buscarAcceso(t.dataset.q); });
   paintAll();
   $('#banner').addEventListener('click', (e) => { const t = e.target.closest('[data-act]'); if (!t) return;
     if (t.dataset.act === 'reintentar') actualizar(); else if (t.dataset.act === 'reintentar-play') play(); });
@@ -630,5 +707,7 @@ function init(){
   setInterval(refrescarSemaforo, 60 * 1000);      // los colores avanzan solos con el reloj
   sincronizarConBot();
 }
+window.PMBOT = { $, esc, p2, fmtTs, banner, hayCanal, haySesionSb, ultimaCorrida, corridaViva, loginBox, botComando, descargar, sello,
+  buscar: buscarAcceso, BOT_COLS, BOT_FIN, ocupado: () => !!(UI.busy || RV.activo || BQ.timer) };
 init();
 })();

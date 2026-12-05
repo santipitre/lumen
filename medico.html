@@ -24,7 +24,7 @@
 <link rel="icon" type="image/svg+xml" href="favicon.svg?v=2026051701"/>
 <link rel="shortcut icon" href="favicon.ico?v=2026051701"/>
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=2026051701"/>
-<link rel="stylesheet" href="panel-medico.css?v=9fbfe9f8"/>
+<link rel="stylesheet" href="panel-medico.css?v=8db0f039"/>
 </head>
 <body>
 <nav class="nav" aria-label="Navegación">
@@ -37,11 +37,11 @@
   <div class="brand">
     <div class="dot"></div>
     <div>
-      <h1>Informes pendientes por servicio</h1>
+      <h1 id="h1t">Informes pendientes por servicio</h1>
       <div class="sub">Lumen · Diagnóstico por Imágenes · Hospital Italiano de Mendoza · fuente: Visual Médica</div>
     </div>
   </div>
-  <div class="tools">
+  <div class="tools" id="toolsPend">
     <div class="upd" id="updInfo"></div>
     <button class="btn" id="btnUpd" type="button">⟳ Actualizar</button>
     <button class="btn ghost" id="btnAll" type="button">⬇ Exportar todo (Excel)</button>
@@ -49,6 +49,11 @@
 </header>
 <div id="banner"></div>
 <div id="botLogin"></div>
+<div class="tabs" role="tablist" aria-label="Vistas del panel">
+  <button class="tab on" id="tabPend" type="button" role="tab" aria-selected="true">Pendientes</button>
+  <button class="tab" id="tabInf" type="button" role="tab" aria-selected="false">Informados</button>
+</div>
+<div id="vistaPend">
 <div class="chips" id="chips"></div>
 <main>
   <section class="kpis" id="kpis"></section>
@@ -109,12 +114,61 @@
     </details>
   </section>
 </main>
-
+</div>
+<div id="vistaInf" hidden>
+  <div class="infbar">
+    <button class="btn" id="btnInfUpd" type="button">⟳ Actualizar informados</button>
+    <button class="btn ghost" id="btnInfStop" type="button" hidden>■ Detener</button>
+    <button class="btn ghost" id="btnInfXls" type="button">⬇ Exportar (Excel)</button>
+    <div class="upd" id="infUpdInfo"></div>
+  </div>
+  <div class="chips" id="infChips"></div>
+  <main>
+    <section class="kpis" id="infKpis"></section>
+    <section class="card">
+      <h2>Meses <span class="mut" id="infMesesNota"></span></h2>
+      <div class="meses" id="infMeses"></div>
+    </section>
+    <section class="card">
+      <h2>Por usuario <select id="infMes"></select> <button class="xbtn" id="btnInfXls2" type="button">⬇ Excel</button></h2>
+      <div class="ucards" id="infCards"></div>
+    </section>
+    <section class="card">
+      <h2>Mes a mes</h2>
+      <div class="tw small" id="infMatriz"></div>
+    </section>
+    <section class="card">
+      <h2>Estudios informados</h2>
+      <div class="ctrl">
+        <select id="infUsr"></select>
+        <input type="text" id="infTxt" placeholder="Buscar descripción o acceso…">
+        <span class="cnt" id="infCnt"></span>
+      </div>
+      <div class="tw"><table id="infTbl" class="fit"><thead><tr>
+        <th class="sort" data-k="fe">Fecha del estudio</th><th class="sort" data-k="acc">N° acceso (sin 2 últ.)</th><th class="sort" data-k="desc">Descripción</th>
+        <th class="sort" data-k="mod">Mod.</th><th class="sort" data-k="usr">Informó</th><th class="sort" data-k="fs">Finalizado</th><th class="sort num" data-k="dem">Demora</th></tr></thead><tbody></tbody></table></div>
+    </section>
+    <section class="card">
+      <details>
+        <summary>Notas de lectura</summary>
+        <ul>
+          <li><b>Filtros de la lectura</b>: fecha desde el día 1 del mes abierto más antiguo (nunca antes de 01/11/2026) hasta hoy, todas las modalidades, Centro H.ITALIANO, los cuatro informes tildados (Sin informar, Preliminar, Audio y Finalizado).</li>
+          <li><b>Quién informó</b>: el usuario que pasó el estudio a <b>Finalizado</b> en “Más datos del estudio → Histórico Informes Estados”. Si hubo varios cambios a Finalizado, cuenta el último. Preliminares y bloqueados no se cuentan hasta que se finalizan.</li>
+          <li><b>Demora</b> = fecha y hora del estudio hasta el cambio a Finalizado (horas:minutos, hora de Argentina). El promedio y la mediana se calculan sobre los estudios finalizados del período elegido.</li>
+          <li><b>Meses</b>: un mes queda <b>abierto</b> hasta que todos sus estudios están finalizados. Se cierra solo cuando ya terminó el mes y no queda ninguno pendiente (100 %), o a mano con “Cerrar mes”. Desde ahí la lectura arranca el día 1 del mes siguiente, así no se acumula la carga. “Reabrir” lo vuelve a leer.</li>
+          <li>Cámara gamma (NM) está excluida. La primera lectura tarda (abre el histórico de cada estudio finalizado); las siguientes solo leen los nuevos.</li>
+          <li>No se leen ni guardan nombres, documentos, fechas de nacimiento ni teléfonos de pacientes. El nombre completo de cada usuario sale de una tabla aparte.</li>
+        </ul>
+      </details>
+    </section>
+  </main>
+</div>
 
 <script src="vendor/supabase.js?v=8816af04" integrity="sha384-A97u3Qnt9GZHURO9YJZRe7VQgGUeFzcv6I1oIGnUTxQrCxnpQMwR0/G8F2zt9abZ" crossorigin="anonymous"></script>
 <script src="spcd-supabase.js?v=03ee9f60"></script>
 <script src="panel-medico-xlsx.js?v=ac5a8e6c"></script>
-<script src="panel-medico.js?v=9cfbb8d4"></script>
+<script src="panel-medico.js?v=f816a226"></script>
+<script src="panel-medico-informados.js?v=a6a6e244"></script>
 <script src="spcd-sesion-barra.js?v=5025c14c"></script>
 </body>
 </html>
