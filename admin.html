@@ -14,7 +14,7 @@
 })();
 </script>
   <meta charset="UTF-8"/>
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Bpesu8Rg58PkXi/OcaTZ0fnClUZ/fhHNV8PMvssN7Jk=' 'sha256-TNjNm54yYGZswV9ob016f1SPfx3rQjMqiHefLlsMqQk=' 'sha256-Hp/Dl28fOmlDMEFy4+oNqnwbMqmZ5O9v6agPwRYMSuQ=' 'sha256-opKKHEr5MPs3COno4WcjxTkHlvnauEM2HwZp5W/kVPw='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; media-src 'self' blob: data:; connect-src 'self' https://erjdncsnomwymjiaslpx.supabase.co wss://erjdncsnomwymjiaslpx.supabase.co; worker-src 'self' blob:; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'"/><style id="lumen-antiframe">html{display:none!important}</style><script>try{if(top!==self){void top.location.href}document.getElementById("lumen-antiframe").remove()}catch(e){}</script>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Bpesu8Rg58PkXi/OcaTZ0fnClUZ/fhHNV8PMvssN7Jk=' 'sha256-OzmS9R+wsW9eVQdxtKfNMUODlpWiRZp8b0c5oWMXJQI=' 'sha256-Hp/Dl28fOmlDMEFy4+oNqnwbMqmZ5O9v6agPwRYMSuQ=' 'sha256-opKKHEr5MPs3COno4WcjxTkHlvnauEM2HwZp5W/kVPw='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; media-src 'self' blob: data:; connect-src 'self' https://erjdncsnomwymjiaslpx.supabase.co wss://erjdncsnomwymjiaslpx.supabase.co; worker-src 'self' blob:; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'"/><style id="lumen-antiframe">html{display:none!important}</style><script>try{if(top!==self){void top.location.href}document.getElementById("lumen-antiframe").remove()}catch(e){}</script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"/>
   <title>Administrativo · Lumen by SPITRELLA</title>
   <meta name="apple-mobile-web-app-capable" content="yes"/>
@@ -1267,6 +1267,13 @@
           <div class="ec-sub"><span class="kpi-sub" id="kpi-internamb-sub">AMB con cuenta INTERNADOS: revisar</span></div>
         </div>
       </div>
+      <div class="kpi-card ecard manual" data-lh="107">
+        <div class="num" id="kpi-artamb">—</div>
+        <div class="ec-body">
+          <div class="ec-top"><span class="ec-label">ART en FINAMED sin URG</span><span class="ec-man-badge">⚠ Manual</span></div>
+          <div class="ec-sub"><span class="kpi-sub" id="kpi-artamb-sub">FINAMED · cuenta ART · AMB → debe ser URG</span></div>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -1930,7 +1937,7 @@
   </div>
 </div>
 
-<script src="lumen-h-admin.js?v=f7829824"></script>
+<script src="lumen-h-admin.js?v=ec39b1ff"></script>
 <script src="vendor/xlsx.full.min.js?v=cc015130" integrity="sha384-EnyY0/GSHQGSxSgMwaIPzSESbqoOLSexfnSMN2AP+39Ckmn92stwABZynq1JyzdT" crossorigin="anonymous"></script>
 <script src="vendor/exceljs.min.js?v=7e49da68" integrity="sha384-Pqp51FUN2/qzfxZxBCtF0stpc9ONI6MYZpVqmo8m20SoaQCzf+arZvACkLkirlPz" crossorigin="anonymous"></script>
 <script src="vendor/chart.umd.min.js?v=e9b0f875" integrity="sha384-DhxhYObIMeMNGyAG7iK11OHzBIKyEIeRL0ad1iFPAOwZB8iirUlTT0O/WJJUk8+o" crossorigin="anonymous"></script>
@@ -3687,6 +3694,7 @@ function calcSummaryBar(data) {
     cosegTurnos.has(_safe(r['Turno N°'])) ||
     esErrorReferencia(r) ||
     esErrorInternadoAmb(r) ||
+    esErrorArtAmb(r) ||
     esErrorTramiteIncompleto(r)
   ).length;
 
@@ -3851,6 +3859,33 @@ function esErrorInternadoAmb(r) {
   return cuenta === 'OSEP INTERNADOS' || cuenta === 'PAMI INTERNADOS';
 }
 
+/* ══════════════════════════════════
+   ART EN FINAMED SIN URG  (2026-12-07, regla de Santiago)
+   Toda prestación de FINAMED (ID 1665 o el texto "FINAMED SA - HOSP ITAL (PROV)")
+   con Cuenta ART debe tener Tipo Turno URG. Error = REA + FINAMED + cuenta ART +
+   Tipo Turno AMB. Los INT de cuentas ART quedan AFUERA (decisión de Santiago).
+   Cuenta ART = nombre que termina en " ART" (ASOCIAR, BERCKEY, EXPERTA, FEDERADA
+   PATRONAL, INTEGRO SEGUROS, LA HOLANDO, LA SEGUNDA, MAPFRE, PREVENCION, PROVINCIA)
+   + las de CUENTAS_ART_EXTRA, que son ART pero su nombre no lo dice.
+   No se cruza con cuentaint / rxamb / TC RM / internamb: esas exigen cuentas PAMI u OSEP.
+   Dato a nivel turno: se cuenta sobre el dedup. Sin bot todavía (manual).
+══════════════════════════════════ */
+const CUENTAS_ART_EXTRA = new Set(['SEGURO INTEGRO']);
+function esCuentaArt(cuenta) {
+  const c = String(cuenta || '').trim().toUpperCase().replace(/\s+/g, ' ');
+  return / ART$/.test(c) || CUENTAS_ART_EXTRA.has(c);
+}
+function esErrorArtAmb(r) {
+  const estado = (r['Estado']||'').trim().toUpperCase();
+  if (estado !== 'REA') return false;
+  const idAseg = String(r['ID Aseguradora']||'').trim();
+  const aseg = (r['Aseguradora']||'').trim().toUpperCase();
+  if (idAseg !== '1665' && aseg !== 'FINAMED SA - HOSP ITAL (PROV)') return false;
+  const tt = (r['Tipo Turno']||'').trim().toUpperCase();
+  if (tt !== 'AMB') return false;
+  return esCuentaArt(r['Cuenta']);
+}
+
 // TC RM PAMI en FINAMED: REA + FINAMED (ID Aseguradora 1665 O el texto
 // "FINAMED SA - HOSP ITAL (PROV)") + Cuenta PAMI/PAMI INTERNADOS
 // + Servicio TOMOGRAFÍA/RESONANCIA MAGNÉTICA. Se reasigna a INSSJYP (cuenta 53) con el bot.
@@ -3995,6 +4030,15 @@ function calcKPIs(data) {
   const internAmbErr = dedupByTurno(data.filter(r => r['Estado'] === 'REA' && esErrorInternadoAmb(r)));
   document.getElementById('kpi-internamb').textContent = internAmbErr.length.toLocaleString();
   document.getElementById('kpi-internamb-sub').textContent = 'AMB con cuenta INTERNADOS: revisar';
+
+  // ART en FINAMED sin URG: FINAMED + cuenta ART + Tipo Turno AMB → debería ser URG.
+  const artAmbErr = dedupByTurno(data.filter(esErrorArtAmb));
+  document.getElementById('kpi-artamb').textContent = artAmbErr.length.toLocaleString();
+  const artFinamed = dedupByTurno(data.filter(r => (r['Estado']||'').trim().toUpperCase() === 'REA'
+    && (String(r['ID Aseguradora']||'').trim() === '1665' || (r['Aseguradora']||'').trim().toUpperCase() === 'FINAMED SA - HOSP ITAL (PROV)')
+    && esCuentaArt(r['Cuenta']))).length;
+  document.getElementById('kpi-artamb-sub').textContent =
+    `${artFinamed ? ((artAmbErr.length/artFinamed)*100).toFixed(1) : 0}% de turnos ART en FINAMED · AMB → URG`;
 
   // Tipo Cobertura: error si Tipo Cobertura ≠ OBL (cualquier aseguradora salvo PARTICULAR)
   // 2026-11-11 (Santiago): se revisan TODAS las líneas de ID 3075/1665 del turno, no solo
@@ -4440,6 +4484,7 @@ const MODAL_COLORS = {
   instderiv:     'var(--red)',
   derivantes:    'var(--red)',
   internamb:     'var(--red)',
+  artamb:        'var(--red)',
   coseguros:     'var(--red)',
   cuentaint:     'var(--red)',
   aseguradoras:  'var(--purple)',
@@ -4470,6 +4515,7 @@ const MODAL_LABELS = {
   derivantes:    'Sin Derivantes — Vacío o "A CONFIRMAR"',
   coseguros:     'Coseguros — Error de Carga (ID 1665 · Prestación COSEGURO · Neto $0 · por línea)',
   internamb:     'INTERNADOS en turno AMB — Tipo Turno AMB con cuenta OSEP/PAMI INTERNADOS (revisar cuenta o tipo de turno)',
+  artamb:        'ART en FINAMED sin URG',
   cuentaint:     'Cuenta sin INTERNADOS — Turno INT en FINAMED (1665) con Cuenta OSEP/PAMI (debe ser OSEP/PAMI INTERNADOS)',
   aseguradoras:  'Turnos por Aseguradora',
   sinreferencia: 'Nº Referencia — Error (ID 1665: vacío o dígitos inválidos)',
@@ -4536,6 +4582,7 @@ function _openModalInternal(tipo) {
     case 'coseguros':    modalRows = filtered.filter(esErrorCoseguro); break;
     case 'cuentaint':    modalRows = filtered.filter(esErrorCuentaInternados); break;
     case 'internamb':    modalRows = filtered.filter(esErrorInternadoAmb); break;
+    case 'artamb':       modalRows = filtered.filter(esErrorArtAmb); break;
     case 'aseguradoras': modalRows = filtered.filter(r => _safe(r['Aseguradora']) !== ''); break;
     case 'sinreferencia':modalRows = filtered.filter(r => esErrorReferencia(r)); break;
     case 'cobertura':   modalRows = filtered.filter(r => esErrorCobertura(r)); break;
@@ -4557,6 +4604,7 @@ function _openModalInternal(tipo) {
       esErrorCoseguro(r) ||
       esErrorReferencia(r) ||
       esErrorInternadoAmb(r) ||
+      esErrorArtAmb(r) ||
       esErrorTramiteIncompleto(r)
     ); break;
     case 'sumturnos':    modalRows = [...filtered]; break;
@@ -4973,7 +5021,8 @@ async function exportExcel(asegSuffix, share) {
           || (modalTipo==='cobertura' && esErrorCobertura(r))
           || (modalTipo==='fuerafecha' && esErrorFueraFechaFact(r))
           || (modalTipo==='derivantes' && (!r['Derivante']||(r['Derivante']||'').trim().toUpperCase()==='A CONFIRMAR'))
-          || (modalTipo==='sinreferencia' && esErrorReferencia(r));
+          || (modalTipo==='sinreferencia' && esErrorReferencia(r))
+          || (modalTipo==='artamb' && esErrorArtAmb(r));
     }).length;
     const asegSet = new Set(dataRows.map(r => (r['Aseguradora']||'—').trim()));
 
@@ -5027,6 +5076,7 @@ async function exportExcel(asegSuffix, share) {
                    || (c==='Operador'       && modalTipo==='instderiv' && esErrorInstDerivante(r))
                    || (c==='Tipo Cobertura' && modalTipo==='cobertura' && esErrorCobertura(r))
                    || (c==='F/ Facturación' && modalTipo==='fuerafecha' && esErrorFueraFechaFact(r))
+                   || (c==='Tipo Turno'     && modalTipo==='artamb' && esErrorArtAmb(r))
                    || (c==='Estado' && r[c]==='SUS');
         if (isErr) SpcdExcel.Fmt.error(cell);
 

@@ -110,7 +110,8 @@
 [103, "click", "bpCerrar()"],
 [104, "click", "if(event.target===this)cerrarReparar()"],
 [105, "click", "cerrarReparar()"],
-[106, "click", "copiarComandoReparar()"]
+[106, "click", "copiarComandoReparar()"],
+[107, "click", "openModal('artamb')"]
 ]
 LH-DATA*/
 window.__lh_admin = {
@@ -431,6 +432,9 @@ cerrarReparar()
 }],
 106: ["click", function (event) {
 copiarComandoReparar()
+}],
+107: ["click", function (event) {
+openModal('artamb')
 }],
 };
 (function () {
