@@ -1,12 +1,15 @@
 // ==UserScript==
 // @name         PAMI OME - Copiar datos con un clic
 // @namespace    lumen.santipitre
-// @version      3.6.0
+// @version      3.6.1
 // @description  1 clic en el N Turno de la conciliacion busca en FUESMEN + PAMI a la vez (PAMI SIEMPRE por Nro. Documento/DNI, en Prestaciones y Aceptacion). Ademas copiar N Orden/Beneficiario/DNI y Pegar en QR.
 // @author       Santiago
-// @include      https://santipitre.github.io/lumen/*
-// @include      http*://his.fuesmen.edu.ar*/*
-// @include      https://pe.pami.org.ar/*
+// @match        https://santipitre.github.io/lumen/*
+// @match        http://his.fuesmen.edu.ar:8180/*
+// @match        https://his.fuesmen.edu.ar:8180/*
+// @match        http://his.fuesmen.edu.ar/*
+// @match        https://his.fuesmen.edu.ar/*
+// @match        https://pe.pami.org.ar/*
 // @run-at       document-idle
 // @grant        GM_setValue
 // @grant        GM_getValue
@@ -18,10 +21,12 @@
 (function () {
   'use strict';
 
-  var host = location.host;
-  var isConc = host.indexOf('santipitre.github.io') > -1;
-  var isFuesmen = host.indexOf('fuesmen.edu.ar') > -1;
-  var isPami = host.indexOf('pe.pami.org.ar') > -1;
+  /* v3.6.1 (auditoria 07/12/2026): host exacto. Antes era @include con comodin y
+     indexOf, que tambien calzaban con dominios ajenos (his.fuesmen.edu.ar.otro.com). */
+  var host = location.hostname;
+  var isConc = host === 'santipitre.github.io' && location.pathname.indexOf('/lumen/') === 0;
+  var isFuesmen = host === 'his.fuesmen.edu.ar';
+  var isPami = host === 'pe.pami.org.ar';
   var isTx = isPami && location.pathname.indexOf('transmision') > -1;   // Panel de prestaciones
   var isEf = isPami && location.pathname.indexOf('efector') > -1;       // Panel de aceptacion
 

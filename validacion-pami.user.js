@@ -304,8 +304,8 @@
   }
 
   /* v4.1.0 — IDENTIDAD EN TODOS LOS CARTELES.
-     El 2026-09-14 quedaron dos jobs distintos en pantalla al mismo tiempo (VAZQUEZ en la
-     ventana de PAMI, VALERIANO en la del HIS) y las dos ventanas se leian como si fueran
+     El 2026-09-14 quedaron dos jobs distintos en pantalla al mismo tiempo (un paciente en la
+     ventana de PAMI, otro en la del HIS) y las dos ventanas se leian como si fueran
      el mismo trabajo. Cada cartel dice de quien es: nombre, DNI y orden. */
   function idHTML(p) {
     var t = [];

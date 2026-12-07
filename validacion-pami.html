@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="robots" content="noindex, nofollow">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdnjs.cloudflare.com 'sha256-JtfEeDEoPE3yU8uGuqjnfnBikweEhazU08Tj71uDMmk=' 'sha256-opKKHEr5MPs3COno4WcjxTkHlvnauEM2HwZp5W/kVPw='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; media-src 'self' blob: data:; connect-src 'self' https://erjdncsnomwymjiaslpx.supabase.co wss://erjdncsnomwymjiaslpx.supabase.co; worker-src 'self' blob:; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'"/><style id="lumen-antiframe">html{display:none!important}</style><script>try{if(top!==self){void top.location.href}document.getElementById("lumen-antiframe").remove()}catch(e){}</script>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdnjs.cloudflare.com 'sha256-VLPonBAvsVnbjlEMOGP8+jEdBDXiqA1xFBusdOTxXpg=' 'sha256-opKKHEr5MPs3COno4WcjxTkHlvnauEM2HwZp5W/kVPw='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; media-src 'self' blob: data:; connect-src 'self' https://erjdncsnomwymjiaslpx.supabase.co wss://erjdncsnomwymjiaslpx.supabase.co; worker-src 'self' blob:; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'"/><style id="lumen-antiframe">html{display:none!important}</style><script>try{if(top!==self){void top.location.href}document.getElementById("lumen-antiframe").remove()}catch(e){}</script>
 <meta name="lumen-zafiro" content="oscuro"/>
 <meta name="lumen-ver" content="2026-11-27-antiframe"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
@@ -306,7 +306,7 @@
   <div class="modo" id="modo">
     <span class="dot"></span>
     <span id="modo-txt">Modo <b>copiar/pegar</b> — instalá el userscript de Tampermonkey para que PAMI se complete solo.
-      <a href="validacion-pami.user.js?v=2d38756b" id="lnk-us">Instalar userscript</a></span>
+      <a href="validacion-pami.user.js?v=c8c0fe59" id="lnk-us">Instalar userscript</a></span>
   </div>
 
   <div class="vent" id="vent">
@@ -997,8 +997,8 @@ function irAPami(o){
   /* CAMINO NORMAL: el userscript esta instalado y las tres ventanas abiertas. */
   if (autoOK){
     /* UN TRABAJO POR VEZ (2026-09-14). Pasó en el primer disparo real: se dispararon varias
-       órdenes seguidas, cada ventana quedó mostrando un job distinto (VAZQUEZ en PAMI,
-       VALERIANO en el HIS) y las dos pantallas se leían como si fueran el mismo paciente.
+       órdenes seguidas, cada ventana quedó mostrando un job distinto (un paciente en PAMI,
+       otro en el HIS) y las dos pantallas se leían como si fueran el mismo paciente.
        Así se valida la orden equivocada. No se bloquea con un diálogo: se avisa, y si
        Santiago insiste con la MISMA orden dentro de los 8 s, se dispara igual. */
     if (EN_CURSO && EN_CURSO.orden !== o.orden && (Date.now() - EN_CURSO.ts) < 5*60*1000){
@@ -1096,7 +1096,7 @@ window.addEventListener('message', ev => {
     const viejo = d.ver && d.ver !== US_ESPERADO;
     $('modo-txt').innerHTML = 'Modo <b>automático</b> — el userscript está respondiendo' + v +
       (viejo ? ' <span style="color:var(--warn)">⚠ hay v' + US_ESPERADO +
-               ' — <a href="validacion-pami.user.js?v=2d38756b" style="color:var(--warn)">actualizalo</a></span>' : '');
+               ' — <a href="validacion-pami.user.js?v=c8c0fe59" style="color:var(--warn)">actualizalo</a></span>' : '');
   }
   if (d.accion === 'presencia'){
     VENTANAS = { pami: !!d.pami, his: !!d.his, hisOk: !!d.hisOk };
