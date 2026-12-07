@@ -14,7 +14,7 @@
 })();
 </script>
   <meta charset="UTF-8"/>
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Bpesu8Rg58PkXi/OcaTZ0fnClUZ/fhHNV8PMvssN7Jk=' 'sha256-OzmS9R+wsW9eVQdxtKfNMUODlpWiRZp8b0c5oWMXJQI=' 'sha256-Hp/Dl28fOmlDMEFy4+oNqnwbMqmZ5O9v6agPwRYMSuQ=' 'sha256-opKKHEr5MPs3COno4WcjxTkHlvnauEM2HwZp5W/kVPw='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; media-src 'self' blob: data:; connect-src 'self' https://erjdncsnomwymjiaslpx.supabase.co wss://erjdncsnomwymjiaslpx.supabase.co; worker-src 'self' blob:; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'"/><style id="lumen-antiframe">html{display:none!important}</style><script>try{if(top!==self){void top.location.href}document.getElementById("lumen-antiframe").remove()}catch(e){}</script>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Bpesu8Rg58PkXi/OcaTZ0fnClUZ/fhHNV8PMvssN7Jk=' 'sha256-JZsSDfjX59IP4BGMeUx73fVYSvMZgE+nL+l5AYP9/c0=' 'sha256-Hp/Dl28fOmlDMEFy4+oNqnwbMqmZ5O9v6agPwRYMSuQ=' 'sha256-opKKHEr5MPs3COno4WcjxTkHlvnauEM2HwZp5W/kVPw='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; media-src 'self' blob: data:; connect-src 'self' https://erjdncsnomwymjiaslpx.supabase.co wss://erjdncsnomwymjiaslpx.supabase.co; worker-src 'self' blob:; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'"/><style id="lumen-antiframe">html{display:none!important}</style><script>try{if(top!==self){void top.location.href}document.getElementById("lumen-antiframe").remove()}catch(e){}</script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"/>
   <title>Administrativo · Lumen by SPITRELLA</title>
   <meta name="apple-mobile-web-app-capable" content="yes"/>
@@ -1184,7 +1184,7 @@
 
     <div class="auto-head">
       <div class="ecard-group-label auto"><span class="pill"></span>Automatizados · con bot de reparación</div>
-      <button class="btn-reparar-todo" title="Genera los 6 Excel y corre todos los arreglos en segundo plano, con un solo login en el tablero" data-lh="16">⚡ Arreglar automáticamente TODO</button>
+      <button class="btn-reparar-todo" title="Genera los 7 Excel y corre todos los arreglos en segundo plano, con un solo login en el tablero" data-lh="16">⚡ Arreglar automáticamente TODO</button>
       <div class="bp-card" id="bt-card" style="display:none;margin:0;min-width:210px" title="Abrir el tablero" data-lh="17"><div class="bp-card-l"><span id="bt-card-t">—</span><span id="bt-card-n"></span></div><div class="bp-card-b"><i id="bt-card-i" style="width:0%"></i></div></div>
     </div>
     <div class="ecards">
@@ -1232,6 +1232,14 @@
           <button class="ec-reparar" title="Genera el Excel y lanza el bot FUESMEN" data-lh="25">🔧 Reparar automáticamente</button>
         </div>
       </div>
+      <div class="kpi-card ecard auto" data-lh="107">
+        <div class="num" id="kpi-artamb">—</div>
+        <div class="ec-body">
+          <div class="ec-top"><span class="ec-label">ART en FINAMED sin URG</span><span class="kpi-auto-badge">✓ Automatizado</span></div>
+          <div class="ec-sub"><span class="kpi-sub" id="kpi-artamb-sub">FINAMED · cuenta ART · AMB → URG</span><span class="kpi-arr"></span></div>
+          <button class="ec-reparar" title="Genera el Excel y lanza el bot FUESMEN" data-lh="108">🔧 Reparar automáticamente</button>
+        </div>
+      </div>
       <div class="kpi-card ecard auto" data-lh="26">
         <div class="num" id="kpi-derivantes">—</div>
         <div class="ec-body">
@@ -1265,13 +1273,6 @@
         <div class="ec-body">
           <div class="ec-top"><span class="ec-label">INTERNADOS en turno AMB</span><span class="ec-man-badge">⚠ Manual</span></div>
           <div class="ec-sub"><span class="kpi-sub" id="kpi-internamb-sub">AMB con cuenta INTERNADOS: revisar</span></div>
-        </div>
-      </div>
-      <div class="kpi-card ecard manual" data-lh="107">
-        <div class="num" id="kpi-artamb">—</div>
-        <div class="ec-body">
-          <div class="ec-top"><span class="ec-label">ART en FINAMED sin URG</span><span class="ec-man-badge">⚠ Manual</span></div>
-          <div class="ec-sub"><span class="kpi-sub" id="kpi-artamb-sub">FINAMED · cuenta ART · AMB → debe ser URG</span></div>
         </div>
       </div>
     </div>
@@ -1929,7 +1930,7 @@
           <div style="margin-top:8px">O corré el comando a mano:</div>
           <div class="reparar-cmd" id="reparar-cmd">cd "C:\Users\pitre\Repos\Automatización tareas adm\fuesmen_bot"; .\.venv\Scripts\Activate.ps1; python lumen-fix-instderivante.py</div>
           <button class="reparar-copy" data-lh="106">📋 Copiar comando</button>
-          <div style="margin-top:10px;color:var(--cyan)">Para <b>“Arreglar TODO”</b>: hacé doble clic en <code>ARREGLAR_TODO.bat</code> (carpeta del bot). Abre un solo navegador, te logueás <b>una vez</b> y corre los 6 en orden.</div>
+          <div style="margin-top:10px;color:var(--cyan)">Para <b>“Arreglar TODO”</b>: hacé doble clic en <code>ARREGLAR_TODO.bat</code> (carpeta del bot). Abre un solo navegador, te logueás <b>una vez</b> y corre los 7 en orden.</div>
         </div>
       </details>
       <div class="reparar-note">El bot pregunta cuántos turnos procesar (ENTER = todos). Solo cambia los que siguen como error; los ya reparados se saltean por historial.</div>
@@ -1937,7 +1938,7 @@
   </div>
 </div>
 
-<script src="lumen-h-admin.js?v=ec39b1ff"></script>
+<script src="lumen-h-admin.js?v=488bd389"></script>
 <script src="vendor/xlsx.full.min.js?v=cc015130" integrity="sha384-EnyY0/GSHQGSxSgMwaIPzSESbqoOLSexfnSMN2AP+39Ckmn92stwABZynq1JyzdT" crossorigin="anonymous"></script>
 <script src="vendor/exceljs.min.js?v=7e49da68" integrity="sha384-Pqp51FUN2/qzfxZxBCtF0stpc9ONI6MYZpVqmo8m20SoaQCzf+arZvACkLkirlPz" crossorigin="anonymous"></script>
 <script src="vendor/chart.umd.min.js?v=e9b0f875" integrity="sha384-DhxhYObIMeMNGyAG7iK11OHzBIKyEIeRL0ad1iFPAOwZB8iirUlTT0O/WJJUk8+o" crossorigin="anonymous"></script>
@@ -3694,7 +3695,6 @@ function calcSummaryBar(data) {
     cosegTurnos.has(_safe(r['Turno N°'])) ||
     esErrorReferencia(r) ||
     esErrorInternadoAmb(r) ||
-    esErrorArtAmb(r) ||
     esErrorTramiteIncompleto(r)
   ).length;
 
@@ -3868,7 +3868,8 @@ function esErrorInternadoAmb(r) {
    PATRONAL, INTEGRO SEGUROS, LA HOLANDO, LA SEGUNDA, MAPFRE, PREVENCION, PROVINCIA)
    + las de CUENTAS_ART_EXTRA, que son ART pero su nombre no lo dice.
    No se cruza con cuentaint / rxamb / TC RM / internamb: esas exigen cuentas PAMI u OSEP.
-   Dato a nivel turno: se cuenta sobre el dedup. Sin bot todavía (manual).
+   Dato a nivel turno: se cuenta sobre el dedup. Bot: lumen-fix-tipoturno.py (tag artamb),
+   que solo cambia AMB -> URG y verifica después de guardar.
 ══════════════════════════════════ */
 const CUENTAS_ART_EXTRA = new Set(['SEGURO INTEGRO']);
 function esCuentaArt(cuenta) {
@@ -4085,13 +4086,14 @@ function calcKPIs(data) {
 
   // KPIs cuyo flujo ya está automatizado (bot Reparar): se atenúan, llevan badge
   // "✓ Automatizado", muestran cuántos ya se arreglaron y NO suman al total.
-  ['kpi-instderiv','kpi-cobertura','kpi-fuerafecha','kpi-aseguradora','kpi-cuentaint','kpi-rxamb'].forEach(marcarKpiAutomatizado);
+  ['kpi-instderiv','kpi-cobertura','kpi-fuerafecha','kpi-aseguradora','kpi-cuentaint','kpi-rxamb','kpi-artamb'].forEach(marcarKpiAutomatizado);
   mostrarArreglados('kpi-instderiv', instDerivErr,  'instderiv');
   mostrarArreglados('kpi-cobertura', cobErr,        'cobertura');
   mostrarArreglados('kpi-fuerafecha', fueraFechaErr, 'fuerafecha');
   mostrarArreglados('kpi-aseguradora', aseguradoraErr, 'aseguradora');
   mostrarArreglados('kpi-cuentaint', cuentaIntErr, 'cuentaint');
   mostrarArreglados('kpi-rxamb', rxAmbErr, 'rxamb');
+  mostrarArreglados('kpi-artamb', artAmbErr, 'artamb');
 }
 
 /* Atenúa la tarjeta del KPI y le agrega el badge "Automatizado" (idempotente). */
@@ -4604,7 +4606,6 @@ function _openModalInternal(tipo) {
       esErrorCoseguro(r) ||
       esErrorReferencia(r) ||
       esErrorInternadoAmb(r) ||
-      esErrorArtAmb(r) ||
       esErrorTramiteIncompleto(r)
     ); break;
     case 'sumturnos':    modalRows = [...filtered]; break;
@@ -4654,7 +4655,7 @@ function _openModalInternal(tipo) {
 
   // Botón "Reparar" para los KPIs que tienen bot (Inst. Derivante y Tipo Cobertura)
   const btnRep = document.getElementById('btn-reparar-instderiv');
-  if (btnRep) btnRep.style.display = (tipo === 'instderiv' || tipo === 'cobertura' || tipo === 'fuerafecha' || tipo === 'aseguradora' || tipo === 'cuentaint' || tipo === 'rxamb' || tipo === 'derivantes') ? 'inline-block' : 'none';
+  if (btnRep) btnRep.style.display = (tipo === 'instderiv' || tipo === 'cobertura' || tipo === 'fuerafecha' || tipo === 'aseguradora' || tipo === 'cuentaint' || tipo === 'rxamb' || tipo === 'artamb' || tipo === 'derivantes') ? 'inline-block' : 'none';
 
   modalFiltered = [...modalRows];
   renderModalTable(modalFiltered);
@@ -5169,6 +5170,11 @@ const REPARAR_CFG = {
     protocolo: 'lumenbot://rxamb',
     cmd:       'cd "C:\\Users\\pitre\\Repos\\Automatización tareas adm\\fuesmen_bot"; .\\.venv\\Scripts\\python.exe lumen-fix-rxamb.py'
   },
+  artamb: {
+    titulo:    '🔧 Reparar ART en FINAMED sin URG (AMB→URG)',
+    protocolo: 'lumenbot://artamb',
+    cmd:       'cd "C:\\Users\\pitre\\Repos\\Automatización tareas adm\\fuesmen_bot"; .\\.venv\\Scripts\\python.exe lumen-fix-tipoturno.py'
+  },
   derivantes: {
     titulo:    '🤖 Sin Derivantes',
     protocolo: 'lumenpanel://derivante',
@@ -5207,6 +5213,7 @@ async function repararTodo() {
     ['aseguradora', 'TC/RM PAMI (aseguradora)'],
     ['cuentaint',   'Cuenta sin INTERNADOS'],
     ['rxamb',       'RX AMB PAMI en FINAMED'],
+    ['artamb',      'ART en FINAMED sin URG'],
   ];
   const avisar = (m, t) => { if (typeof spcdAlert === 'function') spcdAlert(m, { type: t || 'error', title: 'Arreglar TODO' }); else console.warn(m); };
   if (!filtered.length) { avisar('No hay datos cargados. Primero traé la data de la nube (o cargá el Excel) y volvé a intentar.', 'warning'); return; }
@@ -5217,7 +5224,7 @@ async function repararTodo() {
     try { openModal(tipo); if ((modalRows || []).length) aExportar.push([tipo, label]); } catch (e) { console.error('[repararTodo]', tipo, e); }
   }
   try { closeModal(); } catch (e) {}
-  if (!aExportar.length) { avisar('No hay turnos con error en ninguno de los 6 tipos: no hace falta arreglar nada.', 'success'); return; }
+  if (!aExportar.length) { avisar('No hay turnos con error en ninguno de los 7 tipos: no hace falta arreglar nada.', 'success'); return; }
 
   // El protocolo se dispara PRIMERO (Chrome lo bloquea en silencio si va después de un await). El bot espera
   // unos segundos a que terminen de bajar los Excel que se exportan a continuación.
@@ -5634,7 +5641,7 @@ function bpRender() {
 
 /* ── Tablero de "ARREGLAR TODO": un bot de fondo (lumen-panel-todo.py) que corre los 6 arreglos con un solo login.
    Comparte el canal (bot_corridas / bot_corrida_turnos / bot_comandos), el login cifrado y los botones con el de Derivantes. ── */
-const BT_TIPOS = ['instderiv', 'cobertura', 'fuerafecha', 'aseguradora', 'cuentaint', 'rxamb'];
+const BT_TIPOS = ['instderiv', 'cobertura', 'fuerafecha', 'aseguradora', 'cuentaint', 'rxamb', 'artamb'];
 const BT_ST = { pendiente:'En espera', corriendo:'Corriendo', listo:'Listo', sin_excel:'Sin Excel', sin_pendientes:'Nada pendiente', salteado:'Salteado' };
 function btRender(c, aviso) {
   const body = document.getElementById('bp-main'), pill = document.getElementById('bp-pill');

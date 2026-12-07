@@ -111,7 +111,8 @@
 [104, "click", "if(event.target===this)cerrarReparar()"],
 [105, "click", "cerrarReparar()"],
 [106, "click", "copiarComandoReparar()"],
-[107, "click", "openModal('artamb')"]
+[107, "click", "openModal('artamb')"],
+[108, "click", "event.stopPropagation(); reparAutoCard('artamb')"]
 ]
 LH-DATA*/
 window.__lh_admin = {
@@ -435,6 +436,9 @@ copiarComandoReparar()
 }],
 107: ["click", function (event) {
 openModal('artamb')
+}],
+108: ["click", function (event) {
+event.stopPropagation(); reparAutoCard('artamb')
 }],
 };
 (function () {
