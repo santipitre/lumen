@@ -14,7 +14,7 @@
 })();
 </script>
   <meta charset="UTF-8"/>
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Bpesu8Rg58PkXi/OcaTZ0fnClUZ/fhHNV8PMvssN7Jk=' 'sha256-JZsSDfjX59IP4BGMeUx73fVYSvMZgE+nL+l5AYP9/c0=' 'sha256-Hp/Dl28fOmlDMEFy4+oNqnwbMqmZ5O9v6agPwRYMSuQ=' 'sha256-opKKHEr5MPs3COno4WcjxTkHlvnauEM2HwZp5W/kVPw='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; media-src 'self' blob: data:; connect-src 'self' https://erjdncsnomwymjiaslpx.supabase.co wss://erjdncsnomwymjiaslpx.supabase.co; worker-src 'self' blob:; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'"/><style id="lumen-antiframe">html{display:none!important}</style><script>try{if(top!==self){void top.location.href}document.getElementById("lumen-antiframe").remove()}catch(e){}</script>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Bpesu8Rg58PkXi/OcaTZ0fnClUZ/fhHNV8PMvssN7Jk=' 'sha256-CXbCwegcHhZ/KvP7wwrY44cwrfruFpKS5PPWKpkox0Q=' 'sha256-Hp/Dl28fOmlDMEFy4+oNqnwbMqmZ5O9v6agPwRYMSuQ=' 'sha256-opKKHEr5MPs3COno4WcjxTkHlvnauEM2HwZp5W/kVPw='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; media-src 'self' blob: data:; connect-src 'self' https://erjdncsnomwymjiaslpx.supabase.co wss://erjdncsnomwymjiaslpx.supabase.co; worker-src 'self' blob:; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'"/><style id="lumen-antiframe">html{display:none!important}</style><script>try{if(top!==self){void top.location.href}document.getElementById("lumen-antiframe").remove()}catch(e){}</script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"/>
   <title>Administrativo · Lumen by SPITRELLA</title>
   <meta name="apple-mobile-web-app-capable" content="yes"/>
@@ -813,8 +813,8 @@
     .bt-bot.on { border-color:var(--cyan); background:rgba(6,182,212,.1); }
     .bt-bot-h { display:flex; justify-content:space-between; gap:8px; align-items:baseline; font-size:12.5px; font-weight:600; }
     .bt-bot-s { font-size:10px; letter-spacing:1.1px; text-transform:uppercase; font-weight:700; color:var(--muted); white-space:nowrap; }
-    .bt-bot.corriendo .bt-bot-s { color:var(--cyan); } .bt-bot.listo .bt-bot-s { color:var(--green); }
-    .bt-bot.sin_excel .bt-bot-s, .bt-bot.salteado .bt-bot-s { color:var(--amber); }
+    .bt-bot.corriendo .bt-bot-s { color:var(--cyan); } .bt-bot.listo .bt-bot-s, .bt-bot.sin_excel .bt-bot-s { color:var(--green); }
+    .bt-bot.salteado .bt-bot-s { color:var(--amber); }
     .bt-bot-b { height:5px; border-radius:99px; background:rgba(59,130,246,.18); overflow:hidden; margin:8px 0 6px; }
     .bt-bot-b > i { display:block; height:100%; background:linear-gradient(90deg,var(--cyan),var(--green)); transition:width .6s; }
     .bt-bot-n { font-size:11.5px; color:var(--muted); line-height:1.4; }
@@ -5642,7 +5642,7 @@ function bpRender() {
 /* ── Tablero de "ARREGLAR TODO": un bot de fondo (lumen-panel-todo.py) que corre los 6 arreglos con un solo login.
    Comparte el canal (bot_corridas / bot_corrida_turnos / bot_comandos), el login cifrado y los botones con el de Derivantes. ── */
 const BT_TIPOS = ['instderiv', 'cobertura', 'fuerafecha', 'aseguradora', 'cuentaint', 'rxamb', 'artamb'];
-const BT_ST = { pendiente:'En espera', corriendo:'Corriendo', listo:'Listo', sin_excel:'Sin Excel', sin_pendientes:'Nada pendiente', salteado:'Salteado' };
+const BT_ST = { pendiente:'En espera', corriendo:'Corriendo', listo:'Listo', sin_excel:'Sin errores', sin_pendientes:'Nada pendiente', salteado:'Salteado' };
 function btRender(c, aviso) {
   const body = document.getElementById('bp-main'), pill = document.getElementById('bp-pill');
   pill.className = 'bp-pill ' + c.estado; pill.textContent = c.estado === 'aplicando' ? 'arreglando' : c.estado.replace(/_/g, ' ');
@@ -5671,8 +5671,8 @@ function btRender(c, aviso) {
   const vis = T.filter(x => f === 'todos' || (f === 'err' && esErr(x)) || parte(x)[0] === f);
   const nErr = T.filter(esErr).length;
   const tarjetas = bots.map(b => {
-    const pb = b.pend ? Math.round(100 * (b.hechos || 0) / b.pend) : (b.estado === 'sin_pendientes' || b.estado === 'listo' ? 100 : 0);
-    const det = b.pend ? `${b.hechos || 0} de ${b.pend} · ${b.ok || 0} arreglados · ${b.err || 0} ${(b.err || 0) === 1 ? 'error' : 'errores'}` : (b.msg || '');
+    const pb = b.pend ? Math.round(100 * (b.hechos || 0) / b.pend) : (b.estado === 'sin_pendientes' || b.estado === 'listo' || b.estado === 'sin_excel' ? 100 : 0);
+    const det = b.pend ? `${b.hechos || 0} de ${b.pend} · ${b.ok || 0} arreglados · ${b.err || 0} ${(b.err || 0) === 1 ? 'error' : 'errores'}` : (b.estado === 'sin_excel' ? 'No había turnos con este error' : (b.msg || ''));
     return `<div class="bt-bot ${bpEsc(b.estado)} ${f === b.tag ? 'on' : ''}" data-act="bpbot" data-g="${bpEsc(b.tag)}" title="Clic: ver solo los turnos de este bot">
       <div class="bt-bot-h"><span>${bpEsc(b.label)}</span><span class="bt-bot-s">${bpEsc(BT_ST[b.estado] || b.estado)}</span></div>
       <div class="bt-bot-b"><i style="width:${pb}%"></i></div><div class="bt-bot-n">${bpEsc(det)}${b.pend && b.msg ? ' · ' + bpEsc(b.msg) : ''}</div></div>`;
