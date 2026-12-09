@@ -290,10 +290,15 @@ function descargar(bytes, nombre){
   const a = document.createElement('a'); a.href = url; a.download = nombre; document.body.appendChild(a); a.click();
   setTimeout(() => { URL.revokeObjectURL(url); a.remove(); }, 1000);
 }
-function sello(){ const d = new Date(); return d.getFullYear()+p2(d.getMonth()+1)+p2(d.getDate())+'_'+p2(d.getHours())+p2(d.getMinutes()); }
+function sello(ts){ const d = ts ? new Date(ts) : new Date(); return d.getFullYear()+p2(d.getMonth()+1)+p2(d.getDate())+'_'+p2(d.getHours())+p2(d.getMinutes()); }
 function exportar(clave){
   const hojas = clave === 'todo' ? [TABLAS.resumen(), TABLAS.sem(), TABLAS.prio(), TABLAS.detalleTodo()] : [TABLAS[clave]()];
-  const nombre = 'panel-medico_' + (clave === 'todo' ? 'todo' : clave) + '_' + sello() + '.xlsx';
+  /* cada Excel dice de qué lectura del visor salen los datos: un Excel viejo se nota enseguida */
+  const nota = S.updatedAt
+    ? 'Datos del visor: lectura del ' + fmtTs(S.updatedAt, false) + ' · exportado el ' + fmtTs(Date.now(), false) + ' · las horas y el semáforo se calculan al exportar'
+    : 'Sin lectura del visor';
+  hojas.forEach(h => { h.nota = nota; });
+  const nombre = 'panel-medico_' + (clave === 'todo' ? 'todo' : clave) + (S.updatedAt ? '_lectura_' + sello(S.updatedAt) : '_' + sello()) + '.xlsx';
   descargar(PMXLSX.build(hojas), nombre);
 }
 
@@ -426,6 +431,29 @@ async function sincronizarConBot(){
       paintRevBar(); clearInterval(RV.timer); RV.timer = setInterval(rvTick, 2000); rvTick();
     }
   } catch (e) { /* sin canal: queda lo guardado en este navegador */ }
+}
+
+/* Con la pestaña abierta: cada minuto (y al volver a la pestaña) se fija si hay una lectura terminada más nueva
+   —p. ej. la que lanzó otra pestaña u otra PC— y la carga sola. Sin esto la pestaña seguía mostrando la lectura vieja
+   con las horas recalculadas, y el Excel salía con estudios ya informados. Primero pide solo la hora (liviano). */
+const LN = { enCurso: false, ultimo: 0 };
+async function buscarLecturaNueva(){
+  if (LN.enCurso || UI.busy || RV.activo || BQ.timer || document.hidden) return;
+  if (Date.now() - LN.ultimo < 15000) return;                  // foco + intervalo juntos: una sola consulta
+  LN.enCurso = true; LN.ultimo = Date.now();
+  try {
+    if (!hayCanal() || !(await haySesionSb())) return;
+    const q = 'bot=eq.' + BOT + '&estado=eq.terminada&order=creada.desc&limit=1';
+    const r = await sbQuery('bot_corridas', q + '&select=id,ts:resumen->informes->ts');
+    const c = r && r[0], ts = c && Number(c.ts);
+    if (!ts || ts <= (S.updatedAt || 0)) return;
+    const d = await sbQuery('bot_corridas', 'id=eq.' + c.id + '&select=resumen');
+    const inf = d && d[0] && d[0].resumen && d[0].resumen.informes;
+    if (!inf || !Array.isArray(inf.rows) || !(Number(inf.ts) > (S.updatedAt || 0)) || UI.busy || RV.activo || BQ.timer) return;
+    aplicarDatos(inf, false);
+    banner('ok', '<b>Se cargó la lectura nueva del visor</b> (' + fmtTs(S.updatedAt, true) + '): ' + S.res.total + ' registros pendientes.');
+  } catch (e) { console.warn('[panel-medico] lectura nueva', e); }
+  finally { LN.enCurso = false; }
 }
 
 /* ───── circuito de REVISIÓN (PLAY) ─────
@@ -705,7 +733,10 @@ function init(){
     if (t.dataset.act === 'reintentar') actualizar(); else if (t.dataset.act === 'reintentar-play') play(); });
   if (!S.updatedAt) banner('warn', '<b>Todavía no hay datos.</b> Presioná <b>⟳ Actualizar</b>: el bot lee Visual Médica en segundo plano (si el visor pide ingreso, lo hacés acá mismo).');
   setInterval(refrescarSemaforo, 60 * 1000);      // los colores avanzan solos con el reloj
-  sincronizarConBot();
+  setInterval(buscarLecturaNueva, 60 * 1000);     // otra pestaña/PC actualizó: se toma la lectura nueva
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) buscarLecturaNueva(); });
+  window.addEventListener('focus', buscarLecturaNueva);
+  sincronizarConBot().then(() => { LN.ultimo = Date.now(); });
 }
 window.PMBOT = { $, esc, p2, fmtTs, banner, hayCanal, haySesionSb, ultimaCorrida, corridaViva, loginBox, botComando, descargar, sello,
   buscar: buscarAcceso, BOT_COLS, BOT_FIN, ocupado: () => !!(UI.busy || RV.activo || BQ.timer) };

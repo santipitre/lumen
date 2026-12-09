@@ -39,7 +39,7 @@ const PMXLSX = (function(){
     return out;
   }
 
-  /* celda: valor, o {v, s} con s = estilo (1 encabezado, 2 verde, 3 ámbar, 4 rojo) */
+  /* celda: valor, o {v, s} con s = estilo (1 encabezado, 2 verde, 3 ámbar, 4 rojo, 5 nota en negrita) */
   function cellXml(c, r, ci){
     const ref = col(ci) + r;
     let v = c, s = 0;
@@ -49,19 +49,21 @@ const PMXLSX = (function(){
     if (typeof v === 'number' && isFinite(v)) return '<c r="'+ref+'"'+st+'><v>'+v+'</v></c>';
     return '<c r="'+ref+'"'+st+' t="inlineStr"><is><t xml:space="preserve">'+xe(v)+'</t></is></c>';
   }
-  function sheetXml(cols, rows){
-    const nC = cols.length, nR = rows.length + 1;
+  /* nota (opcional): una línea de texto arriba del encabezado, p. ej. de qué lectura salen los datos */
+  function sheetXml(cols, rows, nota){
+    const o = nota ? 1 : 0, h = 1 + o, nC = cols.length, nR = rows.length + h;
     let x = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">';
-    x += '<sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>';
+    x += '<sheetViews><sheetView workbookViewId="0"><pane ySplit="'+h+'" topLeftCell="A'+(h+1)+'" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>';
     x += '<cols>' + cols.map((c,i) => '<col min="'+(i+1)+'" max="'+(i+1)+'" width="'+(c.w||14)+'" customWidth="1"/>').join('') + '</cols><sheetData>';
-    x += '<row r="1">' + cols.map((c,i) => cellXml({v:c.h, s:1}, 1, i)).join('') + '</row>';
-    rows.forEach((row, ri) => { x += '<row r="'+(ri+2)+'">' + row.map((c,i) => cellXml(c, ri+2, i)).join('') + '</row>'; });
+    if (o) x += '<row r="1">' + cellXml({v:nota, s:5}, 1, 0) + '</row>';
+    x += '<row r="'+h+'">' + cols.map((c,i) => cellXml({v:c.h, s:1}, h, i)).join('') + '</row>';
+    rows.forEach((row, ri) => { const r = ri + h + 1; x += '<row r="'+r+'">' + row.map((c,i) => cellXml(c, r, i)).join('') + '</row>'; });
     x += '</sheetData>';
-    if (rows.length) x += '<autoFilter ref="A1:'+col(nC-1)+nR+'"/>';
+    if (rows.length) x += '<autoFilter ref="A'+h+':'+col(nC-1)+nR+'"/>';
     return x + '</worksheet>';
   }
   const STYLES = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'
-    + '<fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font></fonts>'
+    + '<fonts count="3"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts>'
     + '<fills count="6"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill>'
     + '<fill><patternFill patternType="solid"><fgColor rgb="FF1F3A6E"/><bgColor indexed="64"/></patternFill></fill>'
     + '<fill><patternFill patternType="solid"><fgColor rgb="FFC6EFCE"/><bgColor indexed="64"/></patternFill></fill>'
@@ -69,14 +71,15 @@ const PMXLSX = (function(){
     + '<fill><patternFill patternType="solid"><fgColor rgb="FFFFC7CE"/><bgColor indexed="64"/></patternFill></fill></fills>'
     + '<borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders>'
     + '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>'
-    + '<cellXfs count="5"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>'
+    + '<cellXfs count="6"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>'
     + '<xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1"/>'
     + '<xf numFmtId="0" fontId="0" fillId="3" borderId="0" xfId="0" applyFill="1"/>'
     + '<xf numFmtId="0" fontId="0" fillId="4" borderId="0" xfId="0" applyFill="1"/>'
-    + '<xf numFmtId="0" fontId="0" fillId="5" borderId="0" xfId="0" applyFill="1"/></cellXfs>'
+    + '<xf numFmtId="0" fontId="0" fillId="5" borderId="0" xfId="0" applyFill="1"/>'
+    + '<xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1"/></cellXfs>'
     + '<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>';
 
-  /* sheets: [{name, cols:[{h,w}], rows:[[celda,…]]}] → Uint8Array (.xlsx) */
+  /* sheets: [{name, cols:[{h,w}], rows:[[celda,…]], nota?}] → Uint8Array (.xlsx) */
   function build(sheets){
     const names = [];
     sheets.forEach(sh => {
@@ -97,7 +100,7 @@ const PMXLSX = (function(){
         + '<Relationship Id="rId'+(N+1)+'" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>') },
       { name:'xl/styles.xml', data: te.encode(STYLES) }
     ];
-    sheets.forEach((s,i) => files.push({ name:'xl/worksheets/sheet'+(i+1)+'.xml', data: te.encode(sheetXml(s.cols, s.rows)) }));
+    sheets.forEach((s,i) => files.push({ name:'xl/worksheets/sheet'+(i+1)+'.xml', data: te.encode(sheetXml(s.cols, s.rows, s.nota)) }));
     return zip(files);
   }
   return { build };
