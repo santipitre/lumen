@@ -14,7 +14,7 @@
 })();
 </script>
   <meta charset="UTF-8"/>
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Bpesu8Rg58PkXi/OcaTZ0fnClUZ/fhHNV8PMvssN7Jk=' 'sha256-CXbCwegcHhZ/KvP7wwrY44cwrfruFpKS5PPWKpkox0Q=' 'sha256-Hp/Dl28fOmlDMEFy4+oNqnwbMqmZ5O9v6agPwRYMSuQ=' 'sha256-opKKHEr5MPs3COno4WcjxTkHlvnauEM2HwZp5W/kVPw='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; media-src 'self' blob: data:; connect-src 'self' https://erjdncsnomwymjiaslpx.supabase.co wss://erjdncsnomwymjiaslpx.supabase.co; worker-src 'self' blob:; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'"/><style id="lumen-antiframe">html{display:none!important}</style><script>try{if(top!==self){void top.location.href}document.getElementById("lumen-antiframe").remove()}catch(e){}</script>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Bpesu8Rg58PkXi/OcaTZ0fnClUZ/fhHNV8PMvssN7Jk=' 'sha256-dsDr6wQi3bwqMkh8i3RRWiyVAwNIogzF05I4pdNmic4=' 'sha256-Hp/Dl28fOmlDMEFy4+oNqnwbMqmZ5O9v6agPwRYMSuQ=' 'sha256-opKKHEr5MPs3COno4WcjxTkHlvnauEM2HwZp5W/kVPw='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; media-src 'self' blob: data:; connect-src 'self' https://erjdncsnomwymjiaslpx.supabase.co wss://erjdncsnomwymjiaslpx.supabase.co; worker-src 'self' blob:; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'"/><style id="lumen-antiframe">html{display:none!important}</style><script>try{if(top!==self){void top.location.href}document.getElementById("lumen-antiframe").remove()}catch(e){}</script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"/>
   <title>Administrativo · Lumen by SPITRELLA</title>
   <meta name="apple-mobile-web-app-capable" content="yes"/>
@@ -3711,10 +3711,12 @@ function calcSummaryBar(data) {
    2026-07-17: clasificación de operadores provista por Santiago. El Excel no
    distingue sede (Centro es siempre HOSPITAL ITALIANO), así que la lista es
    manual. Para actualizarla, editar OPERADORES_HITALIANO.
+   2026-12-10: lista actualizada por Santiago (17 operadores).
 ══════════════════════════════════ */
 const OPERADORES_HITALIANO = new Set([
-  'NRIOS','EGRANADO','MOROSCO','RMORENO','TRUMBO','ROROMERO','ITORRES',
-  'LFEDERICA','MBENITEZ','JAVILA','JMONICA','YJOFRE','SPITRELLA'
+  'EGRANADO','FBATTISTELLA','CMUSRI','JAVILA','JMONICA','ITORRES',
+  'SPITRELLA','ZABRAHAM','FCORNEJO','NRIOS','CLONIGRO','YJOFRE',
+  'ROROMERO','MBENITEZ','VFORNI','MOROSCO','LFEDERICA'
 ]);
 
 function esErrorInstDerivante(r) {
