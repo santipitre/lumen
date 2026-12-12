@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="robots" content="noindex, nofollow">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-MT//GDs2cnjs0t/bK0pVxWR5Pop4g/W0eIldo5H5ijU=' 'sha256-re4ZNvJqQWmN0LZ+C89QiyY04QhUxesNtW6E0PLf2ds=' 'sha256-39MK8Ckhra6FZC4unT8kNkCS/PAs7z+TE+Q46ylB7pA=' 'sha256-opKKHEr5MPs3COno4WcjxTkHlvnauEM2HwZp5W/kVPw='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; media-src 'self' blob: data:; connect-src 'self' https://erjdncsnomwymjiaslpx.supabase.co wss://erjdncsnomwymjiaslpx.supabase.co https://generativelanguage.googleapis.com https://api.anthropic.com https://api.openai.com; worker-src 'self' blob:; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'"/><style id="lumen-antiframe">html{display:none!important}</style><script>try{if(top!==self){void top.location.href}document.getElementById("lumen-antiframe").remove()}catch(e){}</script>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-9TlEqkwJ9B54H/m84OeORuR4YGVDWK6B1ykxir+h2Qc=' 'sha256-re4ZNvJqQWmN0LZ+C89QiyY04QhUxesNtW6E0PLf2ds=' 'sha256-39MK8Ckhra6FZC4unT8kNkCS/PAs7z+TE+Q46ylB7pA=' 'sha256-opKKHEr5MPs3COno4WcjxTkHlvnauEM2HwZp5W/kVPw='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; media-src 'self' blob: data:; connect-src 'self' https://erjdncsnomwymjiaslpx.supabase.co wss://erjdncsnomwymjiaslpx.supabase.co https://generativelanguage.googleapis.com https://api.anthropic.com https://api.openai.com; worker-src 'self' blob:; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'"/><style id="lumen-antiframe">html{display:none!important}</style><script>try{if(top!==self){void top.location.href}document.getElementById("lumen-antiframe").remove()}catch(e){}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>DICTOM by SPITRELLA — Dictado radiológico inteligente</title>
 <meta name="description" content="Dictom transforma tu dictado en informes radiológicos completos en formato ACR. Entrenado con corpus institucional real. Una solución de SPITRELLA." />
@@ -875,13 +875,13 @@ const TEMPLATES = {
     nombre: "RX Tórax (F)",
     tecnica: "TÓRAX F",
     estructura: ["Parénquima pulmonar (lesiones condensantes, nódulos)", "Relación cardio-torácica", "Mediastino y botón aórtico", "Senos costo-frénicos", "Estructuras óseas y partes blandas (si aplica)"],
-    normal: "No se observan lesiones condensantes de parénquima pulmonar.\nNo se observan lesiones óseas traumáticas recientes por esta metodología diagnóstica.\nSenos costo-frénicos y cardio-frénicos impresionan libres.\nRelación cardio-torácica no evaluable por esta proyección radiologica.\nRelación cardio - torácica conservada.\nSeno costo-frénico izquierdo impresiona libre.\nNo se visualizan lesiones osteoarticulares por esta metodología diagnóstica."
+    normal: "No se observan lesiones condensantes de parénquima pulmonar.\nNo se observan lesiones óseas traumáticas recientes por esta metodología diagnóstica.\nSenos costo-frénicos y cardio-frénicos impresionan libres.\nRelación cardio - torácica conservada.\nNo se visualizan lesiones osteoarticulares por esta metodología diagnóstica."
   },
   rx_abdomen: {
     nombre: "RX Abdomen simple",
     tecnica: "ABDOMEN SIMPLE (F)",
     estructura: ["Distribución del gas intestinal", "Niveles hidroaéreos", "Silueta hepato-renal", "Calcificaciones abdominales", "Estructuras óseas"],
-    normal: "No se observan signos de gas extraluminal.\nCorrecta disposición del patrón gaseoso gastro-intestinal.\nNo se observan niveles.\nSe observan algunos niveles hidroaéreos centroabdominales.\nNo se observan niveles hidroaéreos.\nModerada distensión de marco colónico izquierdo.\nSe observa sng en proyección a cámara gástrica."
+    normal: "No se observan signos de gas extraluminal.\nCorrecta disposición del patrón gaseoso gastro-intestinal.\nNo se observan niveles hidroaéreos."
   },
   rx_columna_lumbar: {
     nombre: "RX Columna lumbar (F-P)",
@@ -965,13 +965,13 @@ const TEMPLATES = {
     nombre: "RX Mano / muñeca (F-P)",
     tecnica: "RX MANO Y MUÑECA (F-P)",
     estructura: ["Huesos del carpo (escafoides, semilunar, etc.)", "Articulación radio-cubito-carpiana", "Metacarpianos y falanges", "Articulaciones interfalángicas y metacarpo-falángicas", "Espacios articulares", "Partes blandas"],
-    normal: "No se aprecian lesiones osteoarticulares traumáticas recientes por esta metodología diagnóstica.\nSe encuentran conservadas las interlíneas articulares carpo-metacarpianas, metacarpo-falángicas e interfalángicas.\nSe encuentran conservadas las interlíneas articulares del carpo y radio-carpiana.\nNo se observan lesiones óseas traumáticas recientes por esta metodología diagnóstica.\nSe encuentran conservadas las interlíneas articulares del carpo y radio - carpiana.\nSe encuentran conservadas las interlíneas articulares tarso-metatarsianas, metatarso-falángicas e interfalángicas.\nNo se visualizan lesiones ostearticulares por esta metodología diagnóstica."
+    normal: "No se aprecian lesiones osteoarticulares traumáticas recientes por esta metodología diagnóstica.\nSe encuentran conservadas las interlíneas articulares carpo-metacarpianas, metacarpo-falángicas e interfalángicas.\nSe encuentran conservadas las interlíneas articulares del carpo y radio-carpiana.\nNo se observan lesiones óseas traumáticas recientes por esta metodología diagnóstica.\nNo se visualizan lesiones ostearticulares por esta metodología diagnóstica."
   },
   rx_pelvis: {
     nombre: "RX Pelvis (F)",
     tecnica: "RX PELVIS (F)",
     estructura: ["Simetría pelviana", "Articulaciones coxo-femorales (interlínea, congruencia)", "Articulaciones sacro-ilíacas", "Sínfisis pubiana", "Ramas isquio-pubianas", "Estructuras óseas (calidad ósea, lesiones)"],
-    normal: "Se encuentran disminuidas las interlíneas articulares sacro-ilíacas y coxo-femorales.\nNo se aprecian lesiones osteoarticulares.\nCambios óseos degenerativos con presencia de osteofitos marginales."
+    normal: "No se aprecian lesiones osteoarticulares."
   },
   rx_cadera_unilateral: {
     nombre: "RX Cadera unilateral (F + axial)",
@@ -983,7 +983,7 @@ const TEMPLATES = {
     nombre: "RX Rodilla (F-P)",
     tecnica: "RX RODILLA (F-P)",
     estructura: ["Interlínea femoro-tibial medial y lateral", "Articulación femoro-patelar", "Esclerosis subcondral / osteofitos marginales", "Espinas tibiales", "Rótula (alineación, lesiones)", "Partes blandas (derrame articular)"],
-    normal: "No se aprecian lesiones osteoarticulares por esta metodología diagnóstica.\nSe encuentran conservadas las interlíneas articulares fémoro-tibial y patelo-femoral.\nNo se observan lesiones óseas traumáticas recientes por esta metodología diagnóstica.\nEn proyección infra patelar a nivel de partes blandas se visualizan imagenes puntiformes múltiples de aspecto calcificadas."
+    normal: "No se aprecian lesiones osteoarticulares por esta metodología diagnóstica.\nSe encuentran conservadas las interlíneas articulares fémoro-tibial y patelo-femoral.\nNo se observan lesiones óseas traumáticas recientes por esta metodología diagnóstica."
   },
   rx_tobillo: {
     nombre: "RX Tobillo (F-P)",
@@ -1115,19 +1115,19 @@ const TEMPLATES = {
     nombre: "RM Cerebro",
     tecnica: "Resonancia magnética de cerebro. Secuencias: T1, T2, FLAIR, DWI, SWI/T2*. {{contraste}}",
     estructura: ["Parénquima cerebral supratentorial", "Fosa posterior y tronco", "Sustancia blanca", "Sistema ventricular", "Espacios subaracnoideos", "Estructuras vasculares (cuando aplica)", "Órbitas y senos paranasales"],
-    normal: "Cisternas de la base axiales y silvianas de características habituales.\nVacío de flujo conservado en los grandes vasos de la base cerebral.\nCuerpo calloso y charnela cráneo-raquídea sin alteraciones.\nLos ventrículos laterales, el tercer y el cuarto ventrículo son de forma, tamaño y posición normal.\nLa secuencia de difusión es negativa, sin evidencia de isquemia reciente.\nLos espacios subaracnoideos de la fosa posterior y supratentoriales son de tamaño acorde a la edad.\nSeñal normal proveniente del parénquima encefálico supra e infratentorial.\nSe observan algunas imágenes con señal hiperintensa en t2 y flair, a nivel de la sustancia blanca periventricular y subcortical bilateral, de aspecto isquémico crónico por microangiopatía (fazekas ii).\nGanglios de la base y tálamos sin alteraciones.\nLos espacios subaracnoideos corticales se encuentran ensanchados con profundización de surcos y cisternas silvianas, de aspecto involutivo."
+    normal: "Cisternas de la base axiales y silvianas de características habituales.\nVacío de flujo conservado en los grandes vasos de la base cerebral.\nCuerpo calloso y charnela cráneo-raquídea sin alteraciones.\nLos ventrículos laterales, el tercer y el cuarto ventrículo son de forma, tamaño y posición normal.\nLa secuencia de difusión es negativa, sin evidencia de isquemia reciente.\nLos espacios subaracnoideos de la fosa posterior y supratentoriales son de tamaño acorde a la edad.\nSeñal normal proveniente del parénquima encefálico supra e infratentorial.\nGanglios de la base y tálamos sin alteraciones."
   },
   rm_columna_lumbar: {
     nombre: "RM Columna lumbar",
     tecnica: "Resonancia magnética de columna lumbar. Secuencias T1 y T2 sagitales, T2 axiales por niveles.",
     estructura: ["Alineación", "Cuerpos vertebrales y médula ósea", "Discos intervertebrales (cada nivel)", "Canal raquídeo", "Cono medular", "Cola de caballo", "Forámenes de conjunción", "Articulaciones interapofisarias", "Partes blandas paravertebrales"],
-    normal: "Cono medular con terminación a nivel d12-l1 con morfología e intensidad de señal normales.\nLos diámetros del canal óseo lumbar están dentro de límites normales.\nLos cuerpos vertebrales se encuentran alineados y presentan altura y señal normal.\nLos discos intervertebrales, presentan altura e intensidad de señal conservadas en t2, por buena hidratación.\nNo se observan protrusiones discales focales hacia el canal raquídeo.\nLos discos restantes conservan altura e intensidad de señal.\nIncidentalmente se visualizan algunos quistes corticales en ambos riñones."
+    normal: "Cono medular con terminación a nivel d12-l1 con morfología e intensidad de señal normales.\nLos diámetros del canal óseo lumbar están dentro de límites normales.\nLos cuerpos vertebrales se encuentran alineados y presentan altura y señal normal.\nLos discos intervertebrales, presentan altura e intensidad de señal conservadas en t2, por buena hidratación.\nNo se observan protrusiones discales focales hacia el canal raquídeo.\nLos discos restantes conservan altura e intensidad de señal."
   },
   rm_columna_cervical: {
     nombre: "RM Columna cervical",
     tecnica: "Resonancia magnética de columna cervical. Secuencias T1, T2 sagitales y axiales.",
     estructura: ["Alineación", "Cuerpos vertebrales", "Médula cervical", "Discos intervertebrales", "Canal raquídeo", "Forámenes", "Articulaciones uncovertebrales"],
-    normal: "Los diámetros del canal óseo cervical están dentro de límites normales.\nLos cuerpos vertebrales se encuentran alineados y presentan altura y señal normal.\nLa señal y volumen de la médula espinal está conservada.\nNo se observan protrusiones discales focales hacia el canal raquídeo.\nLos discos intervertebrales cervicales presentan altura y señal conservadas por buena hidratación.\nRectificación de lordosis cervical fisiológica.\nLos discos restantes conservan altura e intensidad de señal.\nLa secuencia de difusión es negativa, sin evidencia de isquemia reciente.\nLos ventrículos laterales, el tercer y el cuarto ventrículo son de forma, tamaño y posición normal.\nVacío de flujo conservado en los grandes vasos de la base cerebral."
+    normal: "Los diámetros del canal óseo cervical están dentro de límites normales.\nLos cuerpos vertebrales se encuentran alineados y presentan altura y señal normal.\nLa señal y volumen de la médula espinal está conservada.\nNo se observan protrusiones discales focales hacia el canal raquídeo.\nLos discos intervertebrales cervicales presentan altura y señal conservadas por buena hidratación.\nLos discos restantes conservan altura e intensidad de señal."
   },
   rm_rodilla: {
     nombre: "RM Rodilla",
@@ -1157,7 +1157,7 @@ const TEMPLATES = {
     nombre: "RM Mano / muñeca",
     tecnica: "Se realizó RM de mano en equipo Magnetom Flow Siemens (1,5T), ponderando los tiempos de relajación T1, T2 y STIR, en los planos axial, coronal y sagital, sin administración de material de contraste.",
     estructura: ["Estructuras óseas (carpo, metacarpianos, falanges) — edema, fracturas, lesiones focales", "Cartílago articular", "Líquido intra-articular (radio-cúbito-carpiano, mediocarpiano, MCF, IFP, IFD)", "Tendones extensores y flexores", "Ligamentos colaterales y escafosemilunar/piramidosemilunar", "Fibrocartílago triangular", "Partes blandas periarticulares", "Nervio mediano y túnel del carpo (si aplica)"],
-    normal: "Los tendones extensores y flexores de espesor e intensidad de señal habitual.\nNo se aprecian modificaciones de la intensidad de señal de la médula ósea en los sectores evaluados.\nNo se identifica incremento del líquido intra-articular radio-cúbito-carpiano.\nResto del estudio sin particularidades.\nSin aumento del líquido articular.\nSegún los hallazgos mencionados en informe previo, los actuales no presentarían en primera instancia cambios, no obstante se sugiere mantener en control evolutivo en esta institución para adecuada valoración imagenológica posterior según criterio médico.\nSe menciona que actualmente no se observan signos inflamatorios del tejido celular subcutáneo.\nLos ligamentos colaterales, radial y cubital, a nivel metacarpo-falángico e interfalángico proximal y distal del dedo índice, se observan continuos.\nLos tendones flexores y del tendón extensor del dedo índice se visualizan continuos.\nNo se descubren cambios de señal provenientes de la médula ósea en los componentes del segundo eje en las imágenes visualizadas."
+    normal: "Los tendones extensores y flexores de espesor e intensidad de señal habitual.\nNo se aprecian modificaciones de la intensidad de señal de la médula ósea en los sectores evaluados.\nNo se identifica incremento del líquido intra-articular radio-cúbito-carpiano.\nResto del estudio sin particularidades.\nSin aumento del líquido articular."
   },
   rm_prostata: {
     nombre: "RM Próstata multiparamétrica",
