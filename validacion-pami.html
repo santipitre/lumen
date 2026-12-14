@@ -3,9 +3,9 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="robots" content="noindex, nofollow">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdnjs.cloudflare.com 'sha256-VLPonBAvsVnbjlEMOGP8+jEdBDXiqA1xFBusdOTxXpg=' 'sha256-opKKHEr5MPs3COno4WcjxTkHlvnauEM2HwZp5W/kVPw='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; media-src 'self' blob: data:; connect-src 'self' https://erjdncsnomwymjiaslpx.supabase.co wss://erjdncsnomwymjiaslpx.supabase.co; worker-src 'self' blob:; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'"/><style id="lumen-antiframe">html{display:none!important}</style><script>try{if(top!==self){void top.location.href}document.getElementById("lumen-antiframe").remove()}catch(e){}</script>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdnjs.cloudflare.com 'sha256-B7A+XUFUomMj3ZHDbrSGNcBCUl4nyxxk6NyL7LD6B+I=' 'sha256-opKKHEr5MPs3COno4WcjxTkHlvnauEM2HwZp5W/kVPw='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; media-src 'self' blob: data:; connect-src 'self' https://erjdncsnomwymjiaslpx.supabase.co wss://erjdncsnomwymjiaslpx.supabase.co; worker-src 'self' blob:; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'"/><style id="lumen-antiframe">html{display:none!important}</style><script>try{if(top!==self){void top.location.href}document.getElementById("lumen-antiframe").remove()}catch(e){}</script>
 <meta name="lumen-zafiro" content="oscuro"/>
-<meta name="lumen-ver" content="2026-11-27-antiframe"/>
+<meta name="lumen-ver" content="2026-12-14-sigue-abajo"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
 <title>Validación PAMI · LUMEN</title>
 <link rel="icon" href="favicon.svg" type="image/svg+xml"/>
@@ -1068,8 +1068,16 @@ function irAPami(o){
 
 function siguientePendiente(){
   const lista = visibles().filter(o => estadoDe(o.orden) === 'pendiente' && habilitada(o));
-  const i = lista.findIndex(o => o.orden === activa);
-  const o = lista[i + 1] || lista[0];
+  /* Seguir DEBAJO de la orden que se marcó (2026-12-14). Antes se buscaba `activa` dentro
+     de la lista de pendientes: si ya estaba validada/rechazada no aparecía (índice -1) y
+     se volvía al principio. Ahora la posición sale del orden completo de la tabla, así
+     que se encuentra aunque ya no esté pendiente. Si no queda nada abajo, recién ahí se
+     vuelve arriba, sin repetir la que se acaba de saltar. */
+  const todas = ORDENES.slice().sort(cmp);
+  const pos = {};
+  todas.forEach((x, k) => { pos[x.orden] = k; });
+  const desde = (activa != null && activa in pos) ? pos[activa] : -1;
+  const o = lista.find(x => pos[x.orden] > desde) || lista.find(x => x.orden !== activa);
   if (!o){ toast('No quedan pendientes con este filtro', 'ok'); return; }
   irAPami(o);
   const tr = document.querySelector('tr[data-o="' + o.orden + '"]');
