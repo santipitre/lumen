@@ -19,6 +19,19 @@ function servicioDe(mod, desc){
   if (mod === 'US') return /^DOPP/i.test(desc) ? 'Ecodoppler' : 'Ecografía';
   return 'Otros';
 }
+/* Quién informa cada estudio (pedido de Santiago, 15/12/2026):
+   Rayos X → por el día de la fecha del estudio: lunes, miércoles y viernes la Dra. Saal (feriados incluidos); el resto, Residentes.
+   Ecografía/Doppler → el usuario del final del equipo ("ECOG-DOPP H.ITALIANO CCUESTA" → CCUESTA; RESIDENTE → Residentes).
+   Otros (Tomografía…) → el equipo tal cual. El equipo (x.eq) lo trae el bot de "Ver datos del turno"; si no vino, queda vacío. */
+function informante(serv, ts, eq){
+  if (serv === 'Rayos X') { const d = new Date(ts).getDay(); return (d === 1 || d === 3 || d === 5) ? 'Dra. Saal' : 'Residentes'; }
+  if (!eq) return '';
+  if (serv === 'Ecografía' || serv === 'Ecodoppler') {
+    const m = /^ECOG-DOPP\s+H\.?\s*ITALIANO?\s+(.+)$/i.exec(eq);
+    if (m) { const u = m[1].trim(); return /^RESIDENTES?$/i.test(u) ? 'Residentes' : u.toUpperCase(); }
+  }
+  return eq;
+}
 function prefijoPrioridad(desc){
   const m = /^\s*(ART|URG|INT)(?![A-ZÁÉÍÓÚÑ])/i.exec(desc);
   return m ? m[1].toUpperCase() : '';
@@ -45,10 +58,10 @@ function build(raw){
     const acts = x.acts || '';
     const est = /Bloqueado/i.test(acts) ? 'B' : /Preliminar/i.test(acts) ? 'P' : 'S';
     const accFull = x.acc || '', numerico = /^\d{9,}$/.test(accFull);
-    const desc = x.desc || '';
+    const desc = x.desc || '', eq = String(x.eq || '').replace(/^\s*Equipo:\s*/i, '').trim(), serv = servicioDe(x.mod, desc);
     rows.push({ i, ts, fecha: fmtCorta(ts), mod: x.mod, desc, est, accFull, numerico,
       acc: numerico ? accFull.slice(0,-2) : '', prio: prefijoPrioridad(desc),
-      protocolo: /protocolos rápidos|biblioteca/i.test(desc), serv: servicioDe(x.mod, desc),
+      protocolo: /protocolos rápidos|biblioteca/i.test(desc), serv, eq, inf: informante(serv, ts, eq),
       orden: numerico ? accFull.slice(0,-2) : 'x'+i, h: 0, sem: 'V', semN: 0 });
   });
   rows.sort((a,b) => a.ts - b.ts);
@@ -188,13 +201,22 @@ function paintPrio(){
       : '<tr><td colspan="5" class="mut">Sin estudios prioritarios.</td></tr>') + '</tbody></table></div>';
 }
 function filtrados(){
-  const fs = $('#fServ').value, fe = $('#fEst').value, fm = $('#fSem').value, fp = $('#fPrio').checked, fa = $('#fAcc').checked, ft = $('#fTxt').value.trim().toLowerCase(), fr = $('#fRev').value;
+  const fs = $('#fServ').value, fe = $('#fEst').value, fm = $('#fSem').value, fp = $('#fPrio').checked, fa = $('#fAcc').checked, ft = $('#fTxt').value.trim().toLowerCase(), fr = $('#fRev').value, fi = $('#fInf').value;
   const okRev = r => !fr || (fr === 'por' ? (r.revSt === 'pend' || r.revSt === 'cambio') : fr === 'hecho' ? REV_RES.includes(r.revSt) : r.revSt === fr);
-  const rows = S.rows.filter(r => (!fs || r.serv === fs) && (!fe || r.est === fe) && (!fm || r.sem === fm) && (!fp || r.prio) && (!fa || r.numerico) && okRev(r)
+  const rows = S.rows.filter(r => (!fs || r.serv === fs) && (!fe || r.est === fe) && (!fm || r.sem === fm) && (!fp || r.prio) && (!fa || r.numerico) && okRev(r) && (!fi || (fi === '-' ? !r.inf : r.inf === fi))
     && (!ft || r.desc.toLowerCase().includes(ft) || r.acc.includes(ft) || r.accFull.includes(ft)));
   const k = UI.sortK, d = UI.sortD;
   rows.sort((a,b) => { const x = a[k], y = b[k]; return (x < y ? -1 : x > y ? 1 : a.ts - b.ts) * d; });
   return rows;
+}
+/* opciones del filtro de informante según lo que hay en los datos (conserva la elegida) */
+function opcionesInf(){
+  const sel = $('#fInf'), cur = sel.value, vals = Array.from(new Set(S.rows.map(r => r.inf).filter(Boolean)))
+    .sort((a,b) => (a === 'Dra. Saal' ? -2 : a === 'Residentes' ? -1 : 0) - (b === 'Dra. Saal' ? -2 : b === 'Residentes' ? -1 : 0) || a.localeCompare(b));
+  const conVacio = S.rows.some(r => !r.inf);
+  sel.innerHTML = '<option value="">Todos los informantes</option>' + vals.map(v => '<option value="'+esc(v)+'">'+esc(v)+'</option>').join('')
+    + (conVacio ? '<option value="-">Sin dato de equipo</option>' : '');
+  if (cur && (vals.indexOf(cur) >= 0 || (cur === '-' && conVacio))) sel.value = cur;
 }
 function paintDetalle(){
   const rows = filtrados();
@@ -202,7 +224,8 @@ function paintDetalle(){
   $('#tbl tbody').innerHTML = rows.map(r => '<tr class="r'+r.sem+(r.numerico?'':' noacc')+(esAhora(r)?' rvnow':'')+'"><td class="dt">'+r.fecha+'</td>'
     + '<td>'+(r.acc?esc(r.acc)+lupa(r.acc):'<span class="mut">—</span>')+(r.numerico?'':(r.accFull?'<span class="pill">alfanum.</span>':'<span class="pill">sin acceso</span>'))+'</td>'
     + '<td class="desc">'+(r.prio?'<span class="flag">⚑ </span>':'')+(r.desc?esc(r.desc):'<span class="mut">(sin descripción)</span>')+'</td>'
-    + '<td>'+SERV_LABEL[r.serv]+'</td><td><span class="badge e-'+r.est+'">'+ESTADOS[r.est]+'</span></td><td>'+(r.prio?'<span class="flag">⚑ '+r.prio+'</span>':'<span class="mut">—</span>')+'</td>'
+    + '<td>'+SERV_LABEL[r.serv]+'</td>'
+    + '<td class="inf"'+(r.eq?' title="Equipo: '+esc(r.eq)+'"':'')+'>'+(r.inf?esc(r.inf):'<span class="mut">—</span>')+'</td><td><span class="badge e-'+r.est+'">'+ESTADOS[r.est]+'</span></td><td>'+(r.prio?'<span class="flag">⚑ '+r.prio+'</span>':'<span class="mut">—</span>')+'</td>'
     + '<td class="rev">'+revCelda(r)+'</td>'
     + '<td class="num ed">'+fmtEdad(r.h)+'</td></tr>').join('');
   paintRevBar();
@@ -260,15 +283,15 @@ function armarCola(){
   });
   return cola;
 }
-function paintAll(){ paintInfo(); paintResumen(); paintPrio(); paintDetalle(); }
+function paintAll(){ opcionesInf(); paintInfo(); paintResumen(); paintPrio(); paintDetalle(); }
 function refrescarSemaforo(){ S.res = resumen(S.rows, Date.now()); paintResumen(); paintPrio(); paintDetalle(); }
 
 /* ───── exportación (cada cuadro, con sus columnas) ───── */
 const SEMX = r => ({ v: SEMN[r.sem], s: r.sem === 'V' ? 2 : r.sem === 'A' ? 3 : 4 });
 const REV_XL = { pend: 'Por revisar', na: '', cambio: 'Cambió de estado', SIN_INFORME: 'Sin informar', PRELIMINAR: 'Preliminar', BLOQUEADO: 'Bloqueado', FINALIZADO: 'Informado', ERROR_CARGA: 'Error de carga' };
-function filaDetalle(r){ return [r.fecha, r.acc, r.desc, SERV_LABEL[r.serv], ESTADOS[r.est].charAt(0)+ESTADOS[r.est].slice(1).toLowerCase(), r.prio || '', SEMX(r), fmtEdad(r.h), Math.round(r.h*10)/10,
+function filaDetalle(r){ return [r.fecha, r.acc, r.desc, SERV_LABEL[r.serv], r.eq || '', r.inf || '', ESTADOS[r.est].charAt(0)+ESTADOS[r.est].slice(1).toLowerCase(), r.prio || '', SEMX(r), fmtEdad(r.h), Math.round(r.h*10)/10,
   REV_XL[r.revSt] || '', r.rev ? (r.rev.observacion || '') : '', r.rev && r.rev.revisado_en ? fmtTs(r.rev.revisado_en) : '']; }
-const COLS_DET = [{h:'Fecha',w:17},{h:'N° acceso (sin 2 últ. dígitos)',w:20},{h:'Descripción',w:60},{h:'Servicio',w:20},{h:'Estado',w:15},{h:'Prioridad',w:11},{h:'Semáforo',w:11},{h:'Antigüedad',w:13},{h:'Horas',w:9},{h:'Revisión',w:17},{h:'Observación',w:40},{h:'Revisado',w:17}];
+const COLS_DET = [{h:'Fecha',w:17},{h:'N° acceso (sin 2 últ. dígitos)',w:20},{h:'Descripción',w:60},{h:'Servicio',w:20},{h:'Equipo',w:32},{h:'Informa',w:16},{h:'Estado',w:15},{h:'Prioridad',w:11},{h:'Semáforo',w:11},{h:'Antigüedad',w:13},{h:'Horas',w:9},{h:'Revisión',w:17},{h:'Observación',w:40},{h:'Revisado',w:17}];
 const TABLAS = {
   resumen(){
     const R = S.res; const rows = R.servs.map(s => { const p = R.porServ[s]; return [SERV_LABEL[s], p.total, p.S, p.P, p.B, p.prio, p.V, p.A, p.R, Math.round(p.maxH*10)/10]; });
@@ -715,7 +738,7 @@ function init(){
   $('#navSalir').addEventListener('click', cerrarSesion);
   try { const sd = localStorage.getItem('spcd_sede'); if (sd) $('#navSede').textContent = sd; } catch (e) { /* queda 'Sede' */ }
   $('#fServ').innerHTML = '<option value="">Todos los servicios</option>' + S.res.servs.map(s => '<option value="'+s+'">'+SERV_LABEL[s]+'</option>').join('');
-  ['fServ','fEst','fSem','fPrio','fAcc','fRev'].forEach(id => $('#'+id).addEventListener('change', paintDetalle));
+  ['fServ','fEst','fSem','fPrio','fAcc','fRev','fInf'].forEach(id => $('#'+id).addEventListener('change', paintDetalle));
   $('#btnPlay').addEventListener('click', play);
   $('#btnStop').addEventListener('click', detener);
   $('#fTxt').addEventListener('input', paintDetalle);
