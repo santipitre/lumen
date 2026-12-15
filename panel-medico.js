@@ -328,19 +328,51 @@ function exportar(clave){
 }
 
 /* ───── Enviar por WhatsApp ─────
-   Solo al apretar el botón: baja el Excel de la vista filtrada y lanza el bot local
-   (lumenwhatsapp://), que toma ESE archivo de Descargas y lo manda por WhatsApp Web.
-   El destinatario lo fija el bot (prueba: solo Santiago Pitrella), no la página. */
-const WA_PROTO = 'lumenwhatsapp://enviar';
-function enviarWhatsApp(){
+   Solo al apretar el botón: arma el Excel de la vista filtrada y deja una orden en Supabase
+   (tabla wa_envios). El agente residente de la PC de Santiago (lumen-whatsapp-agente.py) la toma,
+   la manda por WhatsApp Web y escribe el resultado; acá se muestra el estado.
+   El destinatario lo fija el agente (prueba: solo Santiago Pitrella), no la página. No se descarga nada. */
+const WA = { id: null, timer: null, desde: 0 };
+function b64(bytes){
+  let s = ''; const N = 0x8000;
+  for (let i = 0; i < bytes.length; i += N) s += String.fromCharCode.apply(null, bytes.subarray(i, i + N));
+  return btoa(s);
+}
+function waBtn(ocupado){
+  const b = $('#btnWa'); if (!b) return;
+  b.disabled = ocupado; b.innerHTML = ocupado ? '<span class="spin"></span> Enviando…' : '✆ Enviar por WhatsApp';
+}
+function waFin(){ clearInterval(WA.timer); WA.timer = null; WA.id = null; waBtn(false); }
+async function enviarWhatsApp(){
+  if (WA.id) return;
   if (!S.updatedAt) { banner('warn', '<b>No hay datos para enviar.</b> Presioná <b>⟳ Actualizar</b> primero.'); return; }
-  /* el protocolo se lanza PRIMERO y en el mismo clic: Chrome solo abre apps externas con un gesto
-     del usuario vigente (con setTimeout puede ignorarlo). El bot espera hasta 30 s a que aparezca el archivo. */
+  if (!hayCanal() || !(await haySesionSb())) { banner('err', '<b>No se pudo enviar:</b> hace falta iniciar sesión en Lumen.'); return; }
+  const hoja = TABLAS.detalle();
+  hoja.nota = 'Datos del visor: lectura del ' + fmtTs(S.updatedAt, false) + ' · exportado el ' + fmtTs(Date.now(), false) + ' · las horas y el semáforo se calculan al exportar';
   const nombre = nombreExport('detalle');
-  try { window.location.href = WA_PROTO + '?archivo=' + encodeURIComponent(nombre); }
-  catch (e) { console.warn('protocolo lumenwhatsapp no disponible:', e); }
-  exportar('detalle');
-  banner('ok', '<b>Excel descargado.</b> Se abre el bot de WhatsApp en tu PC para enviar <code>' + esc(nombre) + '</code>. Si Chrome pregunta «¿Abrir Windows PowerShell?», aceptalo y tildá «Permitir siempre».');
+  waBtn(true);
+  try {
+    const h = await getSBHeaders();
+    const r = await fetch(SUPABASE_URL + '/rest/v1/wa_envios?select=id', { method: 'POST', headers: h,
+      body: JSON.stringify({ nombre: nombre, xlsx_b64: b64(PMXLSX.build([hoja])) }) });
+    if (!r.ok) { waFin(); banner('err', '<b>No se pudo crear la orden de envío</b> (error ' + r.status + '). Puede que tu usuario no tenga permiso.'); return; }
+    const fila = (await r.json())[0];
+    WA.id = fila && fila.id; WA.desde = Date.now();
+  } catch (e) { waFin(); banner('err', '<b>No se pudo crear la orden de envío:</b> ' + esc(e && e.message || e)); return; }
+  banner('ok', '<b>Orden enviada al agente de WhatsApp.</b> Esperando que lo mande… <code>' + esc(nombre) + '</code>');
+  WA.timer = setInterval(waTick, 2500);
+}
+async function waTick(){
+  if (!WA.id) return;
+  let f = null;
+  try { f = (await sbQuery('wa_envios', 'id=eq.' + WA.id + '&select=estado,mensaje'))[0]; } catch (e) { return; }
+  if (!f) return;
+  const seg = (Date.now() - WA.desde) / 1000;
+  if (f.estado === 'enviado') { waFin(); banner('ok', '<b>✓ Enviado por WhatsApp.</b> ' + esc(f.mensaje || '')); return; }
+  if (f.estado === 'error' || f.estado === 'vencida') { waFin(); banner('err', '<b>No se envió.</b> ' + esc(f.mensaje || f.estado)); return; }
+  if (f.estado === 'enviando') { banner('ok', '<b>Enviando por WhatsApp…</b> ' + esc(f.mensaje || '')); }
+  else if (seg > 20) banner('warn', '<b>El agente de WhatsApp todavía no tomó la orden.</b> ¿Está prendida la PC y corriendo «Lumen WhatsApp»? La orden queda en espera 30 minutos.');
+  if (seg > 35 * 60) { waFin(); banner('err', '<b>El agente no respondió.</b> La orden venció sin enviarse.'); }
 }
 
 /* ───── bot de Python (mismo sistema que “Sin Derivantes”) ─────
