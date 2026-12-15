@@ -330,8 +330,8 @@ function exportar(clave){
 /* ───── Enviar por WhatsApp ─────
    Solo al apretar el botón: arma el Excel de la vista filtrada y deja una orden en Supabase
    (tabla wa_envios). El agente residente de la PC de Santiago (lumen-whatsapp-agente.py) la toma,
-   la manda por WhatsApp Web y escribe el resultado; acá se muestra el estado.
-   El destinatario lo fija el agente (prueba: solo Santiago Pitrella), no la página. No se descarga nada. */
+   la manda por WhatsApp Web y escribe el resultado; acá se muestra el estado. El mismo Excel se descarga.
+   El destinatario lo fija el agente (prueba: solo Santiago Pitrella), no la página. */
 const WA = { id: null, timer: null, desde: 0 };
 function b64(bytes){
   let s = ''; const N = 0x8000;
@@ -340,7 +340,7 @@ function b64(bytes){
 }
 function waBtn(ocupado){
   const b = $('#btnWa'); if (!b) return;
-  b.disabled = ocupado; b.innerHTML = ocupado ? '<span class="spin"></span> Enviando…' : '✆ Enviar por WhatsApp';
+  b.disabled = ocupado; b.innerHTML = ocupado ? '<span class="spin"></span> Esperando agente…' : '✆ Enviar por WhatsApp';
 }
 function waFin(){ clearInterval(WA.timer); WA.timer = null; WA.id = null; waBtn(false); }
 async function enviarWhatsApp(){
@@ -349,17 +349,23 @@ async function enviarWhatsApp(){
   if (!hayCanal() || !(await haySesionSb())) { banner('err', '<b>No se pudo enviar:</b> hace falta iniciar sesión en Lumen.'); return; }
   const hoja = TABLAS.detalle();
   hoja.nota = 'Datos del visor: lectura del ' + fmtTs(S.updatedAt, false) + ' · exportado el ' + fmtTs(Date.now(), false) + ' · las horas y el semáforo se calculan al exportar';
-  const nombre = nombreExport('detalle');
+  /* el mismo Excel se descarga y se manda: el archivo enviado es siempre el recién generado en este clic */
+  const nombre = nombreExport('detalle').replace(/\.xlsx$/, '_enviado_' + sello().slice(9) + '.xlsx');
+  let bytes;
+  try { bytes = PMXLSX.build([hoja]); }
+  catch (e) { banner('err', '<b>No se pudo generar el Excel</b>; no se envió nada. ' + esc(e && e.message || e)); return; }
+  if (!bytes || !bytes.length) { banner('err', '<b>No se pudo generar el Excel</b>; no se envió nada.'); return; }
+  descargar(bytes, nombre);
   waBtn(true);
   try {
     const h = await getSBHeaders();
     const r = await fetch(SUPABASE_URL + '/rest/v1/wa_envios?select=id', { method: 'POST', headers: h,
-      body: JSON.stringify({ nombre: nombre, xlsx_b64: b64(PMXLSX.build([hoja])) }) });
+      body: JSON.stringify({ nombre: nombre, xlsx_b64: b64(bytes) }) });
     if (!r.ok) { waFin(); banner('err', '<b>No se pudo crear la orden de envío</b> (error ' + r.status + '). Puede que tu usuario no tenga permiso.'); return; }
     const fila = (await r.json())[0];
     WA.id = fila && fila.id; WA.desde = Date.now();
   } catch (e) { waFin(); banner('err', '<b>No se pudo crear la orden de envío:</b> ' + esc(e && e.message || e)); return; }
-  banner('ok', '<b>Orden enviada al agente de WhatsApp.</b> Esperando que lo mande… <code>' + esc(nombre) + '</code>');
+  banner('ok', '<b>Excel descargado y enviado al agente de WhatsApp.</b> Esperando que lo mande… <code>' + esc(nombre) + '</code>');
   WA.timer = setInterval(waTick, 2500);
 }
 async function waTick(){
@@ -370,7 +376,7 @@ async function waTick(){
   const seg = (Date.now() - WA.desde) / 1000;
   if (f.estado === 'enviado') { waFin(); banner('ok', '<b>✓ Enviado por WhatsApp.</b> ' + esc(f.mensaje || '')); return; }
   if (f.estado === 'error' || f.estado === 'vencida') { waFin(); banner('err', '<b>No se envió.</b> ' + esc(f.mensaje || f.estado)); return; }
-  if (f.estado === 'enviando') { banner('ok', '<b>Enviando por WhatsApp…</b> ' + esc(f.mensaje || '')); }
+  if (f.estado === 'enviando') { const b = $('#btnWa'); if (b) b.innerHTML = '<span class="spin"></span> Enviando…'; banner('ok', '<b>Enviando por WhatsApp…</b> ' + esc(f.mensaje || '')); }
   else if (seg > 20) banner('warn', '<b>El agente de WhatsApp todavía no tomó la orden.</b> ¿Está prendida la PC y corriendo «Lumen WhatsApp»? La orden queda en espera 30 minutos.');
   if (seg > 35 * 60) { waFin(); banner('err', '<b>El agente no respondió.</b> La orden venció sin enviarse.'); }
 }
