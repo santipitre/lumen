@@ -338,9 +338,10 @@ function b64(bytes){
   for (let i = 0; i < bytes.length; i += N) s += String.fromCharCode.apply(null, bytes.subarray(i, i + N));
   return btoa(s);
 }
+const WA_LABEL = '<img src="wa-icono.png" alt="" width="20" height="20"/><span>Enviar por WhatsApp</span>';
 function waBtn(ocupado){
   const b = $('#btnWa'); if (!b) return;
-  b.disabled = ocupado; b.innerHTML = ocupado ? '<span class="spin"></span> Esperando agente…' : '✆ Enviar por WhatsApp';
+  b.disabled = ocupado; b.innerHTML = ocupado ? '<span class="spin"></span><span>Esperando agente…</span>' : WA_LABEL;
 }
 function waFin(){ clearInterval(WA.timer); WA.timer = null; WA.id = null; waBtn(false); }
 /* celular: el Excel se comparte con el menú Compartir del teléfono (sale del WhatsApp de ese celular, se elige el contacto a mano) */
@@ -394,7 +395,7 @@ async function waTick(){
   const seg = (Date.now() - WA.desde) / 1000;
   if (f.estado === 'enviado') { waFin(); banner('ok', '<b>✓ Enviado por WhatsApp.</b> ' + esc(f.mensaje || '')); return; }
   if (f.estado === 'error' || f.estado === 'vencida') { waFin(); banner('err', '<b>No se envió.</b> ' + esc(f.mensaje || f.estado)); return; }
-  if (f.estado === 'enviando') { const b = $('#btnWa'); if (b) b.innerHTML = '<span class="spin"></span> Enviando…'; banner('ok', '<b>Enviando por WhatsApp…</b> ' + esc(f.mensaje || '')); }
+  if (f.estado === 'enviando') { const b = $('#btnWa'); if (b) b.innerHTML = '<span class="spin"></span><span>Enviando…</span>'; banner('ok', '<b>Enviando por WhatsApp…</b> ' + esc(f.mensaje || '')); }
   else if (seg > 20) banner('warn', '<b>El agente de WhatsApp todavía no tomó la orden.</b> ¿Está prendida la PC y corriendo «Lumen WhatsApp»? La orden queda en espera 30 minutos.');
   if (seg > 35 * 60) { waFin(); banner('err', '<b>El agente no respondió.</b> La orden venció sin enviarse.'); }
 }
