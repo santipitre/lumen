@@ -314,6 +314,7 @@ function descargar(bytes, nombre){
   setTimeout(() => { URL.revokeObjectURL(url); a.remove(); }, 1000);
 }
 function sello(ts){ const d = ts ? new Date(ts) : new Date(); return d.getFullYear()+p2(d.getMonth()+1)+p2(d.getDate())+'_'+p2(d.getHours())+p2(d.getMinutes()); }
+const nombreExport = (clave) => 'panel-medico_' + (clave === 'todo' ? 'todo' : clave) + (S.updatedAt ? '_lectura_' + sello(S.updatedAt) : '_' + sello()) + '.xlsx';
 function exportar(clave){
   const hojas = clave === 'todo' ? [TABLAS.resumen(), TABLAS.sem(), TABLAS.prio(), TABLAS.detalleTodo()] : [TABLAS[clave]()];
   /* cada Excel dice de qué lectura del visor salen los datos: un Excel viejo se nota enseguida */
@@ -321,7 +322,7 @@ function exportar(clave){
     ? 'Datos del visor: lectura del ' + fmtTs(S.updatedAt, false) + ' · exportado el ' + fmtTs(Date.now(), false) + ' · las horas y el semáforo se calculan al exportar'
     : 'Sin lectura del visor';
   hojas.forEach(h => { h.nota = nota; });
-  const nombre = 'panel-medico_' + (clave === 'todo' ? 'todo' : clave) + (S.updatedAt ? '_lectura_' + sello(S.updatedAt) : '_' + sello()) + '.xlsx';
+  const nombre = nombreExport(clave);
   descargar(PMXLSX.build(hojas), nombre);
   return nombre;
 }
@@ -333,13 +334,13 @@ function exportar(clave){
 const WA_PROTO = 'lumenwhatsapp://enviar';
 function enviarWhatsApp(){
   if (!S.updatedAt) { banner('warn', '<b>No hay datos para enviar.</b> Presioná <b>⟳ Actualizar</b> primero.'); return; }
-  const nombre = exportar('detalle');
-  banner('ok', '<b>Excel descargado.</b> Se abre el bot de WhatsApp en tu PC para enviar <code>' + esc(nombre) + '</code>. Si Chrome pregunta «¿Abrir…?», aceptalo.');
-  /* espera a que la descarga termine de escribirse antes de lanzar el bot */
-  setTimeout(() => {
-    try { window.location.href = WA_PROTO + '?archivo=' + encodeURIComponent(nombre); }
-    catch (e) { console.warn('protocolo lumenwhatsapp no disponible:', e); }
-  }, 1500);
+  /* el protocolo se lanza PRIMERO y en el mismo clic: Chrome solo abre apps externas con un gesto
+     del usuario vigente (con setTimeout puede ignorarlo). El bot espera hasta 30 s a que aparezca el archivo. */
+  const nombre = nombreExport('detalle');
+  try { window.location.href = WA_PROTO + '?archivo=' + encodeURIComponent(nombre); }
+  catch (e) { console.warn('protocolo lumenwhatsapp no disponible:', e); }
+  exportar('detalle');
+  banner('ok', '<b>Excel descargado.</b> Se abre el bot de WhatsApp en tu PC para enviar <code>' + esc(nombre) + '</code>. Si Chrome pregunta «¿Abrir Windows PowerShell?», aceptalo y tildá «Permitir siempre».');
 }
 
 /* ───── bot de Python (mismo sistema que “Sin Derivantes”) ─────
