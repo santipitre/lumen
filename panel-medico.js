@@ -323,6 +323,23 @@ function exportar(clave){
   hojas.forEach(h => { h.nota = nota; });
   const nombre = 'panel-medico_' + (clave === 'todo' ? 'todo' : clave) + (S.updatedAt ? '_lectura_' + sello(S.updatedAt) : '_' + sello()) + '.xlsx';
   descargar(PMXLSX.build(hojas), nombre);
+  return nombre;
+}
+
+/* ───── Enviar por WhatsApp ─────
+   Solo al apretar el botón: baja el Excel de la vista filtrada y lanza el bot local
+   (lumenwhatsapp://), que toma ESE archivo de Descargas y lo manda por WhatsApp Web.
+   El destinatario lo fija el bot (prueba: solo Santiago Pitrella), no la página. */
+const WA_PROTO = 'lumenwhatsapp://enviar';
+function enviarWhatsApp(){
+  if (!S.updatedAt) { banner('warn', '<b>No hay datos para enviar.</b> Presioná <b>⟳ Actualizar</b> primero.'); return; }
+  const nombre = exportar('detalle');
+  banner('ok', '<b>Excel descargado.</b> Se abre el bot de WhatsApp en tu PC para enviar <code>' + esc(nombre) + '</code>. Si Chrome pregunta «¿Abrir…?», aceptalo.');
+  /* espera a que la descarga termine de escribirse antes de lanzar el bot */
+  setTimeout(() => {
+    try { window.location.href = WA_PROTO + '?archivo=' + encodeURIComponent(nombre); }
+    catch (e) { console.warn('protocolo lumenwhatsapp no disponible:', e); }
+  }, 1500);
 }
 
 /* ───── bot de Python (mismo sistema que “Sin Derivantes”) ─────
@@ -749,6 +766,7 @@ function init(){
   }));
   document.querySelectorAll('[data-exp]').forEach(b => b.addEventListener('click', () => exportar(b.dataset.exp)));
   $('#btnAll').addEventListener('click', () => exportar('todo'));
+  $('#btnWa').addEventListener('click', enviarWhatsApp);
   $('#btnUpd').addEventListener('click', actualizar);
   $('#vistaPend').addEventListener('click', (e) => { const t = e.target.closest('.lupa'); if (t) buscarAcceso(t.dataset.q); });
   paintAll();
