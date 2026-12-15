@@ -338,14 +338,33 @@ function b64(bytes){
   for (let i = 0; i < bytes.length; i += N) s += String.fromCharCode.apply(null, bytes.subarray(i, i + N));
   return btoa(s);
 }
+const WA_LABEL = '<img src="wa-icono.png" alt="" width="20" height="20"/><span>Enviar por WhatsApp</span>';
 function waBtn(ocupado){
   const b = $('#btnWa'); if (!b) return;
-  b.disabled = ocupado; b.innerHTML = ocupado ? '<span class="spin"></span> Esperando agente…' : '✆ Enviar por WhatsApp';
+  b.disabled = ocupado; b.innerHTML = ocupado ? '<span class="spin"></span><span>Esperando agente…</span>' : WA_LABEL;
 }
 function waFin(){ clearInterval(WA.timer); WA.timer = null; WA.id = null; waBtn(false); }
+/* celular: el Excel se comparte con el menú Compartir del teléfono (sale del WhatsApp de ese celular, se elige el contacto a mano) */
+const esCelular = () => /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) && matchMedia('(pointer:coarse)').matches;
+function compartirCelular(){
+  const hoja = TABLAS.detalle();
+  hoja.nota = 'Datos del visor: lectura del ' + fmtTs(S.updatedAt, false) + ' · exportado el ' + fmtTs(Date.now(), false) + ' · las horas y el semáforo se calculan al exportar';
+  const nombre = nombreExport('detalle').replace(/\.xlsx$/, '_enviado_' + sello().slice(9) + '.xlsx');
+  let bytes;
+  try { bytes = PMXLSX.build([hoja]); } catch (e) { bytes = null; }
+  if (!bytes || !bytes.length) { banner('err', '<b>No se pudo generar el Excel</b>; no se envió nada.'); return true; }
+  const file = new File([bytes], nombre, { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+  if (!(navigator.canShare && navigator.canShare({ files: [file] }))) return false;   // sin Compartir: sigue por el agente
+  /* share() se llama en el mismo clic, sin esperas antes: el navegador lo exige */
+  navigator.share({ files: [file], text: 'Panel médico · Excel de la vista filtrada' })
+    .then(() => banner('ok', '<b>Excel compartido.</b> Si elegiste WhatsApp, confirmá el envío ahí. <code>' + esc(nombre) + '</code>'))
+    .catch(e => { if (e && e.name === 'AbortError') banner('warn', 'Envío cancelado; no se mandó nada.'); else banner('err', '<b>No se pudo compartir:</b> ' + esc(e && e.message || e)); });
+  return true;
+}
 async function enviarWhatsApp(){
   if (WA.id) return;
   if (!S.updatedAt) { banner('warn', '<b>No hay datos para enviar.</b> Presioná <b>⟳ Actualizar</b> primero.'); return; }
+  if (esCelular() && compartirCelular()) return;
   if (!hayCanal() || !(await haySesionSb())) { banner('err', '<b>No se pudo enviar:</b> hace falta iniciar sesión en Lumen.'); return; }
   const hoja = TABLAS.detalle();
   hoja.nota = 'Datos del visor: lectura del ' + fmtTs(S.updatedAt, false) + ' · exportado el ' + fmtTs(Date.now(), false) + ' · las horas y el semáforo se calculan al exportar';
@@ -376,7 +395,7 @@ async function waTick(){
   const seg = (Date.now() - WA.desde) / 1000;
   if (f.estado === 'enviado') { waFin(); banner('ok', '<b>✓ Enviado por WhatsApp.</b> ' + esc(f.mensaje || '')); return; }
   if (f.estado === 'error' || f.estado === 'vencida') { waFin(); banner('err', '<b>No se envió.</b> ' + esc(f.mensaje || f.estado)); return; }
-  if (f.estado === 'enviando') { const b = $('#btnWa'); if (b) b.innerHTML = '<span class="spin"></span> Enviando…'; banner('ok', '<b>Enviando por WhatsApp…</b> ' + esc(f.mensaje || '')); }
+  if (f.estado === 'enviando') { const b = $('#btnWa'); if (b) b.innerHTML = '<span class="spin"></span><span>Enviando…</span>'; banner('ok', '<b>Enviando por WhatsApp…</b> ' + esc(f.mensaje || '')); }
   else if (seg > 20) banner('warn', '<b>El agente de WhatsApp todavía no tomó la orden.</b> ¿Está prendida la PC y corriendo «Lumen WhatsApp»? La orden queda en espera 30 minutos.');
   if (seg > 35 * 60) { waFin(); banner('err', '<b>El agente no respondió.</b> La orden venció sin enviarse.'); }
 }
