@@ -343,9 +343,27 @@ function waBtn(ocupado){
   b.disabled = ocupado; b.innerHTML = ocupado ? '<span class="spin"></span> Esperando agente…' : '✆ Enviar por WhatsApp';
 }
 function waFin(){ clearInterval(WA.timer); WA.timer = null; WA.id = null; waBtn(false); }
+/* celular: el Excel se comparte con el menú Compartir del teléfono (sale del WhatsApp de ese celular, se elige el contacto a mano) */
+const esCelular = () => /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) && matchMedia('(pointer:coarse)').matches;
+function compartirCelular(){
+  const hoja = TABLAS.detalle();
+  hoja.nota = 'Datos del visor: lectura del ' + fmtTs(S.updatedAt, false) + ' · exportado el ' + fmtTs(Date.now(), false) + ' · las horas y el semáforo se calculan al exportar';
+  const nombre = nombreExport('detalle').replace(/\.xlsx$/, '_enviado_' + sello().slice(9) + '.xlsx');
+  let bytes;
+  try { bytes = PMXLSX.build([hoja]); } catch (e) { bytes = null; }
+  if (!bytes || !bytes.length) { banner('err', '<b>No se pudo generar el Excel</b>; no se envió nada.'); return true; }
+  const file = new File([bytes], nombre, { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+  if (!(navigator.canShare && navigator.canShare({ files: [file] }))) return false;   // sin Compartir: sigue por el agente
+  /* share() se llama en el mismo clic, sin esperas antes: el navegador lo exige */
+  navigator.share({ files: [file], text: 'Panel médico · Excel de la vista filtrada' })
+    .then(() => banner('ok', '<b>Excel compartido.</b> Si elegiste WhatsApp, confirmá el envío ahí. <code>' + esc(nombre) + '</code>'))
+    .catch(e => { if (e && e.name === 'AbortError') banner('warn', 'Envío cancelado; no se mandó nada.'); else banner('err', '<b>No se pudo compartir:</b> ' + esc(e && e.message || e)); });
+  return true;
+}
 async function enviarWhatsApp(){
   if (WA.id) return;
   if (!S.updatedAt) { banner('warn', '<b>No hay datos para enviar.</b> Presioná <b>⟳ Actualizar</b> primero.'); return; }
+  if (esCelular() && compartirCelular()) return;
   if (!hayCanal() || !(await haySesionSb())) { banner('err', '<b>No se pudo enviar:</b> hace falta iniciar sesión en Lumen.'); return; }
   const hoja = TABLAS.detalle();
   hoja.nota = 'Datos del visor: lectura del ' + fmtTs(S.updatedAt, false) + ' · exportado el ' + fmtTs(Date.now(), false) + ' · las horas y el semáforo se calculan al exportar';
