@@ -132,13 +132,98 @@ async function bajar(id){
   } catch (e) { banner('err', '<b>No pude bajar el archivo:</b> ' + esc(e && e.message || e)); }
 }
 
+/* ───── destinatarios (wa_destinatarios: agregar, editar, activar/desactivar, quitar) ───── */
+const ROLES = ['Médico', 'Jefe de servicio', 'Administrador'];
+const SERVS = ['Ecografía', 'Ecodoppler', 'Ecografía y Ecodoppler', 'Tomografía', 'Rayos X', 'Resonancia', 'Medicina nuclear'];
+const EQUIPOS = {
+  eco: ['Todos', 'ECOG-DOPP H.ITALIANO IGENCO', 'ECOG-DOPP H.ITALIANO CCUESTA', 'ECOG-DOPP H.ITALIANO RESIDENTE', 'ECOG-DOPP H.ITALIANO LBASTIAS', 'ECOG-DOPP H.ITALIANO AAGUADO', 'ECOG-DOPP H.ITALIAN GUAJARDO'],
+  'Rayos X': ['Todos', 'Dra. Saal (lun, mié, vie)', 'Residentes (mar, jue, sáb, dom)'],
+  'Tomografía': ['Todos', 'TCMC PHIL.-BRILLANCE 64 HITALI'],
+};
+const equiposDe = (s) => /^Ecograf|^Ecodoppler/.test(s || '') ? EQUIPOS.eco : (EQUIPOS[s] || ['Todos']);
+const RECIBE = { 'Médico': 'Excel de sus estudios en rojo · lun, mié y vie 9:00', 'Jefe de servicio': 'Imagen por médico · jueves 9:00', 'Administrador': 'Avisos y resumen de lo enviado' };
+const DS = { rows: [], edit: null };
+const opts = (l, v) => l.map(x => '<option' + (x === v ? ' selected' : '') + '>' + esc(x) + '</option>').join('');
+
+async function cargarDest(){
+  try { DS.rows = (await sbQuery('wa_destinatarios', 'select=id,activo,nombre,numero,rol,servicio,equipo,nota,actualizado&order=rol.asc,nombre.asc')) || []; }
+  catch (e) { $('#destTbl tbody').innerHTML = '<tr><td colspan="7" class="mut">No pude leer los destinatarios.</td></tr>'; return; }
+  pintarDest();
+}
+function filaEdit(d){
+  const s = d.servicio || '', med = d.rol === 'Médico';
+  return '<tr class="dedit" data-id="' + esc(d.id || '') + '">' +
+    '<td><input type="checkbox" class="d-act"' + (d.activo !== false ? ' checked' : '') + '></td>' +
+    '<td><input type="text" class="d-nom" value="' + esc(d.nombre || '') + '" placeholder="Nombre" maxlength="80"></td>' +
+    '<td><input type="text" class="d-num" value="' + esc(d.numero || '') + '" placeholder="549…" maxlength="13" inputmode="numeric"></td>' +
+    '<td><select class="d-rol">' + opts(ROLES, d.rol || 'Médico') + '</select></td>' +
+    '<td><select class="d-srv"' + (med ? '' : ' disabled') + '>' + (med ? opts(SERVS, s || 'Ecografía') : '<option>—</option>') + '</select></td>' +
+    '<td><select class="d-eq"' + (med ? '' : ' disabled') + '>' + (med ? opts(equiposDe(s || 'Ecografía'), d.equipo || 'Todos') : '<option>—</option>') + '</select></td>' +
+    '<td class="dacc"><button type="button" class="btn d-ok">Guardar</button> <button type="button" class="btn ghost d-no">Cancelar</button></td></tr>';
+}
+function pintarDest(){
+  const tb = $('#destTbl tbody');
+  let h = DS.rows.map(d => DS.edit === d.id ? filaEdit(d) :
+    '<tr class="' + (d.activo ? '' : 'off') + '"><td>' + (d.activo ? tag('ent', 'Activo') : tag('omi', 'Pausado')) + '</td>' +
+    '<td>' + esc(d.nombre) + '</td><td class="num">' + esc(d.numero) + '</td>' +
+    '<td>' + esc(d.rol) + '<div class="mut">' + esc(RECIBE[d.rol] || '') + '</div></td>' +
+    '<td>' + esc(d.servicio || '—') + '</td><td>' + esc(d.equipo || (d.rol === 'Médico' ? 'Todos' : '—')) + '</td>' +
+    '<td class="dacc"><button type="button" class="xbtn d-ed" data-id="' + esc(d.id) + '">Editar</button> ' +
+    '<button type="button" class="xbtn d-tg" data-id="' + esc(d.id) + '">' + (d.activo ? 'Pausar' : 'Activar') + '</button> ' +
+    '<button type="button" class="xbtn d-del" data-id="' + esc(d.id) + '">Quitar</button></td></tr>').join('');
+  if (DS.edit === 'nuevo') h += filaEdit({ rol: 'Médico', activo: true });
+  tb.innerHTML = h || '<tr><td colspan="7" class="mut">No hay destinatarios. Agregá el primero.</td></tr>';
+  const act = DS.rows.filter(d => d.activo).length;
+  $('#destCnt').textContent = act + ' activos de ' + DS.rows.length;
+}
+async function guardarDest(tr){
+  const q = (c) => tr.querySelector(c);
+  const rol = q('.d-rol').value, med = rol === 'Médico';
+  const eq = med ? q('.d-eq').value : null;
+  const d = { activo: q('.d-act').checked, nombre: q('.d-nom').value.trim(), numero: q('.d-num').value.replace(/\D/g, ''), rol: rol,
+    servicio: med ? q('.d-srv').value : null, equipo: med && eq && eq !== 'Todos' ? eq : null };
+  if (d.nombre.length < 2) { banner('warn', 'Falta el nombre.'); return; }
+  if (!/^549\d{10}$/.test(d.numero)) { banner('warn', '<b>Número inválido.</b> Tiene que tener 13 dígitos y empezar con 549 (ej.: 261 555-1234 → 5492615551234).'); return; }
+  try {
+    if (tr.dataset.id) await sbUpdate('wa_destinatarios', tr.dataset.id, d); else await sbInsert('wa_destinatarios', d);
+    DS.edit = null; await cargarDest();
+    banner('ok', '<b>Destinatario guardado.</b>');
+  } catch (e) { banner('err', '<b>No pude guardar:</b> ' + esc(e && e.message || e)); }
+}
+async function accionDest(e){
+  const b = e.target.closest('button'); const tr = e.target.closest('tr');
+  if (!b) return;
+  if (b.id === 'btnDestAdd') { DS.edit = 'nuevo'; pintarDest(); return; }
+  if (b.classList.contains('d-ed')) { DS.edit = b.dataset.id; pintarDest(); return; }
+  if (b.classList.contains('d-no')) { DS.edit = null; pintarDest(); return; }
+  if (b.classList.contains('d-ok')) { guardarDest(tr); return; }
+  const d = DS.rows.find(x => x.id === b.dataset.id); if (!d) return;
+  try {
+    if (b.classList.contains('d-tg')) { await sbUpdate('wa_destinatarios', d.id, { activo: !d.activo }); await cargarDest(); }
+    if (b.classList.contains('d-del')) {
+      if (b.dataset.conf !== '1') { b.dataset.conf = '1'; b.textContent = '¿Seguro? Quitar'; return; }
+      await sbDelete('wa_destinatarios', d.id); await cargarDest();
+    }
+  } catch (err) { banner('err', '<b>No pude hacer el cambio:</b> ' + esc(err && err.message || err)); }
+}
+function cambioDest(e){
+  const tr = e.target.closest('tr.dedit'); if (!tr) return;
+  if (e.target.classList.contains('d-rol')) {
+    const med = e.target.value === 'Médico', srv = tr.querySelector('.d-srv'), eq = tr.querySelector('.d-eq');
+    srv.disabled = !med; eq.disabled = !med;
+    srv.innerHTML = med ? opts(SERVS, 'Ecografía') : '<option>—</option>';
+    eq.innerHTML = med ? opts(equiposDe('Ecografía'), 'Todos') : '<option>—</option>';
+  }
+  if (e.target.classList.contains('d-srv')) tr.querySelector('.d-eq').innerHTML = opts(equiposDe(e.target.value), 'Todos');
+}
+
 function mostrar(on){
   $('#vistaEnv').hidden = !on;
   $('#tabEnv').classList.toggle('on', on); $('#tabEnv').setAttribute('aria-selected', String(on));
   if (on) {
     $('#vistaPend').hidden = true; $('#vistaInf').hidden = true; $('#toolsPend').hidden = true;
     ['#tabPend', '#tabInf'].forEach(s => { $(s).classList.remove('on'); $(s).setAttribute('aria-selected', 'false'); });
-    if (!E.cargado) cargar();
+    if (!E.cargado) { cargar(); cargarDest(); }
   }
 }
 
@@ -156,13 +241,16 @@ async function init(){
   tab.addEventListener('click', () => mostrar(true));
   $('#tabPend').addEventListener('click', () => mostrar(false));
   $('#tabInf').addEventListener('click', () => mostrar(false));
-  $('#btnEnvUpd').addEventListener('click', () => { E.cargado = false; cargar(); });
+  $('#btnEnvUpd').addEventListener('click', () => { E.cargado = false; cargar(); cargarDest(); });
+  $('#destBox').addEventListener('click', accionDest);
+  $('#destBox').addEventListener('change', cambioDest);
   $('#envDest').addEventListener('change', (e) => { E.dest = e.target.value; pintar(); });
   $('#envTipo').addEventListener('change', (e) => { E.tipo = e.target.value; pintar(); });
   $('#envEst').addEventListener('change', (e) => { E.estado = e.target.value; pintar(); });
   $('#envDesde').addEventListener('change', (e) => { E.desde = e.target.value; pintar(); });
   $('#envHasta').addEventListener('change', (e) => { E.hasta = e.target.value; pintar(); });
   $('#vistaEnv').addEventListener('click', (e) => {
+    if (e.target.closest('#destBox')) return;
     const dl = e.target.closest('.envdl'); if (dl) { e.stopPropagation(); bajar(dl.dataset.id); return; }
     const ac = e.target.closest('.linkacc'); if (ac) { historial(ac.dataset.acc, ac.dataset.num); return; }
     const tr = e.target.closest('tr.envrow'); if (tr) detalle(tr.dataset.id);

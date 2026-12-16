@@ -237,3 +237,5 @@ td.rev .obs{color:var(--mut);font-size:11.5px;margin-top:2px;overflow:hidden;tex
 td.r{color:var(--R);font-weight:700}
 .linkacc{background:none;border:0;color:var(--zaf2);font:inherit;cursor:pointer;text-decoration:underline dotted;padding:0}
 .envtl{margin:6px 0 8px 6px;padding-left:18px;border-left:2px solid var(--line)} .envtl .ev{margin:0 0 10px}
+#destTbl tr.off td{opacity:.55} #destTbl td.dacc{white-space:nowrap;text-align:right}
+#destTbl input[type=text]{width:100%;min-width:120px} #destTbl select{max-width:240px}

@@ -24,7 +24,7 @@
 <link rel="icon" type="image/svg+xml" href="favicon.svg?v=2026051701"/>
 <link rel="shortcut icon" href="favicon.ico?v=2026051701"/>
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=2026051701"/>
-<link rel="stylesheet" href="panel-medico.css?v=87584c96"/>
+<link rel="stylesheet" href="panel-medico.css?v=1cffe9a1"/>
 </head>
 <body>
 <nav class="nav" aria-label="Navegación">
@@ -144,6 +144,11 @@
       <div class="mut" style="margin-top:6px">Tocá un envío para ver los estudios que llevaba y cuántas veces se reclamó cada uno.</div>
     </section>
     <section class="card" id="envDet" hidden></section>
+    <section class="card" id="destBox">
+      <h2>Destinatarios <span class="mut">a quién se le manda qué</span> <button class="xbtn" id="btnDestAdd" type="button">＋ Agregar</button> <span class="cnt" id="destCnt"></span></h2>
+      <div class="tw"><table id="destTbl" class="fit"><thead><tr><th>Estado</th><th>Nombre</th><th>Número</th><th>Rol · qué recibe</th><th>Servicio</th><th>Equipo / quién informa</th><th></th></tr></thead><tbody></tbody></table></div>
+      <div class="mut" style="margin-top:6px">Médico: Excel con sus estudios en rojo (lun, mié y vie 9:00). Jefe de servicio: imagen por médico (jueves 9:00). Administrador: avisos y resumen. Una persona con dos servicios va en dos filas. «Pausar» la deja guardada sin enviarle nada.</div>
+    </section>
   </main>
 </div>
 <div id="vistaInf" hidden>
@@ -198,8 +203,8 @@
 <script src="vendor/supabase.js?v=8816af04" integrity="sha384-A97u3Qnt9GZHURO9YJZRe7VQgGUeFzcv6I1oIGnUTxQrCxnpQMwR0/G8F2zt9abZ" crossorigin="anonymous"></script>
 <script src="spcd-supabase.js?v=03ee9f60"></script>
 <script src="panel-medico-xlsx.js?v=7136db60"></script>
-<script src="panel-medico.js?v=0c0be8ee"></script>
-<script src="panel-medico-envios.js?v=c4d65d52"></script>
+<script src="panel-medico.js?v=b2a7fcc4"></script>
+<script src="panel-medico-envios.js?v=164fa112"></script>
 <script src="panel-medico-informados.js?v=a6a6e244"></script>
 <script src="spcd-sesion-barra.js?v=5025c14c"></script>
 </body>

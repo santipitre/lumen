@@ -17,7 +17,7 @@ function servicioDe(mod, desc){
   if (mod === 'CR') return 'Rayos X';
   if (mod === 'CT') return 'Tomografía';
   if (mod === 'MR') return 'Resonancia';
-  if (mod === 'US') return /^DOPP/i.test(desc) ? 'Ecodoppler' : 'Ecografía';
+  if (mod === 'US') return /^\s*(?:(?:ART|URG|INT)\s+)?DOPP/i.test(desc) ? 'Ecodoppler' : 'Ecografía';   // «URG DOPPLER…» también es Doppler
   return 'Otros';
 }
 /* Quién informa cada estudio (pedido de Santiago, 15/12/2026):
