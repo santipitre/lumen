@@ -213,3 +213,16 @@ td.rev .obs{color:var(--mut);font-size:11.5px;margin-top:2px;overflow:hidden;tex
 .mx td.n small,.mx th small{display:block;color:var(--mut);font-size:11px;font-weight:400}
 .mx td.n,.mx th.n{text-align:right;font-variant-numeric:tabular-nums}
 .mx tr.tot td{font-weight:700;border-top:2px solid var(--line)}
+/* rango de fechas que lee el bot (junto a Actualizar) */
+.rango{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:6px 10px;font-size:12.5px;color:var(--mut)}
+.rango label{display:inline-flex;gap:6px;align-items:center}
+.rango input[type=date]{background:#0b1428;color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:4px 8px;font:inherit;color-scheme:dark;font-variant-numeric:tabular-nums}
+.rango input[type=date]:focus{outline:2px solid var(--zaf2);outline-offset:1px}
+.rango input.bad{border-color:#e5484d}
+.rg-at{display:inline-flex;gap:4px}
+.rg-at button{background:transparent;border:1px solid var(--line);color:var(--zaf2);border-radius:999px;padding:2px 9px;font:inherit;font-size:12px;cursor:pointer}
+.rg-at button:hover{filter:brightness(1.2)}
+.rg-at button.on{background:var(--zaf);border-color:var(--zaf);color:#fff}
+.rango input[disabled],.rg-at button[disabled]{opacity:.55;cursor:not-allowed}
+.rg-dias{color:var(--txt);font-weight:600;font-variant-numeric:tabular-nums;min-width:58px}
+.rg-dias.bad{color:#ff8a8f}
