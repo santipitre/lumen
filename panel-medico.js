@@ -11,7 +11,7 @@ const BASE_SERVS = ['Rayos X','Ecografía','Ecodoppler','Tomografía','Resonanci
 const SERV_LABEL = {'Rayos X':'Rayos X','Ecografía':'Ecografía','Ecodoppler':'Ecodoppler','Tomografía':'Tomografía','Resonancia':'Resonancia magnética','Otros':'Otros'};
 const ESTADOS = {S:'SIN INFORME', P:'PRELIMINAR', B:'BLOQUEADO'};
 const SEMN = {V:'Verde', A:'Ámbar', R:'Rojo'};
-const LIM = { prio:[24,36], normal:[48,72] };      // horas: verde ≤ a, ámbar ≤ b, rojo > b
+const LIM = { prio:[20,24], normal:[48,72] };      // horas: verde ≤ a, ámbar ≤ b, rojo > b
 
 function servicioDe(mod, desc){
   if (mod === 'CR') return 'Rayos X';
@@ -236,7 +236,7 @@ function paintResumen(){
 
   const cell = (n,k,g,first) => '<td class="c'+k+' '+g+(first?' first':'')+'">'+(n||'·')+'</td>';
   const tot = {pV:0,pA:0,pR:0,nV:0,nA:0,nR:0,total:0};
-  let h = '<table class="heat"><thead><tr><th rowspan="2">Servicio</th><th colspan="3" class="grp gp">⚑ PRIORITARIOS<small>ART · URG · INT — límite 24 h / 36 h</small></th><th colspan="3" class="grp gn">NO PRIORITARIOS<small>resto — límite 48 h / 72 h</small></th><th rowspan="2" class="num">Total</th></tr>'
+  let h = '<table class="heat"><thead><tr><th rowspan="2">Servicio</th><th colspan="3" class="grp gp">⚑ PRIORITARIOS<small>ART · URG · INT — límite 20 h / 24 h</small></th><th colspan="3" class="grp gn">NO PRIORITARIOS<small>resto — límite 48 h / 72 h</small></th><th rowspan="2" class="num">Total</th></tr>'
     + '<tr><th class="c sp gp first">Verde</th><th class="c gp">Ámbar</th><th class="c gp">Rojo</th><th class="c sp gn first">Verde</th><th class="c gn">Ámbar</th><th class="c gn">Rojo</th></tr></thead><tbody>';
   R.servs.forEach(s => { const p = R.porServ[s]; Object.keys(tot).forEach(k => tot[k] += p[k]);
     h += '<tr><td>'+SERV_LABEL[s]+'</td>'+cell(p.pV,'V','gp',1)+cell(p.pA,'A','gp')+cell(p.pR,'R','gp')+cell(p.nV,'V','gn',1)+cell(p.nA,'A','gn')+cell(p.nR,'R','gn')+'<td class="num"><b>'+p.total+'</b></td></tr>'; });
@@ -354,7 +354,7 @@ const TABLAS = {
     const R = S.res; const t = {pV:0,pA:0,pR:0,nV:0,nA:0,nR:0,total:0};
     const rows = R.servs.map(s => { const p = R.porServ[s]; Object.keys(t).forEach(k => t[k] += p[k]); return [SERV_LABEL[s], p.pV, p.pA, p.pR, p.nV, p.nA, p.nR, p.total]; });
     rows.push(['Total', t.pV, t.pA, t.pR, t.nV, t.nA, t.nR, t.total]);
-    return { name:'Semáforo por servicio', cols:[{h:'Servicio',w:22},{h:'Prioritarios · Verde (≤24 h)',w:26},{h:'Prioritarios · Ámbar (24–36 h)',w:28},{h:'Prioritarios · Rojo (>36 h)',w:25},{h:'No prioritarios · Verde (≤48 h)',w:28},{h:'No prioritarios · Ámbar (48–72 h)',w:30},{h:'No prioritarios · Rojo (>72 h)',w:27},{h:'Total',w:9}], rows };
+    return { name:'Semáforo por servicio', cols:[{h:'Servicio',w:22},{h:'Prioritarios · Verde (≤20 h)',w:26},{h:'Prioritarios · Ámbar (20–24 h)',w:28},{h:'Prioritarios · Rojo (>24 h)',w:25},{h:'No prioritarios · Verde (≤48 h)',w:28},{h:'No prioritarios · Ámbar (48–72 h)',w:30},{h:'No prioritarios · Rojo (>72 h)',w:27},{h:'Total',w:9}], rows };
   },
   prio(){ return { name:'Prioritarios', cols:COLS_DET, rows:S.rows.filter(r => r.prio).sort((a,b)=>a.ts-b.ts).map(filaDetalle) }; },
   detalle(){ return { name:'Detalle', cols:COLS_DET, rows:filtrados().map(filaDetalle) }; },
