@@ -5,6 +5,7 @@
 'use strict';
 const LS_KEY = 'lumen_inf_pendientes_v1';
 const LS_REV = 'lumen_inf_revision_v1';
+const LS_RANGO = 'lumen_inf_rango_v1';
 const MODMAP = {C:'CR', U:'US', T:'CT', M:'MR', N:'NM'};
 const BASE_SERVS = ['Rayos X','Ecografía','Ecodoppler','Tomografía','Resonancia'];
 const SERV_LABEL = {'Rayos X':'Rayos X','Ecografía':'Ecografía','Ecodoppler':'Ecodoppler','Tomografía':'Tomografía','Resonancia':'Resonancia magnética','Otros':'Otros'};
@@ -102,15 +103,15 @@ function resumen(rows, now){
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $ = (sel, el = document) => el.querySelector(sel);
 
-const S = { raw: [], rows: [], excl: 0, res: null, updatedAt: null, origen: 'inicial', rev: {}, firmas: {} };
+const S = { raw: [], rows: [], excl: 0, res: null, updatedAt: null, origen: 'inicial', rev: {}, firmas: {}, rango: null };
 const UI = { sortK: 'ts', sortD: 1, busy: false, timer: null };
 
 /* ───── persistencia local (liviana, con try/catch) ───── */
-function guardar(){ try { localStorage.setItem(LS_KEY, JSON.stringify({ ts: S.updatedAt, rows: S.raw })); } catch (e) { /* sin storage */ } }
+function guardar(){ try { localStorage.setItem(LS_KEY, JSON.stringify({ ts: S.updatedAt, rows: S.raw, rango: S.rango })); } catch (e) { /* sin storage */ } }
 function cargarGuardado(){
   try {
     const g = JSON.parse(localStorage.getItem(LS_KEY) || 'null');
-    if (g && Array.isArray(g.rows) && g.ts) { S.raw = g.rows; S.updatedAt = g.ts; S.origen = 'visor'; }
+    if (g && Array.isArray(g.rows) && g.ts) { S.raw = g.rows; S.updatedAt = g.ts; S.origen = 'visor'; S.rango = rangoOk(g.rango); }
   } catch (e) { /* ignorar */ }
 }
 
@@ -145,7 +146,57 @@ function recalcular(){
   S.res = resumen(S.rows, Date.now());
   aplicarRev();
 }
-function desdeStr(){ const d = new Date(); d.setDate(d.getDate() - 45); return p2(d.getDate())+'-'+p2(d.getMonth()+1)+'-'+d.getFullYear(); }
+/* ───── rango de fechas que lee el bot ─────
+   Por defecto: Hasta = hoy, Desde = hoy − 45 días. Se puede agrandar o achicar (campos o atajos).
+   Se recuerda en este navegador: si Hasta era «hoy», al volver a abrir sigue siendo hoy con la misma cantidad de días.
+   Viaja al bot en la URL: lumeninformes://actualizar?desde=AAAA-MM-DD&hasta=AAAA-MM-DD */
+const RANGO_DEF = 45;
+const RG = { desde: '', hasta: '' };
+const isoDia = d => d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate());
+const hoyIso = () => isoDia(new Date());
+function menosDias(iso, n){ const [y, m, d] = iso.split('-').map(Number); return isoDia(new Date(y, m - 1, d - n)); }
+function diasEntre(a, b){ const f = x => { const [y, m, d] = x.split('-').map(Number); return Date.UTC(y, m - 1, d); }; return Math.round((f(b) - f(a)) / 864e5); }
+const esIso = x => typeof x === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(x);
+const dmy = iso => iso.slice(8, 10) + '-' + iso.slice(5, 7) + '-' + iso.slice(0, 4);
+function rangoOk(r){ return r && esIso(r.desde) && esIso(r.hasta) && r.desde <= r.hasta ? { desde: r.desde, hasta: r.hasta } : null; }
+function rangoValido(){ return esIso(RG.desde) && esIso(RG.hasta) && RG.desde <= RG.hasta && RG.hasta <= hoyIso(); }
+function cargarRango(){
+  const hoy = hoyIso();
+  RG.hasta = hoy; RG.desde = menosDias(hoy, RANGO_DEF);
+  try {
+    const g = JSON.parse(localStorage.getItem(LS_RANGO) || 'null');
+    if (g && g.rel && g.dias > 0) { RG.desde = menosDias(hoy, g.dias); }
+    else if (g && rangoOk(g) && g.hasta <= hoy) { RG.desde = g.desde; RG.hasta = g.hasta; }
+  } catch (e) { /* ignorar */ }
+}
+function guardarRango(){
+  if (!rangoValido()) return;
+  const rel = RG.hasta === hoyIso();
+  try { localStorage.setItem(LS_RANGO, JSON.stringify(rel ? { rel: true, dias: diasEntre(RG.desde, RG.hasta) } : { desde: RG.desde, hasta: RG.hasta })); } catch (e) { /* sin storage */ }
+}
+function paintRango(){
+  const hoy = hoyIso(), d = $('#rgDesde'), h = $('#rgHasta');
+  d.value = RG.desde; h.value = RG.hasta; h.max = hoy; d.max = RG.hasta || hoy;
+  const ok = rangoValido(), n = ok ? diasEntre(RG.desde, RG.hasta) : null;
+  d.classList.toggle('bad', !ok); h.classList.toggle('bad', !ok);
+  const t = $('#rgDias'); t.classList.toggle('bad', !ok);
+  t.textContent = ok ? n + (n === 1 ? ' día' : ' días') : 'rango inválido';
+  document.querySelectorAll('#rgAt [data-dias]').forEach(b => b.classList.toggle('on', ok && RG.hasta === hoy && +b.dataset.dias === n));
+  const bloq = UI.busy || RV.activo;
+  [d, h].concat([].slice.call(document.querySelectorAll('#rgAt button'))).forEach(el => { el.disabled = bloq; });
+}
+function initRango(){
+  cargarRango();
+  $('#rgDesde').addEventListener('change', e => { RG.desde = e.target.value; guardarRango(); paintRango(); });
+  $('#rgHasta').addEventListener('change', e => { RG.hasta = e.target.value; guardarRango(); paintRango(); });
+  $('#rgAt').addEventListener('click', e => { const b = e.target.closest('[data-dias]'); if (!b || b.disabled) return;
+    RG.hasta = hoyIso(); RG.desde = menosDias(RG.hasta, +b.dataset.dias); guardarRango(); paintRango(); });
+  paintRango();
+}
+function chipFecha(){
+  if (S.rango) { const n = diasEntre(S.rango.desde, S.rango.hasta); return dmy(S.rango.desde) + ' → ' + dmy(S.rango.hasta) + ' (' + n + (n === 1 ? ' día' : ' días') + ')'; }
+  return S.updatedAt ? 'últimos ' + RANGO_DEF + ' días de la lectura (el bot no informó el rango)' : 'sin lectura todavía';
+}
 
 function banner(tipo, html){
   $('#banner').innerHTML = html ? '<div class="bn '+tipo+'"><div>'+html+'</div></div>' : '';
@@ -154,7 +205,7 @@ function paintInfo(){
   $('#updInfo').innerHTML = S.updatedAt
     ? 'Última actualización: <b>'+fmtTs(S.updatedAt, true)+'</b>'
     : 'Sin datos todavía<br>Presioná <b>Actualizar</b> para leer el visor';
-  $('#chips').innerHTML = [['Fecha', desdeStr()+' → hoy (45 días)'],['Modalidad','todas'],['Centro','H. ITALIANO'],['Informes','Sin informar · Preliminar · Audio']]
+  $('#chips').innerHTML = [['Fecha leída', chipFecha()],['Modalidad','todas'],['Centro','H. ITALIANO'],['Informes','Sin informar · Preliminar · Audio']]
     .map(([k,v]) => '<span class="chip">'+k+': <b>'+esc(v)+'</b></span>').join('');
   $('#notaExcl').textContent = 'Cámara gamma está excluida del dashboard' + (S.excl ? ' ('+S.excl+' registro'+(S.excl>1?'s':'')+' leído'+(S.excl>1?'s':'')+' y descartado'+(S.excl>1?'s':'')+').' : '.');
 }
@@ -257,6 +308,7 @@ function conteoRev(){
   return c;
 }
 function paintRevBar(){
+  if (RG.hasta) paintRango();
   const play = $('#btnPlay'); if (!play) return;
   const nCola = armarCola().length, c = conteoRev();
   play.innerHTML = RV.activo ? '<span class="spin"></span> Revisando…' : '▶ PLAY' + (nCola ? ' (' + nCola + ')' : '');
@@ -433,11 +485,13 @@ function botFin(){
   loginBox(null); clearBusy();
 }
 function lanzarBot(){
-  try { window.location.href = BOT_PROTO; } catch (e) { console.warn('protocolo lumeninformes no disponible:', e); }
+  const url = BOT_PROTO + '?desde=' + RG.desde + '&hasta=' + RG.hasta;
+  try { window.location.href = url; } catch (e) { console.warn('protocolo lumeninformes no disponible:', e); }
 }
 async function actualizar(){
   if (UI.busy || RV.activo || BQ.timer || ocupadoInf()) return;
   banner('', ''); loginBox(null);
+  if (!rangoValido()) { paintRango(); banner('warn', '<b>Revisá el rango de fechas.</b> «Desde» tiene que ser anterior o igual a «Hasta», y «Hasta» no puede pasar de hoy.'); return; }
   setBusy('Buscando el bot…');
   if (!hayCanal() || !(await haySesionSb())) {
     clearBusy(); paintInfo();
@@ -505,7 +559,7 @@ async function traerDatos(id){
   aplicarDatos(inf, true);
 }
 function aplicarDatos(inf, avisar){
-  S.raw = inf.rows; S.updatedAt = inf.ts || Date.now(); S.origen = 'bot';
+  S.raw = inf.rows; S.updatedAt = inf.ts || Date.now(); S.origen = 'bot'; S.rango = rangoOk(inf.rango);
   guardar(); recalcular(); paintAll(); cargarRevisiones();
   if (avisar) banner(inf.aviso ? 'warn' : 'ok', inf.aviso ? '<b>Actualizado con una advertencia:</b> ' + esc(inf.aviso) : '<b>Actualizado:</b> ' + S.res.total + ' registros pendientes (' + fmtTs(S.updatedAt, true) + ').');
 }
@@ -806,6 +860,7 @@ async function cerrarSesion(){
   location.href = 'app.html';
 }
 function init(){
+  initRango();
   cargarGuardado();
   cargarRevGuardada();
   recalcular();

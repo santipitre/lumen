@@ -24,7 +24,7 @@
 <link rel="icon" type="image/svg+xml" href="favicon.svg?v=2026051701"/>
 <link rel="shortcut icon" href="favicon.ico?v=2026051701"/>
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=2026051701"/>
-<link rel="stylesheet" href="panel-medico.css?v=ed4fdb1f"/>
+<link rel="stylesheet" href="panel-medico.css?v=c283db22"/>
 </head>
 <body>
 <nav class="nav" aria-label="Navegación">
@@ -43,6 +43,12 @@
   </div>
   <div class="tools" id="toolsPend">
     <div class="upd" id="updInfo"></div>
+    <div class="rango" id="rango" role="group" aria-label="Rango de fechas a leer del visor">
+      <label>Desde <input type="date" id="rgDesde"/></label>
+      <label>Hasta <input type="date" id="rgHasta"/></label>
+      <span class="rg-at" id="rgAt"><button type="button" data-dias="45">45 d</button><button type="button" data-dias="90">90 d</button><button type="button" data-dias="180">6 m</button><button type="button" data-dias="454">454 d</button></span>
+      <span class="rg-dias" id="rgDias"></span>
+    </div>
     <button class="btn" id="btnUpd" type="button">⟳ Actualizar</button>
     <button class="btn ghost" id="btnAll" type="button">⬇ Exportar todo (Excel)</button>
   </div>
@@ -168,7 +174,7 @@
 <script src="vendor/supabase.js?v=8816af04" integrity="sha384-A97u3Qnt9GZHURO9YJZRe7VQgGUeFzcv6I1oIGnUTxQrCxnpQMwR0/G8F2zt9abZ" crossorigin="anonymous"></script>
 <script src="spcd-supabase.js?v=03ee9f60"></script>
 <script src="panel-medico-xlsx.js?v=7136db60"></script>
-<script src="panel-medico.js?v=2a05ca9f"></script>
+<script src="panel-medico.js?v=0c0be8ee"></script>
 <script src="panel-medico-informados.js?v=a6a6e244"></script>
 <script src="spcd-sesion-barra.js?v=5025c14c"></script>
 </body>
