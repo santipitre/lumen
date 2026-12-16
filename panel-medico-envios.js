@@ -141,13 +141,31 @@ const EQUIPOS = {
   'Tomografía': ['Todos', 'TCMC PHIL.-BRILLANCE 64 HITALI'],
 };
 const equiposDe = (s) => /^Ecograf|^Ecodoppler/.test(s || '') ? EQUIPOS.eco : (EQUIPOS[s] || ['Todos']);
-const RECIBE = { 'Médico': 'Excel de sus estudios en rojo · lun, mié y vie 9:00', 'Jefe de servicio': 'Imagen por médico · jueves 9:00', 'Administrador': 'Avisos y resumen de lo enviado' };
+const RECIBE = { 'Médico': 'Imagen de sus estudios en rojo', 'Jefe de servicio': 'Imagen por médico', 'Administrador': 'Avisos y resumen de lo enviado' };
+const DSEM = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'];           // 1=lun … 7=dom
+const HDEF = { 'Médico': [[1, 3, 5], '09:00'], 'Jefe de servicio': [[4], '09:00'] };
+const programado = (rol) => !!HDEF[rol];
+function horarioDe(d){
+  const def = HDEF[d.rol] || [[], '09:00'];
+  return [(d.dias && d.dias.length ? d.dias : def[0]).map(Number), (d.hora || def[1]).slice(0, 5)];
+}
+function txtHorario(d){
+  if (!programado(d.rol)) return '—';
+  const [dias, h] = horarioDe(d);
+  return (dias.length ? dias.slice().sort().map(x => DSEM[x - 1]).join(' · ') : 'ningún día') + ' · ' + h;
+}
+function editHorario(d){
+  const on = programado(d.rol), [dias, h] = horarioDe(d);
+  return '<td class="d-hor"' + (on ? '' : ' data-off="1"') + '>' + (on ? '<div class="dsem">' + DSEM.map((n, i) =>
+    '<label><input type="checkbox" class="d-dia" value="' + (i + 1) + '"' + (dias.includes(i + 1) ? ' checked' : '') + '>' + n + '</label>').join('') +
+    '</div><input type="time" class="d-hora" value="' + esc(h) + '" step="300">' : '—') + '</td>';
+}
 const DS = { rows: [], edit: null };
 const opts = (l, v) => l.map(x => '<option' + (x === v ? ' selected' : '') + '>' + esc(x) + '</option>').join('');
 
 async function cargarDest(){
-  try { DS.rows = (await sbQuery('wa_destinatarios', 'select=id,activo,nombre,numero,rol,servicio,equipo,nota,actualizado&order=rol.asc,nombre.asc')) || []; }
-  catch (e) { $('#destTbl tbody').innerHTML = '<tr><td colspan="7" class="mut">No pude leer los destinatarios.</td></tr>'; return; }
+  try { DS.rows = (await sbQuery('wa_destinatarios', 'select=id,activo,nombre,numero,rol,servicio,equipo,dias,hora,nota,actualizado&order=rol.asc,nombre.asc')) || []; }
+  catch (e) { $('#destTbl tbody').innerHTML = '<tr><td colspan="8" class="mut">No pude leer los destinatarios.</td></tr>'; return; }
   pintarDest();
 }
 function filaEdit(d){
@@ -159,6 +177,7 @@ function filaEdit(d){
     '<td><select class="d-rol">' + opts(ROLES, d.rol || 'Médico') + '</select></td>' +
     '<td><select class="d-srv"' + (med ? '' : ' disabled') + '>' + (med ? opts(SERVS, s || 'Ecografía') : '<option>—</option>') + '</select></td>' +
     '<td><select class="d-eq"' + (med ? '' : ' disabled') + '>' + (med ? opts(equiposDe(s || 'Ecografía'), d.equipo || 'Todos') : '<option>—</option>') + '</select></td>' +
+    editHorario(d) +
     '<td class="dacc"><button type="button" class="btn d-ok">Guardar</button> <button type="button" class="btn ghost d-no">Cancelar</button></td></tr>';
 }
 function pintarDest(){
@@ -168,11 +187,12 @@ function pintarDest(){
     '<td>' + esc(d.nombre) + '</td><td class="num">' + esc(d.numero) + '</td>' +
     '<td>' + esc(d.rol) + '<div class="mut">' + esc(RECIBE[d.rol] || '') + '</div></td>' +
     '<td>' + esc(d.servicio || '—') + '</td><td>' + esc(d.equipo || (d.rol === 'Médico' ? 'Todos' : '—')) + '</td>' +
+    '<td class="nw">' + esc(txtHorario(d)) + '</td>' +
     '<td class="dacc"><button type="button" class="xbtn d-ed" data-id="' + esc(d.id) + '">Editar</button> ' +
     '<button type="button" class="xbtn d-tg" data-id="' + esc(d.id) + '">' + (d.activo ? 'Pausar' : 'Activar') + '</button> ' +
     '<button type="button" class="xbtn d-del" data-id="' + esc(d.id) + '">Quitar</button></td></tr>').join('');
   if (DS.edit === 'nuevo') h += filaEdit({ rol: 'Médico', activo: true });
-  tb.innerHTML = h || '<tr><td colspan="7" class="mut">No hay destinatarios. Agregá el primero.</td></tr>';
+  tb.innerHTML = h || '<tr><td colspan="8" class="mut">No hay destinatarios. Agregá el primero.</td></tr>';
   const act = DS.rows.filter(d => d.activo).length;
   $('#destCnt').textContent = act + ' activos de ' + DS.rows.length;
 }
@@ -181,7 +201,14 @@ async function guardarDest(tr){
   const rol = q('.d-rol').value, med = rol === 'Médico';
   const eq = med ? q('.d-eq').value : null;
   const d = { activo: q('.d-act').checked, nombre: q('.d-nom').value.trim(), numero: q('.d-num').value.replace(/\D/g, ''), rol: rol,
-    servicio: med ? q('.d-srv').value : null, equipo: med && eq && eq !== 'Todos' ? eq : null };
+    servicio: med ? q('.d-srv').value : null, equipo: med && eq && eq !== 'Todos' ? eq : null, dias: null, hora: null };
+  if (programado(rol)) {
+    d.dias = [...tr.querySelectorAll('.d-dia:checked')].map(x => Number(x.value));
+    const h = q('.d-hora') && q('.d-hora').value;
+    if (!d.dias.length) { banner('warn', '<b>Elegí al menos un día</b> (o usá «Pausar» para no mandarle nada).'); return; }
+    if (!/^\d{2}:\d{2}$/.test(h || '')) { banner('warn', 'Falta la hora de envío.'); return; }
+    d.hora = h;
+  }
   if (d.nombre.length < 2) { banner('warn', 'Falta el nombre.'); return; }
   if (!/^549\d{10}$/.test(d.numero)) { banner('warn', '<b>Número inválido.</b> Tiene que tener 13 dígitos y empezar con 549 (ej.: 261 555-1234 → 5492615551234).'); return; }
   try {
@@ -211,10 +238,36 @@ function cambioDest(e){
   if (e.target.classList.contains('d-rol')) {
     const med = e.target.value === 'Médico', srv = tr.querySelector('.d-srv'), eq = tr.querySelector('.d-eq');
     srv.disabled = !med; eq.disabled = !med;
+    const td = tr.querySelector('.d-hor'); if (td) td.outerHTML = editHorario({ rol: e.target.value });
     srv.innerHTML = med ? opts(SERVS, 'Ecografía') : '<option>—</option>';
     eq.innerHTML = med ? opts(equiposDe('Ecografía'), 'Todos') : '<option>—</option>';
   }
   if (e.target.classList.contains('d-srv')) tr.querySelector('.d-eq').innerHTML = opts(equiposDe(e.target.value), 'Todos');
+}
+
+/* ───── interruptor general (wa_config.activo) ───── */
+const CFG = { activo: null };
+function pintarCfg(){
+  const b = $('#btnCfg'); if (!b) return;
+  const on = CFG.activo === true;
+  b.disabled = CFG.activo === null;
+  b.textContent = CFG.activo === null ? 'No pude leer el estado' : on ? 'ENVÍO ACTIVADO' : 'ENVÍO DESACTIVADO';
+  b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on));
+}
+async function cargarCfg(){
+  try { const r = await sbQuery('wa_config', 'id=eq.1&select=activo,actualizado'); CFG.activo = r && r[0] ? r[0].activo === true : null; }
+  catch (e) { CFG.activo = null; }
+  pintarCfg();
+}
+async function toggleCfg(){
+  const b = $('#btnCfg'); if (CFG.activo === null) return;
+  const nuevo = !CFG.activo;
+  if (b.dataset.conf !== '1') { b.dataset.conf = '1'; b.textContent = nuevo ? '¿Activar? Tocá de nuevo' : '¿Desactivar? Tocá de nuevo'; return; }
+  delete b.dataset.conf; b.disabled = true;
+  try { await sbUpdate('wa_config', 1, { activo: nuevo, actualizado: new Date().toISOString() }); CFG.activo = nuevo;
+    banner('ok', nuevo ? '<b>Envíos programados ACTIVADOS.</b> La PC lo toma en menos de un minuto.' : '<b>Envíos programados DESACTIVADOS.</b> No sale ninguno hasta que lo vuelvas a activar.'); }
+  catch (e) { banner('err', '<b>No pude cambiar el interruptor:</b> ' + esc(e && e.message || e)); }
+  pintarCfg();
 }
 
 function mostrar(on){
@@ -223,7 +276,7 @@ function mostrar(on){
   if (on) {
     $('#vistaPend').hidden = true; $('#vistaInf').hidden = true; $('#toolsPend').hidden = true;
     ['#tabPend', '#tabInf'].forEach(s => { $(s).classList.remove('on'); $(s).setAttribute('aria-selected', 'false'); });
-    if (!E.cargado) { cargar(); cargarDest(); }
+    if (!E.cargado) { cargar(); cargarDest(); cargarCfg(); }
   }
 }
 
@@ -241,7 +294,9 @@ async function init(){
   tab.addEventListener('click', () => mostrar(true));
   $('#tabPend').addEventListener('click', () => mostrar(false));
   $('#tabInf').addEventListener('click', () => mostrar(false));
-  $('#btnEnvUpd').addEventListener('click', () => { E.cargado = false; cargar(); cargarDest(); });
+  $('#btnEnvUpd').addEventListener('click', () => { E.cargado = false; cargar(); cargarDest(); cargarCfg(); });
+  $('#btnCfg').addEventListener('click', toggleCfg);
+  $('#btnCfg').addEventListener('blur', () => { delete $('#btnCfg').dataset.conf; pintarCfg(); });
   $('#destBox').addEventListener('click', accionDest);
   $('#destBox').addEventListener('change', cambioDest);
   $('#envDest').addEventListener('change', (e) => { E.dest = e.target.value; pintar(); });

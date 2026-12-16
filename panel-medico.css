@@ -237,5 +237,9 @@ td.rev .obs{color:var(--mut);font-size:11.5px;margin-top:2px;overflow:hidden;tex
 td.r{color:var(--R);font-weight:700}
 .linkacc{background:none;border:0;color:var(--zaf2);font:inherit;cursor:pointer;text-decoration:underline dotted;padding:0}
 .envtl{margin:6px 0 8px 6px;padding-left:18px;border-left:2px solid var(--line)} .envtl .ev{margin:0 0 10px}
-#destTbl tr.off td{opacity:.55} #destTbl td.dacc{white-space:nowrap;text-align:right}
+#destTbl tr.off td{opacity:.55} #destTbl td.nw{white-space:nowrap}
+#destTbl .dsem{display:flex;flex-wrap:wrap;gap:2px 8px;margin-bottom:4px} #destTbl .dsem label{display:inline-flex;align-items:center;gap:3px;font-size:12px;white-space:nowrap}
+#destTbl input[type=time]{font:inherit;padding:2px 4px}
+.cfgsw{margin-left:10px;font:inherit;font-weight:700;font-size:13px;padding:6px 14px;border-radius:999px;border:2px solid #e0574a;background:rgba(224,87,74,.15);color:#ff8a7e;cursor:pointer}
+.cfgsw.on{border-color:#3cbf75;background:rgba(60,191,117,.15);color:#7fe0a6} .cfgsw:disabled{opacity:.6;cursor:default} #destTbl td.dacc{white-space:nowrap;text-align:right}
 #destTbl input[type=text]{width:100%;min-width:120px} #destTbl select{max-width:240px}
