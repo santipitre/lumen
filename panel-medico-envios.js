@@ -9,7 +9,7 @@ if (!A) return;
 const { $, esc, p2, banner, hayCanal, haySesionSb, descargar } = A;
 
 const E = { rows: [], cargado: false, cargando: false, dest: '', tipo: '', estado: '', desde: '', hasta: '', sel: null };
-const TIPO = { medico: 'Excel médico', jefe: 'Imagen jefe', aviso: 'Aviso', admin: 'Resumen admin' };
+const TIPO = { medico: 'Imagen médico', jefe: 'Imagen jefe', aviso: 'Aviso', admin: 'Resumen admin' };
 const EST = { enviado: '✓ Enviado', entregado: '✓✓ Entregado', error: '✗ Error', omitido: 'Omitido' };
 const DIAS = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
 
@@ -83,7 +83,7 @@ function pintar(){
         '<td>' + esc(r.resumen || '') + '</td>' +
         '<td class="num">' + (r.cantidad == null ? '—' : r.cantidad) + '</td>' +
         '<td>' + est + '</td>' +
-        '<td>' + (r.archivo_nombre ? '<button type="button" class="xbtn envdl" data-id="' + esc(r.id) + '">⬇ ' + (r.tipo === 'jefe' ? 'Imagen' : 'Archivo') + '</button>' : '') + '</td></tr>';
+        '<td>' + (r.archivo_nombre ? '<button type="button" class="xbtn envdl" data-id="' + esc(r.id) + '">' + (esImg(r.archivo_nombre) ? '🖼 Ver imagen' : '⬇ Archivo') + '</button>' : '') + '</td></tr>';
     }).join('');
   }
   $('#envInfo').innerHTML = E.rows.length ? 'Último registro: <b>' + fecha(E.rows[0].creado) + ' ' + hora(E.rows[0].creado) + '</b>' : '';
@@ -121,6 +121,34 @@ async function historial(acc, num){
     '</div><div class="mut">Solo cuentan los envíos que salieron. Cuando el estudio deja de estar en rojo, deja de sumar.</div>';
 }
 
+const esImg = (n) => /\.(jpe?g|png)$/i.test(n || '');
+let MOD = null;   // { url, nombre } de la imagen abierta en la ventana
+function cerrarModal(){
+  const m = $('#envModal'); if (m) m.remove();
+  if (MOD) { URL.revokeObjectURL(MOD.url); MOD = null; }
+  document.removeEventListener('keydown', escModal);
+}
+function escModal(e){ if (e.key === 'Escape') cerrarModal(); }
+function abrirModal(u, nombre, titulo){
+  cerrarModal();
+  const tipo = /\.png$/i.test(nombre) ? 'image/png' : 'image/jpeg';
+  MOD = { url: URL.createObjectURL(new Blob([u], { type: tipo })), nombre };
+  const m = document.createElement('div'); m.id = 'envModal'; m.className = 'envmodal';
+  m.innerHTML = '<div class="envmodal-box" role="dialog" aria-modal="true" aria-label="Imagen enviada">' +
+    '<div class="envmodal-top"><b>' + esc(titulo) + '</b><span class="envmodal-acc">' +
+    '<button type="button" class="btn" id="envModalDl">⬇ Descargar</button>' +
+    '<button type="button" class="envmodal-x" id="envModalX" aria-label="Cerrar">✕</button></span></div>' +
+    '<div class="envmodal-img"><img alt="Imagen enviada" src="' + MOD.url + '"></div></div>';
+  m.addEventListener('click', (e) => { if (e.target === m) cerrarModal(); });
+  document.body.appendChild(m);
+  $('#envModalX').addEventListener('click', cerrarModal);
+  $('#envModalDl').addEventListener('click', () => {
+    const a = document.createElement('a'); a.href = MOD.url; a.download = MOD.nombre; document.body.appendChild(a); a.click(); a.remove();
+  });
+  document.addEventListener('keydown', escModal);
+  $('#envModalX').focus();
+}
+
 async function bajar(id){
   const r = E.rows.find(x => x.id === id); if (!r) return;
   try {
@@ -128,8 +156,10 @@ async function bajar(id){
     if (!f || !f.archivo_b64) { banner('warn', 'Ese envío no guardó copia del archivo.'); return; }
     const bin = atob(f.archivo_b64), u = new Uint8Array(bin.length);
     for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
-    descargar(u, f.archivo_nombre || 'envio');
-  } catch (e) { banner('err', '<b>No pude bajar el archivo:</b> ' + esc(e && e.message || e)); }
+    const nombre = f.archivo_nombre || 'envio';
+    if (esImg(nombre)) { const t = r.enviado_en || r.creado; abrirModal(u, nombre, (r.destinatario || 'Envío') + ' · ' + fecha(t) + ' ' + hora(t)); return; }
+    descargar(u, nombre);
+  } catch (e) { banner('err', '<b>No pude abrir el archivo:</b> ' + esc(e && e.message || e)); }
 }
 
 /* ───── destinatarios (wa_destinatarios: agregar, editar, activar/desactivar, quitar) ───── */

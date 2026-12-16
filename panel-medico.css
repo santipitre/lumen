@@ -243,3 +243,11 @@ td.r{color:var(--R);font-weight:700}
 .cfgsw{margin-left:10px;font:inherit;font-weight:700;font-size:13px;padding:6px 14px;border-radius:999px;border:2px solid #e0574a;background:rgba(224,87,74,.15);color:#ff8a7e;cursor:pointer}
 .cfgsw.on{border-color:#3cbf75;background:rgba(60,191,117,.15);color:#7fe0a6} .cfgsw:disabled{opacity:.6;cursor:default} #destTbl td.dacc{white-space:nowrap;text-align:right}
 #destTbl input[type=text]{width:100%;min-width:120px} #destTbl select{max-width:240px}
+.envmodal{position:fixed;inset:0;z-index:1000;background:rgba(4,8,18,.78);display:flex;align-items:center;justify-content:center;padding:20px}
+.envmodal-box{background:linear-gradient(180deg,var(--card),var(--bg2));border:1px solid var(--line);border-radius:14px;max-width:min(760px,100%);max-height:100%;display:flex;flex-direction:column;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.envmodal-top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px;border-bottom:1px solid var(--line)}
+.envmodal-acc{display:flex;gap:8px;align-items:center}
+.envmodal-x{background:transparent;border:1px solid var(--line);color:var(--mut);border-radius:8px;width:32px;height:32px;cursor:pointer;font-size:15px}
+.envmodal-x:hover{color:var(--txt);border-color:var(--zaf)}
+.envmodal-img{overflow:auto;padding:12px;text-align:center}
+.envmodal-img img{max-width:100%;height:auto;border-radius:8px;display:block;margin:0 auto}
