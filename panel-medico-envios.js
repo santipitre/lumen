@@ -1,0 +1,172 @@
+/* Panel médico · pestaña «Envíos»: registro de lo que el agente de WhatsApp mandó (Excel a médicos,
+   imagen al jefe, avisos) y cuántas veces se reclamó cada estudio. Solo lectura y solo admin:
+   las tablas wa_registro / wa_reclamos las escribe el agente de la PC con la clave de servicio y
+   la RLS solo deja leer a administradores. Sin datos de pacientes. Sin handlers inline (CSP estricta). */
+(function () {
+'use strict';
+const A = window.PMBOT;
+if (!A) return;
+const { $, esc, p2, banner, hayCanal, haySesionSb, descargar } = A;
+
+const E = { rows: [], cargado: false, cargando: false, dest: '', tipo: '', estado: '', desde: '', hasta: '', sel: null };
+const TIPO = { medico: 'Excel médico', jefe: 'Imagen jefe', aviso: 'Aviso', admin: 'Resumen admin' };
+const EST = { enviado: '✓ Enviado', entregado: '✓✓ Entregado', error: '✗ Error', omitido: 'Omitido' };
+const DIAS = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
+
+const FMT = new Intl.DateTimeFormat('es-AR', { timeZone: 'America/Argentina/Buenos_Aires', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit', weekday: 'short', hourCycle: 'h23' });
+function partes(iso){ const o = {}; FMT.formatToParts(new Date(iso)).forEach(x => { o[x.type] = x.value; }); return o; }
+function fecha(iso){ if (!iso) return '—'; const o = partes(iso); const wd = DIAS[new Date(o.year + '-' + o.month + '-' + o.day + 'T12:00:00').getDay()]; return wd + ' ' + o.day + '/' + o.month + '/' + o.year; }
+function hora(iso, seg){ if (!iso) return ''; const o = partes(iso); return o.hour + ':' + o.minute + (seg ? ':' + o.second : ''); }
+function diaISO(iso){ const o = partes(iso); return o.year + '-' + o.month + '-' + o.day; }
+const mask = (n) => n ? n.slice(0, 3) + ' ' + n.slice(3, 6) + ' •••• ' + n.slice(-3) : '—';
+const accCorto = (a) => /^\d{9,}$/.test(a || '') ? a.slice(0, -2) : (a || '');
+const tag = (cls, t) => '<span class="etag ' + cls + '">' + esc(t) + '</span>';
+const vez = (n) => '<span class="evez v' + Math.min(n, 3) + '">' + n + '.ª vez</span>';
+const edad = (h) => h == null ? '—' : Math.floor(h / 24) + ' d ' + Math.floor(h % 24) + ' h';
+
+async function cargar(){
+  if (E.cargando) return;
+  E.cargando = true;
+  $('#envInfo').innerHTML = '<span class="mut">Cargando…</span>';
+  try {
+    if (!hayCanal() || !(await haySesionSb())) { $('#envInfo').innerHTML = '<span class="mut">Sin conexión con el servidor.</span>'; return; }
+    E.rows = (await sbQuery('wa_registro', 'select=id,creado,enviado_en,programa,tipo,rol,destinatario,numero,filtro,resumen,mensaje,cantidad,archivo_nombre,lectura_ris,estado,detalle,entregado_en&order=creado.desc&limit=1000')) || [];
+    E.cargado = true;
+    pintar();
+  } catch (e) {
+    console.warn('[panel-medico] envios', e);
+    $('#envInfo').innerHTML = '<span class="mut">No pude leer el registro.</span>';
+  } finally { E.cargando = false; }
+}
+
+function filtrados(){
+  return E.rows.filter(r => {
+    const f = r.enviado_en || r.creado;
+    if (E.dest && (r.destinatario || '') !== E.dest) return false;
+    if (E.tipo && r.tipo !== E.tipo) return false;
+    if (E.estado && r.estado !== E.estado) return false;
+    if (E.desde && diaISO(f) < E.desde) return false;
+    if (E.hasta && diaISO(f) > E.hasta) return false;
+    return true;
+  });
+}
+
+function pintar(){
+  const l = filtrados();
+  const mes = diaISO(new Date().toISOString()).slice(0, 7);
+  const delMes = E.rows.filter(r => r.estado !== 'omitido' && diaISO(r.enviado_en || r.creado).slice(0, 7) === mes);
+  $('#envKpis').innerHTML =
+    kpi('', 'Envíos este mes', delMes.length) +
+    kpi('V', 'Entregados', delMes.filter(r => r.estado === 'entregado').length) +
+    kpi('R', 'Sin entregar / error', delMes.filter(r => r.estado === 'enviado' || r.estado === 'error').length) +
+    kpi('A', 'Omitidos (sin lectura nueva)', E.rows.filter(r => r.estado === 'omitido' && diaISO(r.creado).slice(0, 7) === mes).length);
+  const dests = Array.from(new Set(E.rows.map(r => r.destinatario).filter(Boolean))).sort();
+  const sd = $('#envDest');
+  sd.innerHTML = '<option value="">Destinatario: todos</option>' + dests.map(d => '<option' + (d === E.dest ? ' selected' : '') + '>' + esc(d) + '</option>').join('');
+  $('#envCnt').textContent = l.length + ' de ' + E.rows.length;
+  const tb = $('#envTbl tbody');
+  if (!l.length) {
+    tb.innerHTML = '<tr><td colspan="8" class="mut">' + (E.rows.length ? 'Ningún envío con estos filtros.' : 'Todavía no hay envíos registrados.') + '</td></tr>';
+  } else {
+    tb.innerHTML = l.map(r => {
+      const f = r.enviado_en || r.creado;
+      const est = r.estado === 'entregado' ? tag('ent', EST.entregado) + '<div class="mut">' + hora(r.entregado_en) + '</div>'
+        : r.estado === 'enviado' ? tag('env', EST.enviado) + '<div class="mut">sin entregar aún</div>'
+        : r.estado === 'error' ? tag('err', EST.error) + '<div class="mut">' + esc(r.detalle || '') + '</div>'
+        : tag('omi', EST.omitido);
+      const sub = r.filtro ? [r.filtro.servicio, r.filtro.equipo].filter(Boolean).join(' · ') : (r.rol || '');
+      return '<tr class="envrow' + (E.sel === r.id ? ' on' : '') + '" data-id="' + esc(r.id) + '">' +
+        '<td class="num">' + fecha(f) + '<div class="mut">' + hora(f, true) + '</div></td>' +
+        '<td>' + esc(r.destinatario || '— (todos)') + '<div class="mut">' + esc(sub) + '</div></td>' +
+        '<td class="num mut">' + mask(r.numero) + '</td>' +
+        '<td>' + tag(r.estado === 'omitido' ? 'omi' : (r.tipo === 'jefe' ? 'jefe' : 'tipo'), r.estado === 'omitido' ? 'No enviado' : (TIPO[r.tipo] || r.tipo)) + '</td>' +
+        '<td>' + esc(r.resumen || '') + '</td>' +
+        '<td class="num">' + (r.cantidad == null ? '—' : r.cantidad) + '</td>' +
+        '<td>' + est + '</td>' +
+        '<td>' + (r.archivo_nombre ? '<button type="button" class="xbtn envdl" data-id="' + esc(r.id) + '">⬇ ' + (r.tipo === 'jefe' ? 'Imagen' : 'Archivo') + '</button>' : '') + '</td></tr>';
+    }).join('');
+  }
+  $('#envInfo').innerHTML = E.rows.length ? 'Último registro: <b>' + fecha(E.rows[0].creado) + ' ' + hora(E.rows[0].creado) + '</b>' : '';
+}
+const kpi = (c, l, n) => '<div class="card kpi ' + c + '"><div class="l">' + esc(l) + '</div><div class="n">' + n + '</div></div>';
+
+async function detalle(id){
+  const r = E.rows.find(x => x.id === id); if (!r) return;
+  E.sel = id; pintar();
+  const box = $('#envDet'); box.hidden = false;
+  const f = r.enviado_en || r.creado;
+  let h = '<h2>Envío del ' + fecha(f) + ' ' + hora(f) + ' · ' + esc(r.destinatario || 'todos') + (r.numero ? ' <span class="mut">(' + esc(r.numero) + ')</span>' : '') + '</h2>';
+  if (r.mensaje) h += '<div class="envmsg">' + esc(r.mensaje).replace(/\n/g, '<br>') + '</div>';
+  if (r.lectura_ris) h += '<div class="mut">Datos de la lectura del RIS del ' + fecha(r.lectura_ris) + ' ' + hora(r.lectura_ris) + '.</div>';
+  box.innerHTML = h + '<div class="mut">Cargando estudios…</div>';
+  let rec = [];
+  try { rec = (await sbQuery('wa_reclamos', 'select=acceso,descripcion,prioridad,antiguedad_h,vez&envio_id=eq.' + encodeURIComponent(id) + '&order=vez.desc,antiguedad_h.desc')) || []; } catch (e) {}
+  if (!rec.length) { box.innerHTML = h; return; }
+  h += '<div class="tw small"><table class="fit"><thead><tr><th>N° acceso</th><th>Estudio</th><th class="num">Antigüedad</th><th>Reclamado</th></tr></thead><tbody>' +
+    rec.map(x => '<tr><td class="num"><button type="button" class="linkacc" data-acc="' + esc(x.acceso) + '" data-num="' + esc(r.numero || '') + '">' + esc(accCorto(x.acceso)) + '</button></td><td>' + esc(x.descripcion || '') +
+      (x.prioridad ? ' ' + tag('err', x.prioridad) : '') + '</td><td class="num r">' + edad(x.antiguedad_h) + '</td><td>' + vez(x.vez) + '</td></tr>').join('') +
+    '</tbody></table></div><div id="envHist"></div>';
+  box.innerHTML = h;
+}
+
+async function historial(acc, num){
+  const el = $('#envHist'); if (!el) return;
+  el.innerHTML = '<div class="mut">Cargando historial…</div>';
+  let l = [];
+  try { l = (await sbQuery('wa_reclamos', 'select=enviado_en,vez,descripcion,envio_id&acceso=eq.' + encodeURIComponent(acc) + (num ? '&numero=eq.' + encodeURIComponent(num) : '') + '&order=enviado_en.asc')) || []; } catch (e) {}
+  if (!l.length) { el.innerHTML = ''; return; }
+  const est = (id) => (E.rows.find(r => r.id === id) || {}).estado;
+  el.innerHTML = '<h3>Estudio ' + esc(accCorto(acc)) + ' · ' + esc(l[0].descripcion || '') + '</h3><div class="envtl">' +
+    l.map(x => '<div class="ev"><b>' + x.vez + '.ª vez</b> · ' + fecha(x.enviado_en) + ' ' + hora(x.enviado_en) + ' ' + (est(x.envio_id) === 'entregado' ? tag('ent', EST.entregado) : tag('env', EST.enviado)) + '</div>').join('') +
+    '</div><div class="mut">Solo cuentan los envíos que salieron. Cuando el estudio deja de estar en rojo, deja de sumar.</div>';
+}
+
+async function bajar(id){
+  const r = E.rows.find(x => x.id === id); if (!r) return;
+  try {
+    const f = (await sbQuery('wa_registro', 'select=archivo_b64,archivo_nombre&id=eq.' + encodeURIComponent(id)))[0];
+    if (!f || !f.archivo_b64) { banner('warn', 'Ese envío no guardó copia del archivo.'); return; }
+    const bin = atob(f.archivo_b64), u = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+    descargar(u, f.archivo_nombre || 'envio');
+  } catch (e) { banner('err', '<b>No pude bajar el archivo:</b> ' + esc(e && e.message || e)); }
+}
+
+function mostrar(on){
+  $('#vistaEnv').hidden = !on;
+  $('#tabEnv').classList.toggle('on', on); $('#tabEnv').setAttribute('aria-selected', String(on));
+  if (on) {
+    $('#vistaPend').hidden = true; $('#vistaInf').hidden = true; $('#toolsPend').hidden = true;
+    ['#tabPend', '#tabInf'].forEach(s => { $(s).classList.remove('on'); $(s).setAttribute('aria-selected', 'false'); });
+    if (!E.cargado) cargar();
+  }
+}
+
+async function init(){
+  const tab = $('#tabEnv'); if (!tab) return;
+  // la pestaña solo aparece para administradores (la RLS igual bloquea a los demás)
+  try {
+    if (!hayCanal() || !(await haySesionSb())) return;
+    const adm = await sbRpc('auth_es_admin', {});
+    let ok = adm === true;
+    if (!ok) ok = (await sbRpc('auth_puede_modulo', { p_modulo: 'admin', p_niveles: ['edit', 'admin'] })) === true;
+    if (!ok) return;
+  } catch (e) { return; }
+  tab.hidden = false;
+  tab.addEventListener('click', () => mostrar(true));
+  $('#tabPend').addEventListener('click', () => mostrar(false));
+  $('#tabInf').addEventListener('click', () => mostrar(false));
+  $('#btnEnvUpd').addEventListener('click', () => { E.cargado = false; cargar(); });
+  $('#envDest').addEventListener('change', (e) => { E.dest = e.target.value; pintar(); });
+  $('#envTipo').addEventListener('change', (e) => { E.tipo = e.target.value; pintar(); });
+  $('#envEst').addEventListener('change', (e) => { E.estado = e.target.value; pintar(); });
+  $('#envDesde').addEventListener('change', (e) => { E.desde = e.target.value; pintar(); });
+  $('#envHasta').addEventListener('change', (e) => { E.hasta = e.target.value; pintar(); });
+  $('#vistaEnv').addEventListener('click', (e) => {
+    const dl = e.target.closest('.envdl'); if (dl) { e.stopPropagation(); bajar(dl.dataset.id); return; }
+    const ac = e.target.closest('.linkacc'); if (ac) { historial(ac.dataset.acc, ac.dataset.num); return; }
+    const tr = e.target.closest('tr.envrow'); if (tr) detalle(tr.dataset.id);
+  });
+}
+init();
+})();
