@@ -14,7 +14,7 @@
 })();
 </script>
   <meta charset="UTF-8"/>
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Bpesu8Rg58PkXi/OcaTZ0fnClUZ/fhHNV8PMvssN7Jk=' 'sha256-H5xgSL1yvQ1ztpL0sfewUcaTr4diNfUWQ0ySOSgvumk=' 'sha256-Hp/Dl28fOmlDMEFy4+oNqnwbMqmZ5O9v6agPwRYMSuQ=' 'sha256-opKKHEr5MPs3COno4WcjxTkHlvnauEM2HwZp5W/kVPw='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; media-src 'self' blob: data:; connect-src 'self' https://erjdncsnomwymjiaslpx.supabase.co wss://erjdncsnomwymjiaslpx.supabase.co; worker-src 'self' blob:; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'"/><style id="lumen-antiframe">html{display:none!important}</style><script>try{if(top!==self){void top.location.href}document.getElementById("lumen-antiframe").remove()}catch(e){}</script>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Bpesu8Rg58PkXi/OcaTZ0fnClUZ/fhHNV8PMvssN7Jk=' 'sha256-COMDuoKAp52Wdy3VirACOLJg+RC0oQVnQkup5QQA1nM=' 'sha256-Hp/Dl28fOmlDMEFy4+oNqnwbMqmZ5O9v6agPwRYMSuQ=' 'sha256-opKKHEr5MPs3COno4WcjxTkHlvnauEM2HwZp5W/kVPw='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; media-src 'self' blob: data:; connect-src 'self' https://erjdncsnomwymjiaslpx.supabase.co wss://erjdncsnomwymjiaslpx.supabase.co; worker-src 'self' blob:; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'"/><style id="lumen-antiframe">html{display:none!important}</style><script>try{if(top!==self){void top.location.href}document.getElementById("lumen-antiframe").remove()}catch(e){}</script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"/>
   <title>Administrativo · Lumen by SPITRELLA</title>
   <meta name="apple-mobile-web-app-capable" content="yes"/>
@@ -195,6 +195,10 @@
       font-size:24px; line-height:1;
       filter:drop-shadow(0 0 8px rgba(167,139,250,.55));
     }
+    .ti-wa { margin-left:auto; display:flex; align-items:center; gap:8px; padding:6px 12px; border-radius:999px;
+      border:1px solid rgba(37,211,102,.45); background:rgba(37,211,102,.10); color:#4ade80;
+      font-size:12px; font-weight:600; letter-spacing:.3px; white-space:nowrap; }
+    .ti-wa img { display:block; }
     .ti-exclusive-head .ti-tt {
       font-family:'Rajdhani',sans-serif; font-weight:700;
       font-size:21px; letter-spacing:3px; text-transform:uppercase; color:var(--purple);
@@ -1291,6 +1295,9 @@
       <div>
         <div class="ti-tt">Realizado + Trámites Incompletos</div>
         <div class="ti-st">A recepcionar · por aseguradora</div>
+      </div>
+      <div class="ti-wa" title="Lun, mié y vie 9:00: sale apenas se sube el Excel">
+        <img src="wa-icono.png" alt="" width="28" height="28"/><span>Programado para envío por WhatsApp</span>
       </div>
     </div>
     <!-- Fila hero: total (headline) + carga de Excel -->
@@ -2399,24 +2406,34 @@ const tiDrop = {
      Al subir el Excel se guarda en la tabla ti_carga (una sola fila) SOLO lo que lleva el Excel que recibe
      el responsable: N° Turno, fecha de prestación, aseguradora y cantidad de estudios. Sin nombre ni DNI.
      El agente de WhatsApp de la PC lo lee los lun/mié/vie y manda el Excel apenas está subido. ── */
-  fechaISO(v){
+  fechaISO(v, monthFirst){
+    // Mismo criterio que el recuadro de meses: el export viene m/d/aa; si un número es >12, ese es el día.
     if(v==null||v==='') return null;
     if(typeof v==='number' && isFinite(v) && v>20000 && v<80000){ const d=new Date(Math.round((v-25569)*86400000)); return isNaN(d.getTime())?null:d.toISOString().slice(0,10); }
     const s=String(v); let m=s.match(/(\d{4})[-\/.](\d{1,2})[-\/.](\d{1,2})/);
     const ok=(y,mo,d)=> (mo>=1&&mo<=12&&d>=1&&d<=31) ? y+'-'+String(mo).padStart(2,'0')+'-'+String(d).padStart(2,'0') : null;
     if(m) return ok(+m[1],+m[2],+m[3]);
     m=s.match(/(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{2,4})/);
-    if(m){ let y=+m[3]; if(y<100) y+=(y<70?2000:1900); return ok(y,+m[2],+m[1]); }
+    if(m){ let y=+m[3]; if(y<100) y+=(y<70?2000:1900); const a=+m[1], b=+m[2];
+      const mf = (a>12&&b<=12) ? false : (b>12&&a<=12) ? true : monthFirst!==false;
+      return mf ? ok(y,a,b) : ok(y,b,a); }
     return null;
+  },
+  ordenFecha(rows){
+    const RX=/(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{2,4})/, ISO=/(\d{4})[-\/.](\d{1,2})[-\/.](\d{1,2})/;
+    let dm=0, md=0;
+    rows.forEach(r=>{ const s=String(r[this.colFecha]==null?'':r[this.colFecha]); if(ISO.test(s)) return; const m=s.match(RX); if(m){ const a=+m[1], b=+m[2]; if(a>12&&b<=12) dm++; else if(b>12&&a<=12) md++; } });
+    return md>=dm;
   },
   async subirNube(setSub){
     const base=this.fileName+' · '+tiNum(this.rawRows.length)+' filas'+(this.fmtUpdated()?' · '+this.fmtUpdated():'');
     try{
       if(typeof getSBHeaders!=='function'||typeof SUPABASE_URL==='undefined') return;
       const S=this.S.bind(this), KC=this.dedupColName||this.colTurno, por={};
+      const mf=this.colFecha?this.ordenFecha(this.rawRows):true;
       this.rawRows.forEach(r=>{
         const t=S(r[KC]); if(!t) return;
-        const f=this.colFecha?this.fechaISO(r[this.colFecha]):null;
+        const f=this.colFecha?this.fechaISO(r[this.colFecha],mf):null;
         const k=t.toUpperCase();
         const x=por[k]||(por[k]={t:t, f:f, a:S(r[this.colAseg]), b:this.bucket(r[this.colAseg]), n:0});
         x.n++; if(f&&(!x.f||f<x.f)) x.f=f;
