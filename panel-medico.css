@@ -251,3 +251,4 @@ td.r{color:var(--R);font-weight:700}
 .envmodal-x:hover{color:var(--txt);border-color:var(--zaf)}
 .envmodal-img{overflow:auto;padding:12px;text-align:center}
 .envmodal-img img{max-width:100%;height:auto;border-radius:8px;display:block;margin:0 auto}
+.envpend{display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap;border-color:var(--A)}
