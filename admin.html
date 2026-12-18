@@ -606,13 +606,18 @@
     .ecard-group-label.auto   { color:var(--green); } .ecard-group-label.auto .pill   { background:var(--green); }
     .ecard-group-label.manual { color:var(--red); }   .ecard-group-label.manual .pill { background:var(--red); }
     /* Bot LUMEN · "Automatizados por bot" */
+    .err-auto-box {
+      background:linear-gradient(180deg, rgba(85,231,139,.09), rgba(85,231,139,.02));
+      border:1px solid rgba(85,231,139,.35); border-radius:16px; padding:24px 24px 20px; margin-top:10px;
+      box-shadow:0 0 0 1px rgba(85,231,139,.06), 0 14px 44px rgba(85,231,139,.12);
+      position:relative; overflow:hidden;
+    }
+    .err-auto-box::before { content:''; position:absolute; top:0; left:0; right:0; height:3px;
+      background:linear-gradient(90deg, var(--green), transparent); }
+    .err-auto-box .ecards { margin-bottom:0; }
     .lumen-bot { flex:none; display:block; filter:drop-shadow(0 4px 14px rgba(85,231,139,.35)); }
     .lumen-bot img { display:block; width:100%; height:100%; object-fit:contain; pointer-events:none; }
     .ecard-group-label.lbl-bot { gap:14px; font-size:15px; letter-spacing:3px; margin:6px 2px 16px; }
-    .lumen-bot-chip { display:inline-flex; align-items:center; gap:12px; margin:14px 0 16px; padding:6px 20px 6px 10px;
-      border-radius:999px; background:rgba(85,231,139,.08); border:1px solid rgba(85,231,139,.4);
-      font-family:'Rajdhani',sans-serif; font-size:13px; font-weight:700; letter-spacing:3px;
-      text-transform:uppercase; color:var(--green); }
     .ecards { display:grid; grid-template-columns:repeat(auto-fit,minmax(360px,1fr)); gap:14px; }
     .kpi-card.ecard { display:grid; grid-template-columns:auto 1fr; column-gap:18px; align-items:center;
       padding:16px 20px 16px 22px; }
@@ -1194,6 +1199,7 @@
 
     <div class="err-title"><span class="err-title-dot"></span><h2>Errores de carga</h2><span class="err-title-line"></span></div>
 
+    <div class="err-auto-box">
     <div class="auto-head">
       <div class="ecard-group-label auto lbl-bot"><picture class="lumen-bot" style="width:104px;height:104px"><source srcset="lumen-bot.webp" type="image/webp"><img src="lumen-bot.png" alt="Bot LUMEN" width="104" height="104" decoding="async"></picture>Automatizados por bot</div>
       <button class="btn-reparar-todo" title="Genera los 7 Excel y corre todos los arreglos en segundo plano, con un solo login en el tablero" data-lh="16">⚡ Arreglar automáticamente TODO</button>
@@ -1262,6 +1268,7 @@
           <div class="bp-card" id="bp-card" style="display:none" title="Abrir el tablero" data-lh="29"><div class="bp-card-l"><span id="bp-card-t">—</span><span id="bp-card-n"></span></div><div class="bp-card-b"><i id="bp-card-i" style="width:0%"></i></div></div>
         </div>
       </div>
+    </div>
     </div>
 
     <div class="ecard-group-label manual"><span class="pill"></span>Requieren carga manual</div>
@@ -1350,7 +1357,7 @@
       </div>
     </div>
 
-    <div class="lumen-bot-chip"><picture class="lumen-bot" style="width:64px;height:64px"><source srcset="lumen-bot.webp" type="image/webp"><img src="lumen-bot.png" alt="Bot LUMEN" width="64" height="64" decoding="async"></picture><span>Automatizados por bot</span></div>
+    <div class="ecard-group-label auto lbl-bot"><picture class="lumen-bot" style="width:104px;height:104px"><source srcset="lumen-bot.webp" type="image/webp"><img src="lumen-bot.png" alt="Bot LUMEN" width="104" height="104" decoding="async"></picture>Automatizados por bot</div>
 
     <!-- Fila hero: total (headline) + carga de Excel -->
     <div class="ti-hero-row fade-in">
