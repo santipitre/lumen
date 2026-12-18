@@ -14,7 +14,7 @@
 })();
 </script>
   <meta charset="UTF-8"/>
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Bpesu8Rg58PkXi/OcaTZ0fnClUZ/fhHNV8PMvssN7Jk=' 'sha256-kbVUcIV4JYZI+e/1qyENHn1xLaVgGAdlS6shxyefE+Y=' 'sha256-Hp/Dl28fOmlDMEFy4+oNqnwbMqmZ5O9v6agPwRYMSuQ=' 'sha256-opKKHEr5MPs3COno4WcjxTkHlvnauEM2HwZp5W/kVPw='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; media-src 'self' blob: data:; connect-src 'self' https://erjdncsnomwymjiaslpx.supabase.co wss://erjdncsnomwymjiaslpx.supabase.co; worker-src 'self' blob:; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'"/><style id="lumen-antiframe">html{display:none!important}</style><script>try{if(top!==self){void top.location.href}document.getElementById("lumen-antiframe").remove()}catch(e){}</script>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Bpesu8Rg58PkXi/OcaTZ0fnClUZ/fhHNV8PMvssN7Jk=' 'sha256-H5xgSL1yvQ1ztpL0sfewUcaTr4diNfUWQ0ySOSgvumk=' 'sha256-Hp/Dl28fOmlDMEFy4+oNqnwbMqmZ5O9v6agPwRYMSuQ=' 'sha256-opKKHEr5MPs3COno4WcjxTkHlvnauEM2HwZp5W/kVPw='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; media-src 'self' blob: data:; connect-src 'self' https://erjdncsnomwymjiaslpx.supabase.co wss://erjdncsnomwymjiaslpx.supabase.co; worker-src 'self' blob:; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'"/><style id="lumen-antiframe">html{display:none!important}</style><script>try{if(top!==self){void top.location.href}document.getElementById("lumen-antiframe").remove()}catch(e){}</script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"/>
   <title>Administrativo · Lumen by SPITRELLA</title>
   <meta name="apple-mobile-web-app-capable" content="yes"/>
@@ -2385,12 +2385,55 @@ const tiDrop = {
       setSub(file.name+' · '+tiNum(this.rawRows.length)+' filas'+(this.fmtUpdated()?' · '+this.fmtUpdated():''));
       document.getElementById(this.P('drop-clear')).style.display='inline-block';
       this.persist();   // queda guardado hasta "quitar" o subir otro archivo
+      if(this.PFX==='ti') this.subirNube(setSub);   // Santiago 18/12: lo usa el envío por WhatsApp de los lun/mié/vie
     }catch(err){
       console.error('[tiDrop] read', err);
       this.active=false; if(dz) dz.classList.remove('has-file');
       setIcon('⚠️'); setTitle('No se pudo leer');
       setSub((err&&err.message)?err.message:'Error al leer el archivo');
       document.getElementById(this.P('drop-clear')).style.display='inline-block';
+    }
+  },
+
+  /* ── Envío por WhatsApp (Santiago 18/12) ──
+     Al subir el Excel se guarda en la tabla ti_carga (una sola fila) SOLO lo que lleva el Excel que recibe
+     el responsable: N° Turno, fecha de prestación, aseguradora y cantidad de estudios. Sin nombre ni DNI.
+     El agente de WhatsApp de la PC lo lee los lun/mié/vie y manda el Excel apenas está subido. ── */
+  fechaISO(v){
+    if(v==null||v==='') return null;
+    if(typeof v==='number' && isFinite(v) && v>20000 && v<80000){ const d=new Date(Math.round((v-25569)*86400000)); return isNaN(d.getTime())?null:d.toISOString().slice(0,10); }
+    const s=String(v); let m=s.match(/(\d{4})[-\/.](\d{1,2})[-\/.](\d{1,2})/);
+    const ok=(y,mo,d)=> (mo>=1&&mo<=12&&d>=1&&d<=31) ? y+'-'+String(mo).padStart(2,'0')+'-'+String(d).padStart(2,'0') : null;
+    if(m) return ok(+m[1],+m[2],+m[3]);
+    m=s.match(/(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{2,4})/);
+    if(m){ let y=+m[3]; if(y<100) y+=(y<70?2000:1900); return ok(y,+m[2],+m[1]); }
+    return null;
+  },
+  async subirNube(setSub){
+    const base=this.fileName+' · '+tiNum(this.rawRows.length)+' filas'+(this.fmtUpdated()?' · '+this.fmtUpdated():'');
+    try{
+      if(typeof getSBHeaders!=='function'||typeof SUPABASE_URL==='undefined') return;
+      const S=this.S.bind(this), KC=this.dedupColName||this.colTurno, por={};
+      this.rawRows.forEach(r=>{
+        const t=S(r[KC]); if(!t) return;
+        const f=this.colFecha?this.fechaISO(r[this.colFecha]):null;
+        const k=t.toUpperCase();
+        const x=por[k]||(por[k]={t:t, f:f, a:S(r[this.colAseg]), b:this.bucket(r[this.colAseg]), n:0});
+        x.n++; if(f&&(!x.f||f<x.f)) x.f=f;
+      });
+      const filas=Object.values(por);
+      const meses={}; filas.forEach(x=>{ if(x.f){ const k=x.f.slice(0,7); meses[k]=(meses[k]||0)+1; } });
+      const buckets={}; this.BUCKETS.forEach(k=>{ buckets[k]={turnos:this.byTurnos[k]||0, estudios:(this.byBucket[k]||[]).length}; });
+      const resumen={ total:this.dedupRows.length, estudios:this.rawRows.length, buckets:buckets, meses:meses };
+      const h=await getSBHeaders(); h['Prefer']='resolution=merge-duplicates,return=minimal';
+      const ahora=new Date().toISOString();
+      const r=await fetch(SUPABASE_URL+'/rest/v1/ti_carga?on_conflict=id',{ method:'POST', headers:h,
+        body:JSON.stringify({ id:1, subido_en:this.updatedAt||ahora, archivo:this.fileName, resumen:resumen, filas:filas, actualizado:ahora }) });
+      if(!r.ok) throw new Error('HTTP '+r.status);
+      if(setSub) setSub(base+' · listo para el envío por WhatsApp');
+    }catch(e){
+      console.warn('[tiDrop] subirNube',e);
+      if(setSub) setSub(base+' · ⚠ no se pudo guardar para el envío por WhatsApp');
     }
   },
 

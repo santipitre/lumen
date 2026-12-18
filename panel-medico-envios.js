@@ -9,7 +9,7 @@ if (!A) return;
 const { $, esc, p2, banner, hayCanal, haySesionSb, descargar } = A;
 
 const E = { rows: [], cargado: false, cargando: false, dest: '', tipo: '', estado: '', desde: '', hasta: '', sel: null };
-const TIPO = { medico: 'Imagen médico', jefe: 'Imagen jefe', aviso: 'Aviso', admin: 'Resumen admin' };
+const TIPO = { medico: 'Imagen médico', jefe: 'Imagen jefe', tramites: 'Excel trámites', aviso: 'Aviso', admin: 'Resumen admin' };
 const EST = { enviado: '✓ Enviado', entregado: '✓✓ Entregado', error: '✗ Error', omitido: 'Omitido', espera: '⏳ Esperando actualización' };
 const DIAS = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
 
@@ -42,7 +42,7 @@ async function cargar(){
 
 /* Santiago 18/12: un envío de hoy «omitido» por falta de actualización todavía puede salir (hasta las 17:00):
    se muestra «Esperando actualización» y, arriba, el botón «Enviar ahora los pendientes de hoy». */
-const PROG = ['medico', 'jefe'];
+const PROG = ['medico', 'jefe', 'tramites'];
 function enEspera(r){
   if (r.estado !== 'omitido' || !PROG.includes(r.programa || r.tipo)) return false;
   const hoy = diaISO(new Date().toISOString());
@@ -210,7 +210,7 @@ async function bajar(id){
 }
 
 /* ───── destinatarios (wa_destinatarios: agregar, editar, activar/desactivar, quitar) ───── */
-const ROLES = ['Médico', 'Jefe de servicio', 'Administrador'];
+const ROLES = ['Médico', 'Jefe de servicio', 'Trámites incompletos', 'Administrador'];
 const SERVS = ['Ecografía', 'Ecodoppler', 'Ecografía y Ecodoppler', 'Tomografía', 'Rayos X', 'Resonancia', 'Medicina nuclear'];
 const EQUIPOS = {
   eco: ['Todos', 'ECOG-DOPP H.ITALIANO IGENCO', 'ECOG-DOPP H.ITALIANO CCUESTA', 'ECOG-DOPP H.ITALIANO RESIDENTE', 'ECOG-DOPP H.ITALIANO LBASTIAS', 'ECOG-DOPP H.ITALIANO AAGUADO', 'ECOG-DOPP H.ITALIAN GUAJARDO'],
@@ -218,9 +218,9 @@ const EQUIPOS = {
   'Tomografía': ['Todos', 'TCMC PHIL.-BRILLANCE 64 HITALI'],
 };
 const equiposDe = (s) => /^Ecograf|^Ecodoppler/.test(s || '') ? EQUIPOS.eco : (EQUIPOS[s] || ['Todos']);
-const RECIBE = { 'Médico': 'Imagen de sus estudios en rojo', 'Jefe de servicio': 'Imagen por médico', 'Administrador': 'Avisos y resumen de lo enviado' };
+const RECIBE = { 'Médico': 'Imagen de sus estudios en rojo', 'Jefe de servicio': 'Imagen por médico', 'Trámites incompletos': 'Excel de trámites a recepcionar (admin)', 'Administrador': 'Avisos y resumen de lo enviado' };
 const DSEM = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'];           // 1=lun … 7=dom
-const HDEF = { 'Médico': [[1, 3, 5], '09:00'], 'Jefe de servicio': [[4], '09:00'] };
+const HDEF = { 'Médico': [[1, 3, 5], '09:00'], 'Jefe de servicio': [[4], '09:00'], 'Trámites incompletos': [[1, 3, 5], '09:00'] };
 const programado = (rol) => !!HDEF[rol];
 function horarioDe(d){
   const def = HDEF[d.rol] || [[], '09:00'];
