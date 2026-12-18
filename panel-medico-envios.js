@@ -10,7 +10,7 @@ const { $, esc, p2, banner, hayCanal, haySesionSb, descargar } = A;
 
 const E = { rows: [], cargado: false, cargando: false, dest: '', tipo: '', estado: '', desde: '', hasta: '', sel: null };
 const TIPO = { medico: 'Imagen médico', jefe: 'Imagen jefe', aviso: 'Aviso', admin: 'Resumen admin' };
-const EST = { enviado: '✓ Enviado', entregado: '✓✓ Entregado', error: '✗ Error', omitido: 'Omitido' };
+const EST = { enviado: '✓ Enviado', entregado: '✓✓ Entregado', error: '✗ Error', omitido: 'Omitido', espera: '⏳ Esperando actualización' };
 const DIAS = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
 
 const FMT = new Intl.DateTimeFormat('es-AR', { timeZone: 'America/Argentina/Buenos_Aires', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit', weekday: 'short', hourCycle: 'h23' });
@@ -31,12 +31,58 @@ async function cargar(){
   try {
     if (!hayCanal() || !(await haySesionSb())) { $('#envInfo').innerHTML = '<span class="mut">Sin conexión con el servidor.</span>'; return; }
     E.rows = (await sbQuery('wa_registro', 'select=id,creado,enviado_en,programa,tipo,rol,destinatario,numero,filtro,resumen,mensaje,cantidad,archivo_nombre,lectura_ris,estado,detalle,entregado_en&order=creado.desc&limit=1000')) || [];
+    try { const c = (await sbQuery('bot_corridas', 'bot=eq.informes&estado=eq.terminada&order=creada.desc&limit=1&select=creada'))[0]; E.lectura = c ? Date.parse(c.creada) : 0; } catch (e) { E.lectura = 0; }
     E.cargado = true;
     pintar();
   } catch (e) {
     console.warn('[panel-medico] envios', e);
     $('#envInfo').innerHTML = '<span class="mut">No pude leer el registro.</span>';
   } finally { E.cargando = false; }
+}
+
+/* Santiago 18/12: un envío de hoy «omitido» por falta de actualización todavía puede salir (hasta las 17:00):
+   se muestra «Esperando actualización» y, arriba, el botón «Enviar ahora los pendientes de hoy». */
+const PROG = ['medico', 'jefe'];
+function enEspera(r){
+  if (r.estado !== 'omitido' || !PROG.includes(r.programa || r.tipo)) return false;
+  const hoy = diaISO(new Date().toISOString());
+  if (diaISO(r.creado) !== hoy || Number(partes(new Date().toISOString()).hour) >= 17) return false;
+  const t = Date.parse(r.creado);
+  return !E.rows.some(x => x.destinatario === r.destinatario && x.estado !== 'omitido' && PROG.includes(x.tipo) && Date.parse(x.enviado_en || x.creado) > t);
+}
+function pintarPend(){
+  const box = $('#envPend'); if (!box) return;
+  const l = E.rows.filter(enEspera);
+  if (!l.length && !PN.id) { box.hidden = true; return; }
+  box.hidden = false;
+  const noms = Array.from(new Set(l.map(r => r.destinatario))).join(', ');
+  const desde = l.length ? Math.min.apply(null, l.map(r => Date.parse(r.creado))) - 60000 : 0;
+  const listo = E.lectura && E.lectura > desde;
+  $('#envPendTxt').innerHTML = l.length ? '<b>' + l.length + ' envío' + (l.length > 1 ? 's' : '') + ' de hoy esperan la actualización del panel:</b> ' + esc(noms) + '.' +
+    (listo ? ' <span class="mut">Ya hay una lectura del RIS nueva (' + hora(new Date(E.lectura).toISOString()) + ').</span>' : ' <span class="mut">Primero actualizá el panel (pestaña Pendientes, botón Actualizar).</span>') : '';
+  const b = $('#btnEnvPend');
+  if (!PN.id) { b.disabled = !listo; b.textContent = listo ? '✆ Enviar ahora los pendientes de hoy' : 'Primero actualizá el panel'; }
+}
+const PN = { id: null, timer: null, desde: 0 };
+async function enviarPend(){
+  if (PN.id) return;
+  const b = $('#btnEnvPend'); b.disabled = true; b.innerHTML = '<span class="spin"></span> Enviando…';
+  try {
+    const f = await sbInsert('wa_envios', { nombre: 'Pendientes de hoy', tipo: 'pendientes_hoy' });
+    PN.id = (Array.isArray(f) ? f[0] : f).id; PN.desde = Date.now();
+  } catch (e) { b.disabled = false; pintarPend(); banner('err', '<b>No se pudo crear la orden:</b> ' + esc(e && e.message || e)); return; }
+  banner('ok', '<b>Orden enviada al agente de WhatsApp.</b> Esperando que la tome…');
+  PN.timer = setInterval(sondearPend, 3000);
+}
+async function sondearPend(){
+  let f = null;
+  try { f = (await sbQuery('wa_envios', 'id=eq.' + PN.id + '&select=estado,mensaje'))[0]; } catch (e) { return; }
+  if (!f) return;
+  const fin = (cls, t) => { clearInterval(PN.timer); PN.id = null; banner(cls, t); E.cargado = false; cargar(); };
+  if (f.estado === 'enviado') return fin('ok', '<b>✓ Pendientes de hoy enviados.</b> ' + esc(f.mensaje || ''));
+  if (f.estado === 'error' || f.estado === 'vencida') return fin('err', '<b>No se envió.</b> ' + esc(f.mensaje || f.estado));
+  if (f.estado === 'enviando') banner('ok', '<b>Enviando por WhatsApp…</b> ' + esc(f.mensaje || ''));
+  else if (Date.now() - PN.desde > 30000) banner('warn', '<b>El agente de WhatsApp todavía no tomó la orden.</b> ¿Está prendida la PC y corriendo «Lumen WhatsApp»? La orden queda en espera 30 minutos.');
 }
 
 function filtrados(){
@@ -73,7 +119,7 @@ function pintar(){
       const est = r.estado === 'entregado' ? tag('ent', EST.entregado) + '<div class="mut">' + hora(r.entregado_en) + '</div>'
         : r.estado === 'enviado' ? tag('env', EST.enviado) + '<div class="mut">sin entregar aún</div>'
         : r.estado === 'error' ? tag('err', EST.error) + '<div class="mut">' + esc(r.detalle || '') + '</div>'
-        : tag('omi', EST.omitido);
+        : enEspera(r) ? tag('omi', EST.espera) : tag('omi', EST.omitido);
       const sub = r.filtro ? [r.filtro.servicio, r.filtro.equipo].filter(Boolean).join(' · ') : (r.rol || '');
       return '<tr class="envrow' + (E.sel === r.id ? ' on' : '') + '" data-id="' + esc(r.id) + '">' +
         '<td class="num">' + fecha(f) + '<div class="mut">' + hora(f, true) + '</div></td>' +
@@ -86,6 +132,7 @@ function pintar(){
         '<td>' + (r.archivo_nombre ? '<button type="button" class="xbtn envdl" data-id="' + esc(r.id) + '">' + (esImg(r.archivo_nombre) ? '🖼 Ver imagen' : '⬇ Archivo') + '</button>' : '') + '</td></tr>';
     }).join('');
   }
+  pintarPend();
   $('#envInfo').innerHTML = E.rows.length ? 'Último registro: <b>' + fecha(E.rows[0].creado) + ' ' + hora(E.rows[0].creado) + '</b>' : '';
 }
 const kpi = (c, l, n) => '<div class="card kpi ' + c + '"><div class="l">' + esc(l) + '</div><div class="n">' + n + '</div></div>';
@@ -326,6 +373,7 @@ async function init(){
   $('#tabInf').addEventListener('click', () => mostrar(false));
   $('#btnEnvUpd').addEventListener('click', () => { E.cargado = false; cargar(); cargarDest(); cargarCfg(); });
   $('#btnCfg').addEventListener('click', toggleCfg);
+  $('#btnEnvPend').addEventListener('click', enviarPend);
   $('#btnCfg').addEventListener('blur', () => { delete $('#btnCfg').dataset.conf; pintarCfg(); });
   $('#destBox').addEventListener('click', accionDest);
   $('#destBox').addEventListener('change', cambioDest);
