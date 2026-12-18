@@ -347,8 +347,40 @@ async function toggleCfg(){
   pintarCfg();
 }
 
+/* ───── QR de WhatsApp Web (tabla wa_qr, Santiago 18/12) ─────
+   Si el WhatsApp de la PC pide vincularse, el agente publica el QR y acá se muestra y se renueva solo,
+   para escanearlo con el celular corporativo sin ir a la PC. Solo lo leen administradores (RLS). */
+const QR = { timer: null, pedia: false };
+async function sondearQr(){
+  const box = $('#envQr'); if (!box || $('#vistaEnv').hidden) return;
+  let f = null;
+  try { f = (await sbQuery('wa_qr', 'id=eq.1&select=estado,qr_png,detalle,actualizado'))[0]; } catch (e) { return; }
+  if (!f || f.estado === 'ok') {
+    box.hidden = true;
+    if (QR.pedia) { QR.pedia = false; banner('ok', '<b>✓ WhatsApp quedó vinculado.</b> El agente espera un minuto a que termine de sincronizar y sigue con los envíos.'); }
+    return;
+  }
+  box.hidden = false;
+  const qr = f.estado === 'pide_qr' && /^[A-Za-z0-9+/=]+$/.test(f.qr_png || '');
+  const seg = Math.round((Date.now() - Date.parse(f.actualizado)) / 1000);
+  const viejo = qr && seg > 90;
+  QR.pedia = qr;
+  $('#envQrImg').hidden = !qr; $('#envQrImg').classList.toggle('viejo', viejo);
+  if (qr) $('#envQrPng').src = 'data:image/png;base64,' + f.qr_png;
+  $('#envQrTit').textContent = qr ? 'WhatsApp pide vincularse' : f.estado === 'numero_incorrecto' ? 'WhatsApp quedó vinculado a otro número' : 'WhatsApp no está disponible en la PC';
+  $('#envQrTxt').textContent = f.detalle || '';
+  $('#envQrPie').textContent = !qr ? 'No sale ningún envío hasta que se resuelva.' :
+    viejo ? 'Este QR ya venció y la PC no lo renovó: ¿está prendida y corriendo «Lumen WhatsApp»?' :
+    'El QR se renueva solo. Escanealo únicamente con el celular corporativo: si lo escanea otro teléfono, el agente lo detecta y no envía nada.';
+}
+function vigilarQr(on){
+  clearInterval(QR.timer); QR.timer = null;
+  if (on) { sondearQr(); QR.timer = setInterval(sondearQr, 4000); }
+}
+
 function mostrar(on){
   $('#vistaEnv').hidden = !on;
+  vigilarQr(on);
   $('#tabEnv').classList.toggle('on', on); $('#tabEnv').setAttribute('aria-selected', String(on));
   if (on) {
     $('#vistaPend').hidden = true; $('#vistaInf').hidden = true; $('#toolsPend').hidden = true;
