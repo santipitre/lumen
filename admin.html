@@ -605,6 +605,14 @@
     .ecard-group-label .pill { width:10px; height:10px; border-radius:3px; }
     .ecard-group-label.auto   { color:var(--green); } .ecard-group-label.auto .pill   { background:var(--green); }
     .ecard-group-label.manual { color:var(--red); }   .ecard-group-label.manual .pill { background:var(--red); }
+    /* Bot LUMEN · "Automatizados por bot" */
+    .lumen-bot { flex:none; display:block; filter:drop-shadow(0 4px 14px rgba(85,231,139,.35)); }
+    .lumen-bot img { display:block; width:100%; height:100%; object-fit:contain; pointer-events:none; }
+    .ecard-group-label.lbl-bot { gap:14px; font-size:15px; letter-spacing:3px; margin:6px 2px 16px; }
+    .lumen-bot-chip { display:inline-flex; align-items:center; gap:12px; margin:14px 0 16px; padding:6px 20px 6px 10px;
+      border-radius:999px; background:rgba(85,231,139,.08); border:1px solid rgba(85,231,139,.4);
+      font-family:'Rajdhani',sans-serif; font-size:13px; font-weight:700; letter-spacing:3px;
+      text-transform:uppercase; color:var(--green); }
     .ecards { display:grid; grid-template-columns:repeat(auto-fit,minmax(360px,1fr)); gap:14px; }
     .kpi-card.ecard { display:grid; grid-template-columns:auto 1fr; column-gap:18px; align-items:center;
       padding:16px 20px 16px 22px; }
@@ -1187,7 +1195,7 @@
     <div class="err-title"><span class="err-title-dot"></span><h2>Errores de carga</h2><span class="err-title-line"></span></div>
 
     <div class="auto-head">
-      <div class="ecard-group-label auto"><span class="pill"></span>Automatizados · con bot de reparación</div>
+      <div class="ecard-group-label auto lbl-bot"><picture class="lumen-bot" style="width:104px;height:104px"><source srcset="lumen-bot.webp" type="image/webp" media="(prefers-reduced-motion: no-preference)"><img src="lumen-bot.png" alt="Bot LUMEN" width="104" height="104" decoding="async"></picture>Automatizados por bot</div>
       <button class="btn-reparar-todo" title="Genera los 7 Excel y corre todos los arreglos en segundo plano, con un solo login en el tablero" data-lh="16">⚡ Arreglar automáticamente TODO</button>
       <div class="bp-card" id="bt-card" style="display:none;margin:0;min-width:210px" title="Abrir el tablero" data-lh="17"><div class="bp-card-l"><span id="bt-card-t">—</span><span id="bt-card-n"></span></div><div class="bp-card-b"><i id="bt-card-i" style="width:0%"></i></div></div>
     </div>
@@ -1341,6 +1349,8 @@
         <button class="btn-au-bot" title="FINAMED + Harefield + Otras OS/Prepagas juntas: ver el detalle y devolver las órdenes con el bot" data-lh="42">⚡ Devolver automatizados</button>
       </div>
     </div>
+
+    <div class="lumen-bot-chip"><picture class="lumen-bot" style="width:64px;height:64px"><source srcset="lumen-bot.webp" type="image/webp" media="(prefers-reduced-motion: no-preference)"><img src="lumen-bot.png" alt="Bot LUMEN" width="64" height="64" decoding="async"></picture><span>Automatizados por bot</span></div>
 
     <!-- Fila hero: total (headline) + carga de Excel -->
     <div class="ti-hero-row fade-in">
