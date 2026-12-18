@@ -142,7 +142,7 @@
       <h2>Envíos por WhatsApp <span class="mut">registro de todo lo que salió del WhatsApp corporativo</span></h2>
       <div class="ctrl">
         <select id="envDest"><option value="">Destinatario: todos</option></select>
-        <select id="envTipo"><option value="">Tipo: todos</option><option value="medico">Excel médico</option><option value="jefe">Imagen jefe</option><option value="aviso">Aviso</option><option value="admin">Resumen admin</option></select>
+        <select id="envTipo"><option value="">Tipo: todos</option><option value="medico">Excel médico</option><option value="jefe">Imagen jefe</option><option value="tramites">Excel trámites</option><option value="aviso">Aviso</option><option value="admin">Resumen admin</option></select>
         <select id="envEst"><option value="">Estado: todos</option><option value="entregado">Entregado</option><option value="enviado">Enviado</option><option value="error">Error</option><option value="omitido">Omitido</option></select>
         <label class="mut">Desde <input type="date" id="envDesde"/></label>
         <label class="mut">Hasta <input type="date" id="envHasta"/></label>
@@ -159,7 +159,7 @@
     <section class="card" id="destBox">
       <h2>Destinatarios <span class="mut">a quién se le manda qué</span> <button class="xbtn" id="btnDestAdd" type="button">＋ Agregar</button> <span class="cnt" id="destCnt"></span></h2>
       <div class="tw"><table id="destTbl" class="fit"><thead><tr><th>Estado</th><th>Nombre</th><th>Número</th><th>Rol · qué recibe</th><th>Servicio</th><th>Equipo / quién informa</th><th>Días · hora</th><th></th></tr></thead><tbody></tbody></table></div>
-      <div class="mut" style="margin-top:6px">Médico: imagen con sus estudios en rojo (por defecto lun, mié y vie 9:00). Jefe de servicio: imagen por médico (por defecto jueves 9:00). Administrador: avisos y resumen. Días y hora se cambian con «Editar»; si la PC está apagada a esa hora, sale hasta 3 h después. Una persona con dos servicios va en dos filas. «Pausar» la deja guardada sin enviarle nada.</div>
+      <div class="mut" style="margin-top:6px">Médico: imagen con sus estudios en rojo (por defecto lun, mié y vie 9:00). Jefe de servicio: imagen por médico (por defecto jueves 9:00). Trámites incompletos: Excel de trámites a recepcionar del admin (por defecto lun, mié y vie 9:00; sale cuando se sube el Excel). Administrador: avisos y resumen. Días y hora se cambian con «Editar»; si la PC está apagada a esa hora, sale hasta 3 h después. Una persona con dos servicios va en dos filas. «Pausar» la deja guardada sin enviarle nada.</div>
     </section>
   </main>
 </div>
@@ -216,7 +216,7 @@
 <script src="spcd-supabase.js?v=03ee9f60"></script>
 <script src="panel-medico-xlsx.js?v=7136db60"></script>
 <script src="panel-medico.js?v=8ceb277d"></script>
-<script src="panel-medico-envios.js?v=367795f0"></script>
+<script src="panel-medico-envios.js?v=fc817a2f"></script>
 <script src="panel-medico-informados.js?v=a6a6e244"></script>
 <script src="spcd-sesion-barra.js?v=5025c14c"></script>
 </body>
