@@ -43,12 +43,15 @@ async function cargar(){
 /* Santiago 18/12: un envío de hoy «omitido» por falta de actualización todavía puede salir (hasta las 17:00):
    se muestra «Esperando actualización» y, arriba, el botón «Enviar ahora los pendientes de hoy». */
 const PROG = ['medico', 'jefe', 'tramites'];
+/* 24/12: el agente también registra como «omitido» a quien no tiene estudios en rojo o no se actualizó a tiempo.
+   Esos ya están resueltos: solo espera el que dice «Esperando…», y deja de esperar con cualquier registro posterior. */
+const esperando = r => r.estado === 'omitido' && /^Esperando/.test(r.resumen || '');
 function enEspera(r){
-  if (r.estado !== 'omitido' || !PROG.includes(r.programa || r.tipo)) return false;
+  if (!esperando(r) || !PROG.includes(r.programa || r.tipo)) return false;
   const hoy = diaISO(new Date().toISOString());
   if (diaISO(r.creado) !== hoy || Number(partes(new Date().toISOString()).hour) >= 17) return false;
   const t = Date.parse(r.creado);
-  return !E.rows.some(x => x.destinatario === r.destinatario && x.estado !== 'omitido' && PROG.includes(x.tipo) && Date.parse(x.enviado_en || x.creado) > t);
+  return !E.rows.some(x => x.destinatario === r.destinatario && !esperando(x) && PROG.includes(x.tipo) && Date.parse(x.enviado_en || x.creado) > t);
 }
 function pintarPend(){
   const box = $('#envPend'); if (!box) return;
